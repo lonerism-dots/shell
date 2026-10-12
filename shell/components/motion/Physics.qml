@@ -1,0 +1,45 @@
+pragma Singleton
+
+import QtQuick
+
+// The only place motion numbers are written. A spring is a stiffness for a
+// unit mass, in 1/s², and a damping ratio: 1 stops without overshoot, less
+// overshoots.
+QtObject {
+    id: root
+
+    // --- MATERIAL 3 EXPRESSIVE ---
+
+    // As androidx Compose defines them in
+    // material3/tokens/ExpressiveMotionTokens.kt.
+
+    // -- Spatial: position, size, shape --
+
+    readonly property var fastSpatial: ({ stiffness: 800, dampingRatio: 0.6 })
+    readonly property var defaultSpatial: ({ stiffness: 380, dampingRatio: 0.8 })
+    readonly property var slowSpatial: ({ stiffness: 200, dampingRatio: 0.8 })
+
+    // -- Effects: opacity, color, blur --
+
+    readonly property var fastEffects: ({ stiffness: 3800, dampingRatio: 1 })
+    readonly property var defaultEffects: ({ stiffness: 1600, dampingRatio: 1 })
+    readonly property var slowEffects: ({ stiffness: 800, dampingRatio: 1 })
+
+    // --- REST ---
+
+    // In the unit of the value a driver moves; this one suits a progress from 0
+    // to 1.
+    readonly property real restDistance: 0.001
+
+    // --- CONVERSION ---
+
+    // A spring that swings once in `duration` ms; `bounce` runs from 0, no
+    // overshoot, to below 1, and the damping ratio is 1 - bounce.
+    function spring(duration, bounce) {
+        const frequency = 2 * Math.PI / (duration / 1000);
+        return {
+            stiffness: frequency * frequency,
+            dampingRatio: 1 - bounce
+        };
+    }
+}
