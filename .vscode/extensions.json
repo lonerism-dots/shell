@@ -1,0 +1,12 @@
+{
+    "recommendations": [
+        "theqtcompany.qt-core",
+        "theqtcompany.qt-qml",
+        "ms-vscode.cmake-tools",
+        "llvm-vs-code-extensions.vscode-clangd",
+        "timonwong.shellcheck",
+        "tamasfe.even-better-toml",
+        "editorconfig.editorconfig",
+        "davidanson.vscode-markdownlint"
+    ]
+}
