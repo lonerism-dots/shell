@@ -107,6 +107,7 @@ Do not tune a value until a defect disappears when that value is not its cause, 
 - Do not overwrite, discard, stage or commit unrelated user changes.
 - Do not use `git reset --hard`, `git clean`, broad `git checkout` or another destructive shortcut to recover from an error.
 - Do not delete or replace user configuration, themes, wallpapers or other personal data.
+- The repository is public: nothing personal enters code, comments, documentation, tests or commit messages — no reference to other projects of the maintainer, no paths of a particular machine, no one's real data.
 - Do not install packages, change compositor configuration, create branches, push, open a pull request or merge unless the task authorizes that action.
 
 When a task overlaps existing changes, work around them. Stop and request direction only when the requested result cannot be produced without modifying or discarding work whose ownership is unclear.
