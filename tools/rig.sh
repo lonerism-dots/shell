@@ -1,12 +1,19 @@
 #!/usr/bin/env bash
-# Runs a rig from tools/rigs/ outside the shell, against the qs.* module tree.
-# Usage: tools/rig.sh <Name>
+# Runs a rig from tools/rigs/ outside the shell, against the qs.* module tree:
+# offscreen, or in a window with --screen.
+# Usage: tools/rig.sh [--screen] <Name>
 set -euo pipefail
 
 tools_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+platform=(QT_QPA_PLATFORM=offscreen)
+if [[ "${1:-}" == "--screen" ]]; then
+    platform=()
+    shift
+fi
+
 if [[ $# -ne 1 ]]; then
-    echo "usage: rig.sh <Name>" >&2
+    echo "usage: rig.sh [--screen] <Name>" >&2
     exit 2
 fi
 
@@ -19,4 +26,4 @@ fi
 vfs="$("$tools_dir/build-qml-vfs.sh")"
 # Without it Qt sends console output to the journal when stderr is not a
 # terminal.
-QT_FORCE_STDERR_LOGGING=1 QT_QPA_PLATFORM=offscreen qml6 -I "$vfs" "$rig"
+env QT_FORCE_STDERR_LOGGING=1 "${platform[@]}" qml6 -I "$vfs" "$rig"

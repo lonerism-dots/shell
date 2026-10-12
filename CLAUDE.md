@@ -276,7 +276,7 @@ Run the checks that correspond to the changed area. The matrix lists only checks
 | Any text change | verify links, paths, examples and generated references |
 | Any change | `git diff --check` and a final scoped diff review |
 
-Do not claim a check passed unless it was executed in the current working state. Runtime behavior requires runtime verification.
+Do not claim a check passed unless it was executed in the current working state. Runtime behavior requires runtime verification. `tools/rig.sh --screen <Name>` shows a rig in a window, such as `Motion` for the motion effects.
 
 ## 12. Commits
 
