@@ -2,7 +2,7 @@
 
 This file defines how coding agents work in this repository. It is an operational contract: follow it before editing code, documentation, generated artifacts, configuration or Git history.
 
-Lonerism is a desktop shell for Hyprland built on Quickshell.
+Lonerism is a desktop shell for Hyprland built on Quickshell. The repository is `lonerism`; the program is `lonerism`, which names its directories, such as `~/.config/lonerism/`.
 
 ## 1. Read Before Working
 
@@ -17,7 +17,7 @@ The current implementation is the source of truth for project behavior. Names an
 
 Structure is agreed before it is written. A new module, directory, backend type, public contract or file format starts as a proposal that names the files, what each one owns, the interfaces between them and what they depend on. The proposal shows the structure as a tree, with what each part owns beside it. Implementation starts after the user approves the proposal.
 
-A public contract is anything another part of the shell or a user file relies on: a property, signal or function called from another module, a settings key, a theme file, the command palette's package API, an IPC target, a file format.
+A public contract is anything another part of the shell or a user file relies on: a property, signal or function called from another module, a config key, a theme file, the command palette's package API, an IPC target, a file format.
 
 Do not present an undecided part of the design as settled and do not fill it with an invented answer. Name it as open and ask.
 
@@ -47,8 +47,8 @@ lonerism/
 │   ├── utils/        — stateless helpers
 │   └── assets/       — shaders with their .qsb, images
 ├── backend/          — the C++ QML module the services stand on, with its tests
-├── default/          — the defaults the shell reads from shellDir/../default: settings, themes
-├── config/           — examples of the person's own files in ~/.config/lonerism
+├── default/          — the defaults the shell reads from shellDir/../default: config, themes
+├── config/           — examples of the person's own files in ~/.config/lonerism, under config/lonerism/
 ├── tools/            — the scripts the repository is checked and maintained with
 └── build/            — what the build makes, untracked
 ```
@@ -130,12 +130,12 @@ When a task overlaps existing changes, work around them. Stop and request direct
 - Icons are Material Symbols Rounded.
 - Lengths are rounded to whole logical pixels where they are defined.
 
-### Settings
+### Config
 
-- A setting exists only where it has a concrete result a person can observe. There is no master `enabled` switch for a whole section.
-- Prefer many independent settings over a curated preset; every surface the shell draws can be turned off on its own.
+- A config key exists only where it has a concrete result a person can observe. There is no master `enabled` switch for a whole section.
+- Prefer many independent keys over a curated preset; every surface the shell draws can be turned off on its own.
 - A key name explains itself without reading the code that consumes it.
-- A setting and a design token are different things: a proportion the interface is built on stays a token.
+- A config key and a design token are different things: a proportion the interface is built on stays a token.
 - When a name or grouping is illogical or ambiguous, name the problem and ask rather than deciding alone.
 
 ## 7. Code Style
