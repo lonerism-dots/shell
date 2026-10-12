@@ -10,6 +10,10 @@ The shell reads the file again whenever it changes. A key it does not know, or a
 
 - `family` — the family of the shell's text, as fontconfig names it, such as `Inter`. A family that is not installed is reported in the log, and the text falls back to another.
 
+### `[surface]`
+
+- `opacity` — how opaque the shell's surface is, from 0 to 1. Below 1 the windows and the wallpaper show through it; a compositor that blurs the shell's layer blurs them.
+
 ### `[theme]`
 
 - `name` — the id of the theme in force: the name of its directory in `~/.config/lonerism/themes/` or among the shell's own themes, `flexoki-dark` and `flexoki-light`. A theme of your own with the id of a shell's theme takes its place. A theme that is missing or invalid is reported in the log, and the theme in force stays.

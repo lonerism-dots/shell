@@ -1,5 +1,8 @@
 [font]
 family = "Inter"
 
+[surface]
+opacity = 0.85
+
 [theme]
 name = "flexoki-dark"
