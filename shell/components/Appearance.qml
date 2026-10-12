@@ -1,6 +1,7 @@
 pragma Singleton
 
 import QtQuick
+import qs.services
 
 // The design language's shared values. Lengths are logical pixels; Material 3
 // gives them in dp and sp, taken here one to one.
@@ -56,7 +57,7 @@ QtObject {
     }
 
     component Type: QtObject {
-        readonly property string family: "Google Sans"
+        readonly property string family: Config.values.font?.family ?? ""
 
         readonly property TypeStyle displayLarge: TypeStyle { size: 57; lineHeight: 64; tracking: -0.2; weight: Font.Normal }
         readonly property TypeStyle displayMedium: TypeStyle { size: 45; lineHeight: 52; tracking: 0; weight: Font.Normal }
@@ -103,10 +104,20 @@ QtObject {
 
     readonly property bool iconsPresent: Qt.fontFamilies().includes(root.icons.family)
 
+    property var _logged: ({})
+
+    function _report(family, consequence) {
+        if (!family || Qt.fontFamilies().includes(family) || root._logged[family])
+            return;
+        root._logged[family] = true;
+        console.warn(`appearance: the font ${family} is missing; ${consequence}`);
+    }
+
+    readonly property string _textFamily: root.type.family
+    on_TextFamilyChanged: root._report(root._textFamily, "text falls back to another")
+
     Component.onCompleted: {
-        if (!Qt.fontFamilies().includes(root.type.family))
-            console.warn(`appearance: the font ${root.type.family} is missing; text falls back to another`);
-        if (!root.iconsPresent)
-            console.warn(`appearance: the font ${root.icons.family} is missing; icons are not drawn`);
+        root._report(root.type.family, "text falls back to another");
+        root._report(root.icons.family, "icons are not drawn");
     }
 }

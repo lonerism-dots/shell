@@ -6,6 +6,10 @@ The shell reads the file again whenever it changes. A key it does not know, or a
 
 ## Keys
 
+### `[font]`
+
+- `family` — the family of the shell's text, as fontconfig names it, such as `Inter`. A family that is not installed is reported in the log, and the text falls back to another.
+
 ### `[theme]`
 
 - `name` — the id of the theme in force: the name of its directory in `~/.config/lonerism/themes/` or among the shell's own themes, `flexoki-dark` and `flexoki-light`. A theme of your own with the id of a shell's theme takes its place. A theme that is missing or invalid is reported in the log, and the theme in force stays.
