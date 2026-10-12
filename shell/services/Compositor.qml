@@ -23,7 +23,8 @@ Singleton {
     readonly property int outerGapLeft: backend.outerGapLeft
     readonly property int windowBorderSize: backend.windowBorderSize
 
-    // Each one { id, name, monitor, focused, occupied, urgent }, by id; the
+    // Each one { id, name, monitor, active, focused, occupied, urgent }, by
+    // id: `active` on its monitor, `focused` across all of them. The
     // compositor's special workspaces are left out.
     readonly property var workspaces: Hyprland.workspaces.values
         .filter(workspace => workspace.id > 0)
@@ -32,6 +33,7 @@ Singleton {
             id: workspace.id,
             name: workspace.name,
             monitor: workspace.monitor?.name ?? "",
+            active: workspace.active,
             focused: workspace.focused,
             occupied: workspace.toplevels.values.length > 0,
             urgent: workspace.urgent
