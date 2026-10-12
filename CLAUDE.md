@@ -270,6 +270,7 @@ Run the checks that correspond to the changed area. The matrix lists only checks
 
 | Changed area | Required checks |
 |---|---|
+| Motion (`shell/components/motion/`) | `tools/rig.sh Springs`: the printed numbers match the spring they come from |
 | Shell script | `bash -n <changed.sh> [...]`; `shellcheck <changed.sh> [...]` |
 | Any text change | verify links, paths, examples and generated references |
 | Any change | `git diff --check` and a final scoped diff review |
