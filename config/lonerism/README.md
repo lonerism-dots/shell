@@ -6,6 +6,13 @@ The shell reads the file again whenever it changes. A key it does not know, or a
 
 ## Keys
 
+### `[clock]`
+
+- `time` — how the bar writes the time, in Qt's format: `HH:mm` gives `09:41`; `h:mm AP` gives `9:41 AM`.
+- `date` — how the bar writes the date, in the same format: `ddd d MMM` gives `Tue 13 Oct`. Names of days and months follow the system's language.
+
+The tokens are listed at https://doc.qt.io/qt-6/qml-qtqml-qt.html#formatDateTime-method.
+
 ### `[font]`
 
 - `family` — the family of the shell's text, as fontconfig names it, such as `Inter`. A family that is not installed is reported in the log, and the text falls back to another.

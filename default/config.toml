@@ -1,3 +1,7 @@
+[clock]
+time = "HH:mm"
+date = "ddd d MMM"
+
 [font]
 family = "Inter"
 
