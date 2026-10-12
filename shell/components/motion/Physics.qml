@@ -25,6 +25,12 @@ QtObject {
     readonly property var defaultEffects: ({ stiffness: 1600, dampingRatio: 1 })
     readonly property var slowEffects: ({ stiffness: 800, dampingRatio: 1 })
 
+    // --- INERTIA ---
+
+    // How fast a thrown value loses its velocity, in 1/s: the velocity falls
+    // by e^(-friction · t). As androidx Compose's FloatExponentialDecaySpec.
+    readonly property real friction: 4.2
+
     // --- REST ---
 
     // In the unit of the value a driver moves; this one suits a progress from 0
