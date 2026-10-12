@@ -1,0 +1,140 @@
+#include "ConfigBackend.h"
+
+#include <QDir>
+#include <QFile>
+#include <QSignalSpy>
+#include <QTemporaryDir>
+#include <QTest>
+
+namespace {
+
+void write(const QString &path, const QByteArray &text)
+{
+    QDir().mkpath(QFileInfo(path).absolutePath());
+    QFile file(path);
+    QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+    file.write(text);
+}
+
+QVariant at(const QVariantMap &values, const QString &path)
+{
+    QVariant value = values;
+    for (const QString &key : path.split(QLatin1Char('.')))
+        value = value.toMap().value(key);
+    return value;
+}
+
+const QByteArray defaults = "[theme]\nname = \"flexoki-dark\"\n\n[bar]\nheight = 32\nopacity = 0.9\n";
+
+}
+
+class ConfigBackendTest : public QObject {
+    Q_OBJECT
+
+private slots:
+    void init()
+    {
+        QVERIFY(m_dir.isValid());
+        m_defaults = m_dir.filePath(QStringLiteral("default/config.toml"));
+        // A home of its own per test, where the person's directory is missing
+        // until a test writes the file.
+        m_user = m_dir.filePath(QStringLiteral("%1/lonerism/config.toml")
+                                    .arg(QLatin1String(QTest::currentTestFunction())));
+        write(m_defaults, defaults);
+    }
+
+    void givesTheDefaultsWithoutAUserFile()
+    {
+        ConfigBackend config;
+        start(config);
+
+        QCOMPARE(at(config.values(), QStringLiteral("theme.name")).toString(), QStringLiteral("flexoki-dark"));
+        QVERIFY(config.problems().isEmpty());
+    }
+
+    void laysTheUserFileOver()
+    {
+        write(m_user, "[bar]\nheight = 40\nopacity = 1\n");
+        ConfigBackend config;
+        start(config);
+
+        QCOMPARE(at(config.values(), QStringLiteral("bar.height")).toLongLong(), 40);
+        QCOMPARE(at(config.values(), QStringLiteral("bar.opacity")).typeId(), QMetaType::Double);
+        QCOMPARE(at(config.values(), QStringLiteral("theme.name")).toString(), QStringLiteral("flexoki-dark"));
+        QVERIFY(config.problems().isEmpty());
+    }
+
+    void reportsAndSkipsAnUnknownKey()
+    {
+        write(m_user, "[bar]\nheigth = 40\n");
+        ConfigBackend config;
+        start(config);
+
+        QCOMPARE(config.problems().size(), 1);
+        const QVariantMap problem = config.problems().first().toMap();
+        QCOMPARE(problem.value(QStringLiteral("key")).toString(), QStringLiteral("bar.heigth"));
+        QCOMPARE(problem.value(QStringLiteral("line")).toInt(), 2);
+        QVERIFY(!at(config.values(), QStringLiteral("bar")).toMap().contains(QStringLiteral("heigth")));
+    }
+
+    void keepsTheLastGoodValueOfAWrongType()
+    {
+        write(m_user, "[bar]\nheight = 40\n");
+        ConfigBackend config;
+        start(config);
+        QSignalSpy problems(&config, &ConfigBackend::problemsChanged);
+
+        write(m_user, "[bar]\nheight = \"tall\"\n");
+        QTRY_VERIFY(problems.count() > 0);
+
+        QCOMPARE(at(config.values(), QStringLiteral("bar.height")).toLongLong(), 40);
+        QCOMPARE(config.problems().first().toMap().value(QStringLiteral("key")).toString(),
+                 QStringLiteral("bar.height"));
+    }
+
+    void keepsEveryLastGoodValueWhenTheFileBreaks()
+    {
+        write(m_user, "[bar]\nheight = 40\n");
+        ConfigBackend config;
+        start(config);
+        QSignalSpy problems(&config, &ConfigBackend::problemsChanged);
+
+        write(m_user, "[bar]\nheight = \n");
+        QTRY_VERIFY(problems.count() > 0);
+
+        QCOMPARE(at(config.values(), QStringLiteral("bar.height")).toLongLong(), 40);
+        QCOMPARE(config.problems().first().toMap().value(QStringLiteral("line")).toInt(), 2);
+    }
+
+    void followsAFileThatAppearsAndIsReplaced()
+    {
+        ConfigBackend config;
+        start(config);
+        QSignalSpy values(&config, &ConfigBackend::valuesChanged);
+
+        write(m_user, "[bar]\nheight = 40\n");
+        QTRY_COMPARE(at(config.values(), QStringLiteral("bar.height")).toLongLong(), 40);
+
+        const QString replacement = m_user + QStringLiteral(".new");
+        write(replacement, "[bar]\nheight = 48\n");
+        QFile::remove(m_user);
+        QVERIFY(QFile::rename(replacement, m_user));
+        QTRY_COMPARE(at(config.values(), QStringLiteral("bar.height")).toLongLong(), 48);
+    }
+
+private:
+    void start(ConfigBackend &config)
+    {
+        config.classBegin();
+        config.setDefaultsPath(m_defaults);
+        config.setUserPath(m_user);
+        config.componentComplete();
+    }
+
+    QTemporaryDir m_dir;
+    QString m_defaults;
+    QString m_user;
+};
+
+QTEST_GUILESS_MAIN(ConfigBackendTest)
+#include "ConfigBackend.test.moc"

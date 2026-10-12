@@ -15,6 +15,7 @@ qt_standard_project_setup(REQUIRES 6.5)
 # The C++ types the services import with `import Lonerism`, built as one plugin
 # into build/qml/Lonerism and found through QML2_IMPORT_PATH=<repo>/build/qml.
 set(lonerism_backend_dirs
+    ${CMAKE_CURRENT_SOURCE_DIR}/backend/config
     ${CMAKE_CURRENT_SOURCE_DIR}/backend/formats
 )
 
@@ -24,6 +25,8 @@ qt_add_qml_module(Lonerism
     OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/qml/Lonerism
     PLUGIN_TARGET Lonerism
     SOURCES
+        backend/config/ConfigBackend.h
+        backend/config/ConfigBackend.cpp
         backend/formats/Toml.h
         backend/formats/Toml.cpp
 )
@@ -59,4 +62,7 @@ function(lonerism_add_test path)
     add_test(NAME ${type} COMMAND ${type}_test)
 endfunction()
 
+lonerism_add_test(backend/config/ConfigBackend
+    LIBRARIES tomlplusplus::tomlplusplus
+    SOURCES backend/formats/Toml.h backend/formats/Toml.cpp)
 lonerism_add_test(backend/formats/Toml LIBRARIES tomlplusplus::tomlplusplus)
