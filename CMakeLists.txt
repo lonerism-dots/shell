@@ -17,6 +17,7 @@ qt_standard_project_setup(REQUIRES 6.5)
 set(lonerism_backend_dirs
     ${CMAKE_CURRENT_SOURCE_DIR}/backend/config
     ${CMAKE_CURRENT_SOURCE_DIR}/backend/formats
+    ${CMAKE_CURRENT_SOURCE_DIR}/backend/themes
 )
 
 qt_add_qml_module(Lonerism
@@ -29,6 +30,8 @@ qt_add_qml_module(Lonerism
         backend/config/ConfigBackend.cpp
         backend/formats/Toml.h
         backend/formats/Toml.cpp
+        backend/themes/ThemeBackend.h
+        backend/themes/ThemeBackend.cpp
 )
 
 target_include_directories(Lonerism PRIVATE ${lonerism_backend_dirs})
@@ -66,3 +69,6 @@ lonerism_add_test(backend/config/ConfigBackend
     LIBRARIES tomlplusplus::tomlplusplus
     SOURCES backend/formats/Toml.h backend/formats/Toml.cpp)
 lonerism_add_test(backend/formats/Toml LIBRARIES tomlplusplus::tomlplusplus)
+lonerism_add_test(backend/themes/ThemeBackend
+    LIBRARIES tomlplusplus::tomlplusplus
+    SOURCES backend/formats/Toml.h backend/formats/Toml.cpp)
