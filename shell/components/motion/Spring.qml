@@ -25,10 +25,9 @@ QtObject {
         root._velocity = speed;
     }
 
-    // At once, without motion.
-    function jump(to) {
-        root.target = to;
-        root._value = to;
+    // At the target at once, without motion; the target keeps its binding.
+    function jump() {
+        root._value = root.target;
         root._velocity = 0;
     }
 
