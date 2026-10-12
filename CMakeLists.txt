@@ -6,7 +6,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS Core Qml Test)
+find_package(Qt6 6.5 REQUIRED COMPONENTS Core Network Qml Test)
 find_package(tomlplusplus 3.0 REQUIRED)
 qt_standard_project_setup(REQUIRES 6.5)
 
@@ -15,6 +15,7 @@ qt_standard_project_setup(REQUIRES 6.5)
 # The C++ types the services import with `import Lonerism`, built as one plugin
 # into build/qml/Lonerism and found through QML2_IMPORT_PATH=<repo>/build/qml.
 set(lonerism_backend_dirs
+    ${CMAKE_CURRENT_SOURCE_DIR}/backend/compositors
     ${CMAKE_CURRENT_SOURCE_DIR}/backend/config
     ${CMAKE_CURRENT_SOURCE_DIR}/backend/formats
     ${CMAKE_CURRENT_SOURCE_DIR}/backend/themes
@@ -26,6 +27,10 @@ qt_add_qml_module(Lonerism
     OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/qml/Lonerism
     PLUGIN_TARGET Lonerism
     SOURCES
+        backend/compositors/CompositorBackend.h
+        backend/compositors/CompositorBackend.cpp
+        backend/compositors/CompositorHyprland.h
+        backend/compositors/CompositorHyprland.cpp
         backend/config/ConfigBackend.h
         backend/config/ConfigBackend.cpp
         backend/formats/Toml.h
@@ -37,6 +42,7 @@ qt_add_qml_module(Lonerism
 target_include_directories(Lonerism PRIVATE ${lonerism_backend_dirs})
 target_link_libraries(Lonerism PRIVATE
     Qt6::Core
+    Qt6::Network
     Qt6::Qml
     tomlplusplus::tomlplusplus
 )
@@ -65,6 +71,7 @@ function(lonerism_add_test path)
     add_test(NAME ${type} COMMAND ${type}_test)
 endfunction()
 
+lonerism_add_test(backend/compositors/CompositorHyprland LIBRARIES Qt6::Network)
 lonerism_add_test(backend/config/ConfigBackend
     LIBRARIES tomlplusplus::tomlplusplus
     SOURCES backend/formats/Toml.h backend/formats/Toml.cpp)
