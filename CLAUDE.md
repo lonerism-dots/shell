@@ -53,7 +53,7 @@ lonerism/
 └── build/            — what the build makes, untracked
 ```
 
-Dependencies run one way: `modules` → `components`, `services`, `utils`; `services` → the backend module, Quickshell; `components` → `utils`. Nothing imports a module from another module except through `modules/drawers`, and nothing below `modules` imports a module. Only `services` import the backend module.
+Dependencies run one way: `modules` → `components`, `services`, `utils`; `services` → the backend module, Quickshell; `components` → `services`, `utils`. Nothing imports a module from another module except through `modules/drawers`, and nothing below `modules` imports a module. Only `services` import the backend module.
 
 **Drawers.** `modules/drawers/` is the one surface: one layer window per screen, its shape, its input mask, its exclusive zone, hover, clicks and hot corners. It is the only owner of the surface's state: whether the bar is collapsed or expanded and which popup is open. A module never creates a window of its own; it gives the drawers its `Wrapper.qml`, which places and moves it on the surface, and its `Content.qml`, which draws what is inside. One popup is open at a time. Notifications and the OSD are overlays: a popup neither closes nor moves them.
 
