@@ -273,6 +273,7 @@ Run the checks that correspond to the changed area. The matrix lists only checks
 |---|---|
 | Motion (`shell/components/motion/`) | `tools/rig.sh Springs`; `tools/rig.sh Inertia`; `tools/rig.sh Deform`: the printed numbers match the spring, friction and stretch they come from |
 | Backend | `cmake --preset default`; `cmake --build --preset default`; `ctest --preset default` |
+| Shader | `tools/build-shaders.sh`; the rebuilt `.qsb` goes in the same commit as its `.frag` |
 | Shell script | `bash -n <changed.sh> [...]`; `shellcheck <changed.sh> [...]` |
 | Any text change | verify links, paths, examples and generated references |
 | Any change | `git diff --check` and a final scoped diff review |
