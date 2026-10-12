@@ -59,6 +59,7 @@ private slots:
         start(config);
 
         QCOMPARE(at(config.values(), QStringLiteral("bar.height")).toLongLong(), 40);
+        QCOMPARE(at(config.defaults(), QStringLiteral("bar.height")).toLongLong(), 32);
         QCOMPARE(at(config.values(), QStringLiteral("bar.opacity")).typeId(), QMetaType::Double);
         QCOMPARE(at(config.values(), QStringLiteral("theme.name")).toString(), QStringLiteral("flexoki-dark"));
         QVERIFY(config.problems().isEmpty());

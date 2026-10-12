@@ -20,6 +20,8 @@ class ConfigBackend : public QObject, public QQmlParserStatus {
     Q_PROPERTY(QString defaultsPath READ defaultsPath WRITE setDefaultsPath NOTIFY defaultsPathChanged)
     Q_PROPERTY(QString userPath READ userPath WRITE setUserPath NOTIFY userPathChanged)
     Q_PROPERTY(QVariantMap values READ values NOTIFY valuesChanged)
+    // The defaults file alone.
+    Q_PROPERTY(QVariantMap defaults READ defaults NOTIFY defaultsChanged)
     // Each one { file, line, key, reason }; line is 0 when there is none.
     Q_PROPERTY(QVariantList problems READ problems NOTIFY problemsChanged)
 
@@ -31,6 +33,7 @@ public:
     QString userPath() const;
     void setUserPath(const QString &path);
     QVariantMap values() const;
+    QVariantMap defaults() const;
     QVariantList problems() const;
 
     void classBegin() override;
@@ -40,6 +43,7 @@ signals:
     void defaultsPathChanged();
     void userPathChanged();
     void valuesChanged();
+    void defaultsChanged();
     void problemsChanged();
 
 private:
@@ -53,6 +57,7 @@ private:
     QString m_defaultsPath;
     QString m_userPath;
     QVariantMap m_values;
+    QVariantMap m_defaults;
     QVariantList m_problems;
     bool m_complete = false;
     QFileSystemWatcher m_watcher;

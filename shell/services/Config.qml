@@ -11,6 +11,8 @@ Singleton {
     id: root
 
     readonly property var values: backend.values
+    // default/config.toml alone.
+    readonly property var defaults: backend.defaults
 
     property var _logged: ({})
 

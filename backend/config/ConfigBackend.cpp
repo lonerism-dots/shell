@@ -110,6 +110,11 @@ QVariantMap ConfigBackend::values() const
     return m_values;
 }
 
+QVariantMap ConfigBackend::defaults() const
+{
+    return m_defaults;
+}
+
 QVariantList ConfigBackend::problems() const
 {
     return m_problems;
@@ -215,6 +220,10 @@ void ConfigBackend::load()
 
     if (m_problems != previousProblems)
         emit problemsChanged();
+    if (defaults != m_defaults) {
+        m_defaults = defaults;
+        emit defaultsChanged();
+    }
     if (values != m_values) {
         m_values = values;
         emit valuesChanged();
