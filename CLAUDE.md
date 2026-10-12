@@ -61,7 +61,7 @@ Dependencies run one way: `modules` → `components`, `services`, `utils`; `serv
 
 **Backend.** The backend knows nothing about the shell: it reads no shell path, no setting and no environment variable on its own, and receives what it needs through properties from its service. It builds and its tests run without Quickshell. It is organized in directories named for the kind of thing they hold, such as `network/` or `formats/`. A type is named for what it is; a type a service stands on is named `<Name>Backend`. A kind that can have several implementations has one contract its service calls and one type per implementation, named `<Kind><Implementation>`.
 
-**Themes.** A theme is a directory with `manifest.json` (name, version, scheme `light` or `dark`) and its files. The shell's themes are in `default/themes/`, the person's in `~/.config/lonerism/themes/`.
+**Themes.** A theme is a directory with `manifest.json` (name, version, scheme `light` or `dark`) and its files. The shell's themes are in `default/themes/`, the person's in `~/.config/lonerism/themes/`. `colors.toml` holds the full palette and gives each Material 3 color role a tone of it by name; `services/Theme` gives the roles as colors, a role Material 3 names `on<Role>` as `on.<role>`, because QML takes a property named `on<Capital>` for a signal handler.
 
 **Packages.** The command palette's packages are the only extension point. A package imports from the shell only `qs.services` and `qs.components`.
 
