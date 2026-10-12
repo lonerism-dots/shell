@@ -25,9 +25,12 @@ void CompositorBackend::setHyprlandDirectory(const QString &directory)
         m_hyprland = new CompositorHyprland(directory, this);
         connect(m_hyprland, &CompositorHyprland::optionsChanged, this,
                 &CompositorBackend::optionsChanged);
+        connect(m_hyprland, &CompositorHyprland::keyboardLayoutsChanged, this,
+                &CompositorBackend::keyboardLayoutsChanged);
     }
     emit nameChanged();
     emit optionsChanged();
+    emit keyboardLayoutsChanged();
 }
 
 QString CompositorBackend::name() const
@@ -68,4 +71,24 @@ int CompositorBackend::outerGapLeft() const
 int CompositorBackend::windowBorderSize() const
 {
     return m_hyprland ? m_hyprland->options().borderSize : -1;
+}
+
+QStringList CompositorBackend::keyboardLayouts() const
+{
+    return m_hyprland ? m_hyprland->keyboardLayouts().codes : QStringList();
+}
+
+int CompositorBackend::keyboardLayoutIndex() const
+{
+    return m_hyprland ? m_hyprland->keyboardLayouts().activeIndex : -1;
+}
+
+void CompositorBackend::nextKeyboardLayout()
+{
+    if (!m_hyprland)
+        return;
+    const CompositorHyprland::KeyboardLayouts layouts = m_hyprland->keyboardLayouts();
+    if (layouts.activeIndex < 0 || layouts.codes.size() < 2)
+        return;
+    m_hyprland->setKeyboardLayout((layouts.activeIndex + 1) % int(layouts.codes.size()));
 }

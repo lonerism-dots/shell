@@ -1,5 +1,6 @@
 #include "CompositorHyprland.h"
 
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QLocalSocket>
@@ -58,6 +59,51 @@ CompositorHyprland::CompositorHyprland(const QString &directory, QObject *parent
 {
     listen();
     refresh();
+    refreshKeyboardLayouts();
+}
+
+void CompositorHyprland::setKeyboardLayout(int index)
+{
+    if (index < 0 || index >= m_keyboardLayouts.codes.size() || index == m_keyboardLayouts.activeIndex)
+        return;
+    request(m_directory + QStringLiteral("/.socket.sock"),
+            QByteArrayLiteral("switchxkblayout all ") + QByteArray::number(index), this,
+            [this](const QByteArray &) { refreshKeyboardLayouts(); });
+}
+
+CompositorHyprland::KeyboardLayouts CompositorHyprland::parseDevices(const QByteArray &json)
+{
+    const QJsonArray keyboards = QJsonDocument::fromJson(json).object()
+                                     .value(QStringLiteral("keyboards")).toArray();
+    if (keyboards.isEmpty())
+        return {};
+
+    QJsonObject chosen = keyboards.first().toObject();
+    for (const QJsonValue &entry : keyboards) {
+        if (entry.toObject().value(QStringLiteral("main")).toBool()) {
+            chosen = entry.toObject();
+            break;
+        }
+    }
+
+    KeyboardLayouts layouts;
+    for (const QString &code : chosen.value(QStringLiteral("layout")).toString().split(QLatin1Char(',')))
+        layouts.codes.append(code.trimmed());
+    const int index = chosen.value(QStringLiteral("active_layout_index")).toInt(-1);
+    layouts.activeIndex = index >= 0 && index < layouts.codes.size() ? index : -1;
+    return layouts;
+}
+
+void CompositorHyprland::refreshKeyboardLayouts()
+{
+    request(m_directory + QStringLiteral("/.socket.sock"), "j/devices", this,
+            [this](const QByteArray &answer) {
+                const KeyboardLayouts layouts = parseDevices(answer);
+                if (layouts == m_keyboardLayouts)
+                    return;
+                m_keyboardLayouts = layouts;
+                emit keyboardLayoutsChanged();
+            });
 }
 
 int CompositorHyprland::parseInt(const QByteArray &json)
@@ -115,15 +161,20 @@ void CompositorHyprland::listen()
     connect(m_events, &QLocalSocket::readyRead, this, [this] {
         m_eventBuffer.append(m_events->readAll());
         bool reloaded = false;
+        bool layoutSwitched = false;
         qsizetype end = m_eventBuffer.indexOf('\n');
         while (end != -1) {
             if (m_eventBuffer.startsWith("configreloaded"))
                 reloaded = true;
+            if (m_eventBuffer.startsWith("activelayout>>"))
+                layoutSwitched = true;
             m_eventBuffer.remove(0, end + 1);
             end = m_eventBuffer.indexOf('\n');
         }
         if (reloaded)
             refresh();
+        if (reloaded || layoutSwitched)
+            refreshKeyboardLayouts();
     });
     m_events->connectToServer(m_directory + QStringLiteral("/.socket2.sock"));
 }

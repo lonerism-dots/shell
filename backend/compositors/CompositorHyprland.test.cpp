@@ -8,8 +8,9 @@
 
 namespace {
 
-// Answers each `j/getoption <name>` with the JSON in `answers`, and sends
-// what `events` is given on every connection to the event socket.
+// Answers `j/getoption <name>` and `j/<name>` with the JSON in `answers` for
+// that name, and sends what `send` is given to every connection to the event
+// socket.
 class FakeHyprland : public QObject {
 public:
     explicit FakeHyprland(const QString &directory)
@@ -20,7 +21,10 @@ public:
         connect(&m_control, &QLocalServer::newConnection, this, [this] {
             QLocalSocket *socket = m_control.nextPendingConnection();
             connect(socket, &QLocalSocket::readyRead, socket, [this, socket] {
-                const QByteArray name = socket->readAll().mid(qsizetype(sizeof("j/getoption")));
+                const QByteArray request = socket->readAll();
+                const QByteArray option = "j/getoption ";
+                const QByteArray name = request.startsWith(option) ? request.mid(option.size())
+                                                                   : request.mid(2);
                 socket->write(answers.value(name));
                 socket->flush();
                 socket->disconnectFromServer();
@@ -52,6 +56,9 @@ const QByteArray rounding = R"({"option": "decoration:rounding", "int": 20, "set
 const QByteArray power = R"({"option": "decoration:rounding_power", "float": 3.000000, "set": true })";
 const QByteArray gaps = R"({"option": "general:gaps_out", "css": "8 8 8 8", "set": true })";
 const QByteArray border = R"({"option": "general:border_size", "int": 0, "set": true })";
+const QByteArray devices = R"({"keyboards": [
+    {"name": "virtual", "layout": "us", "active_layout_index": 0, "main": false},
+    {"name": "main", "layout": "us,ru", "active_layout_index": 1, "main": true}]})";
 
 }
 
@@ -80,6 +87,32 @@ private slots:
         CompositorHyprland::Options four = gapsOf("1 2 3 4");
         QCOMPARE(QList<int>({ four.gapTop, four.gapRight, four.gapBottom, four.gapLeft }), QList<int>({ 1, 2, 3, 4 }));
         QCOMPARE(gapsOf("8 x").gapTop, -1);
+    }
+
+    void takesTheMainKeyboardsLayouts()
+    {
+        const CompositorHyprland::KeyboardLayouts layouts = CompositorHyprland::parseDevices(devices);
+        QCOMPARE(layouts.codes, QStringList({ QStringLiteral("us"), QStringLiteral("ru") }));
+        QCOMPARE(layouts.activeIndex, 1);
+        QCOMPARE(CompositorHyprland::parseDevices("{}").activeIndex, -1);
+    }
+
+    void rereadsTheLayoutsWhenOneSwitches()
+    {
+        QTemporaryDir directory;
+        FakeHyprland hyprland(directory.path());
+        hyprland.answers = { { "devices", devices } };
+
+        CompositorHyprland compositor(directory.path());
+        QSignalSpy changed(&compositor, &CompositorHyprland::keyboardLayoutsChanged);
+        QTRY_COMPARE(changed.count(), 1);
+        QCOMPARE(compositor.keyboardLayouts().activeIndex, 1);
+
+        QTRY_VERIFY(hyprland.listening());
+        hyprland.answers["devices"] = QByteArray(devices).replace(R"("active_layout_index": 1)", R"("active_layout_index": 0)");
+        hyprland.send("activelayout>>main,English (US)\n");
+        QTRY_COMPARE(changed.count(), 2);
+        QCOMPARE(compositor.keyboardLayouts().activeIndex, 0);
     }
 
     void readsTheOptionsAndRereadsThemOnReload()

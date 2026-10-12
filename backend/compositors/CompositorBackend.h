@@ -2,13 +2,14 @@
 
 #include <QObject>
 #include <QString>
+#include <QStringList>
 #include <QtQml/qqml.h>
 
 class CompositorHyprland;
 
-// The compositor's window options, from the implementation for the compositor
-// whose socket location the service gives. A value is -1 while the compositor
-// does not tell it.
+// The compositor's window options and keyboard layouts, from the
+// implementation for the compositor whose socket location the service gives.
+// A value is -1 while the compositor does not tell it.
 class CompositorBackend : public QObject {
     Q_OBJECT
     QML_ELEMENT
@@ -27,6 +28,10 @@ class CompositorBackend : public QObject {
     Q_PROPERTY(int outerGapBottom READ outerGapBottom NOTIFY optionsChanged)
     Q_PROPERTY(int outerGapLeft READ outerGapLeft NOTIFY optionsChanged)
     Q_PROPERTY(int windowBorderSize READ windowBorderSize NOTIFY optionsChanged)
+    // The main keyboard's XKB layout codes, such as "us", and the index of the
+    // one in use.
+    Q_PROPERTY(QStringList keyboardLayouts READ keyboardLayouts NOTIFY keyboardLayoutsChanged)
+    Q_PROPERTY(int keyboardLayoutIndex READ keyboardLayoutIndex NOTIFY keyboardLayoutsChanged)
 
 public:
     explicit CompositorBackend(QObject *parent = nullptr);
@@ -41,11 +46,17 @@ public:
     int outerGapBottom() const;
     int outerGapLeft() const;
     int windowBorderSize() const;
+    QStringList keyboardLayouts() const;
+    int keyboardLayoutIndex() const;
+
+    // Switches every keyboard to the next of the main keyboard's layouts.
+    Q_INVOKABLE void nextKeyboardLayout();
 
 signals:
     void hyprlandDirectoryChanged();
     void nameChanged();
     void optionsChanged();
+    void keyboardLayoutsChanged();
 
 private:
     QString m_hyprlandDirectory;
