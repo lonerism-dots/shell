@@ -1,0 +1,34 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import Lonerism
+
+// The person's ~/.config/lonerism/config.toml over default/config.toml, as one
+// tree of values that follows both files. Each problem with the person's file
+// is logged once.
+Singleton {
+    id: root
+
+    readonly property var values: backend.values
+
+    property var _logged: ({})
+
+    readonly property ConfigBackend _backend: ConfigBackend {
+        id: backend
+
+        defaultsPath: Quickshell.shellDir + "/../default/config.toml"
+        userPath: String(Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/lonerism/config.toml"
+
+        onProblemsChanged: {
+            for (const problem of problems) {
+                const place = problem.line > 0 ? `${problem.file}:${problem.line}` : problem.file;
+                const message = problem.key ? `${place}: ${problem.key}: ${problem.reason}` : `${place}: ${problem.reason}`;
+                if (root._logged[message])
+                    continue;
+                root._logged[message] = true;
+                console.warn(`config: ${message}`);
+            }
+        }
+    }
+}

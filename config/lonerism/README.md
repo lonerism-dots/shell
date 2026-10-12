@@ -1,0 +1,9 @@
+# config.toml
+
+`~/.config/lonerism/config.toml` holds only what you change. Every key you leave out keeps its default from `default/config.toml` in the shell, and the shell never writes this file.
+
+The shell reads the file again whenever it changes. A key it does not know, or a value of the wrong type, is reported in the shell's log with its line and keeps the value it had before; a file that does not parse keeps every value it had before.
+
+## Keys
+
+None yet.
