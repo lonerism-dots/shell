@@ -31,6 +31,14 @@ QtObject {
     // by e^(-friction · t). As androidx Compose's FloatExponentialDecaySpec.
     readonly property real friction: 4.2
 
+    // --- DEFORMATION ---
+
+    // The stretch along the motion per px/s of speed.
+    readonly property real deformStretch: 0.000015
+    readonly property real deformMaxStretch: 0.35
+    // A damping of 16 1/s as a ratio: c / (2√k).
+    readonly property var deform: ({ stiffness: 200, dampingRatio: 16 / (2 * Math.sqrt(200)) })
+
     // --- REST ---
 
     // In the unit of the value a driver moves; this one suits a progress from 0

@@ -270,7 +270,7 @@ Run the checks that correspond to the changed area. The matrix lists only checks
 
 | Changed area | Required checks |
 |---|---|
-| Motion (`shell/components/motion/`) | `tools/rig.sh Springs`; `tools/rig.sh Inertia`: the printed numbers match the spring and friction they come from |
+| Motion (`shell/components/motion/`) | `tools/rig.sh Springs`; `tools/rig.sh Inertia`; `tools/rig.sh Deform`: the printed numbers match the spring, friction and stretch they come from |
 | Backend | `cmake --preset default`; `cmake --build --preset default`; `ctest --preset default` |
 | Shell script | `bash -n <changed.sh> [...]`; `shellcheck <changed.sh> [...]` |
 | Any text change | verify links, paths, examples and generated references |
