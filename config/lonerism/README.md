@@ -19,7 +19,7 @@ The tokens are listed at https://doc.qt.io/qt-6/qml-qtqml-qt.html#formatDateTime
 
 ### `[surface]`
 
-- `opacity` — how opaque the shell's surface is, from 0 to 1. Below 1 the windows and the wallpaper show through it; a compositor that blurs the shell's layer blurs them.
+- `opacity` — how opaque the shell's surface is: `"theme"` follows the theme, a number from 0 to 1 sets it. Below 1 the windows and the wallpaper show through it; a compositor that blurs the shell's layer blurs them.
 
 ### `[theme]`
 

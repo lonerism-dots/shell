@@ -20,6 +20,9 @@ Singleton {
         id: backend
 
         defaultsPath: Quickshell.shellDir + "/../default/config.toml"
+        alternatives: ({
+            "surface.opacity": 0.0
+        })
         userPath: String(Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/lonerism/config.toml"
 
         onProblemsChanged: {

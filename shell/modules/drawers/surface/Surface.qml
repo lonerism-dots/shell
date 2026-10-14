@@ -22,7 +22,8 @@ ShaderEffect {
     readonly property real radius: Compositor.windowRadius >= 0 ? Compositor.windowRadius : root.assumedRadius
     readonly property real power: Compositor.windowRoundingPower >= 0 ? Compositor.windowRoundingPower : root.assumedRoundingPower
     readonly property vector4d gaps: Qt.vector4d(root._gap(Compositor.outerGapTop), root._gap(Compositor.outerGapRight), root._gap(Compositor.outerGapBottom), root._gap(Compositor.outerGapLeft))
-    readonly property color color: Qt.alpha(Theme.surface, Config.values.surface?.opacity ?? 1)
+    readonly property var _opacity: Config.values.surface?.opacity
+    readonly property color color: typeof root._opacity === "number" ? Qt.alpha(Theme.surface, root._opacity) : Theme.surface
     // Where the windows begin, from the left edge.
     readonly property real windowsLeft: root.frame + root.gaps.w
 

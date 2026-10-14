@@ -6,7 +6,7 @@ date = "ddd d MMM"
 family = "Inter"
 
 [surface]
-opacity = 0.85
+opacity = "theme"
 
 [theme]
 name = "flexoki-dark"
