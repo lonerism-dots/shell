@@ -108,6 +108,32 @@ private slots:
                  QStringLiteral("palette.white"));
     }
 
+    void givesARoleItsAlpha()
+    {
+        write(m_shipped + QStringLiteral("/light/colors.toml"),
+              "[palette]\nblack = \"#100f0f\"\nwhite = \"#fffcf0\"\n\n"
+              "[roles]\nsurface = { tone = \"white\", alpha = 0.5 }\nonSurface = \"black\"\n");
+        ThemeBackend theme;
+        start(theme, QStringLiteral("light"));
+
+        QCOMPARE(theme.current(), QStringLiteral("light"));
+        QCOMPARE(theme.colors().value(QStringLiteral("surface")).toString(), QStringLiteral("#80fffcf0"));
+        QCOMPARE(theme.colors().value(QStringLiteral("onSurface")).toString(), QStringLiteral("#100f0f"));
+    }
+
+    void rejectsAnAlphaOutOfRange()
+    {
+        write(m_shipped + QStringLiteral("/light/colors.toml"),
+              "[palette]\nblack = \"#100f0f\"\nwhite = \"#fffcf0\"\n\n"
+              "[roles]\nsurface = { tone = \"white\", alpha = 1.5 }\nonSurface = \"black\"\n");
+        ThemeBackend theme;
+        start(theme, QStringLiteral("light"));
+
+        QCOMPARE(theme.current(), QStringLiteral("dark"));
+        QCOMPARE(theme.problems().first().toMap().value(QStringLiteral("key")).toString(),
+                 QStringLiteral("roles.surface"));
+    }
+
     void reportsAnUnknownRoleAndStillApplies()
     {
         write(m_shipped + QStringLiteral("/light/colors.toml"), lightColors + "glow = \"white\"\n");

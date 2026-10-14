@@ -224,14 +224,37 @@ bool ThemeBackend::read(const QString &id, Loaded &loaded)
             valid = false;
             continue;
         }
-        const QString tone = roles.value(role).toString();
+        const QVariant value = roles.value(role);
+        const int line = document.lines.value(key);
+        QString tone;
+        double alpha = 1;
+        if (value.typeId() == QMetaType::QVariantMap) {
+            const QVariantMap entry = value.toMap();
+            tone = entry.value(QStringLiteral("tone")).toString();
+            const QVariant given = entry.value(QStringLiteral("alpha"));
+            const bool number = given.typeId() == QMetaType::Double
+                || given.typeId() == QMetaType::LongLong;
+            if (!number || given.toDouble() < 0 || given.toDouble() > 1) {
+                addProblem(colorsPath, line, key, QStringLiteral("expected an alpha from 0 to 1"));
+                valid = false;
+                continue;
+            }
+            alpha = given.toDouble();
+        } else {
+            tone = value.toString();
+        }
         if (!palette.contains(tone)) {
-            addProblem(colorsPath, document.lines.value(key), key,
+            addProblem(colorsPath, line, key,
                        QStringLiteral("no tone named %1 in the palette").arg(tone));
             valid = false;
             continue;
         }
-        colors.insert(role, palette.value(tone).toString().toLower());
+        // #aarrggbb, as Qt reads a color with an alpha.
+        const QString rgb = palette.value(tone).toString().toLower().mid(1);
+        const QString argb = alpha < 1
+            ? QStringLiteral("%1").arg(qRound(alpha * 255), 2, 16, QLatin1Char('0')) + rgb
+            : rgb;
+        colors.insert(role, QLatin1Char('#') + argb);
     }
 
     for (auto role = roles.constBegin(); role != roles.constEnd(); ++role) {
