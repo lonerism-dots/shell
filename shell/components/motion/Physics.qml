@@ -8,10 +8,7 @@ import QtQuick
 QtObject {
     id: root
 
-    // --- MATERIAL 3 EXPRESSIVE ---
-
-    // As androidx Compose defines them in
-    // material3/tokens/ExpressiveMotionTokens.kt.
+    // --- SPRINGS ---
 
     // -- Spatial: position, size, shape --
 
@@ -28,7 +25,7 @@ QtObject {
     // --- INERTIA ---
 
     // How fast a thrown value loses its velocity, in 1/s: the velocity falls
-    // by e^(-friction · t). As androidx Compose's FloatExponentialDecaySpec.
+    // by e^(-friction · t).
     readonly property real friction: 4.2
 
     // --- DEFORMATION ---

@@ -3,14 +3,12 @@ pragma Singleton
 import QtQuick
 import qs.services
 
-// The design language's shared values. Lengths are logical pixels; Material 3
-// gives them in dp and sp, taken here one to one.
+// The design language's shared values. Lengths are logical pixels.
 QtObject {
     id: root
 
     // --- SHAPE ---
 
-    // Corner radii, as androidx Compose's material3/tokens/ShapeTokens.kt.
     readonly property Rounding rounding: Rounding {}
 
     component Rounding: QtObject {
@@ -44,9 +42,7 @@ QtObject {
 
     // --- TYPE ---
 
-    // The Material 3 type scale, as androidx Compose's
-    // material3/tokens/TypeScaleTokens.kt: size and line height in pixels,
-    // tracking in pixels between letters.
+    // Size and line height in pixels, tracking in pixels between letters.
     readonly property Type type: Type {}
 
     component TypeStyle: QtObject {
@@ -78,8 +74,7 @@ QtObject {
 
     // --- STATE LAYERS ---
 
-    // The opacity of the content color laid over a surface in each state, as
-    // androidx Compose's material3/tokens/StateTokens.kt.
+    // The opacity of the content color laid over a surface in each state.
     readonly property State state: State {}
 
     component State: QtObject {
