@@ -57,7 +57,7 @@ Dependencies run one way: `modules` → `components`, `services`, `utils`; `serv
 
 **Drawers.** `modules/drawers/` is the one surface: one layer window per screen, its shape, its input mask, its exclusive zone, hover, clicks and hot corners. It is the only owner of the surface's state: whether the bar is collapsed or expanded and which popup is open. A module never creates a window of its own; it gives the drawers its `Wrapper.qml`, which places and moves it on the surface, and its `Content.qml`, which draws what is inside. One popup is open at a time. Notifications and the OSD are overlays: a popup neither closes nor moves them.
 
-**Motion.** `components/motion/` holds the whole motion system. `Physics.qml` is the only place motion numbers are written and the only place they are converted. `Spring.qml` and `Inertial.qml` are drivers: they give a value and its velocity over time. `Movement.qml`, `Morph.qml`, `Fade.qml`, `Blur.qml` and `Deform.qml` are effects: they take a driver and change one property of an item. An animation is a driver and effects; nothing animates with a number of its own.
+**Motion.** `components/motion/` holds the whole motion system. `Physics.qml` is the only place motion numbers are written and the only place they are converted. `Spring.qml` and `Inertial.qml` are drivers: they give a value and its velocity over time. `Movement.qml`, `Morph.qml`, `Fade.qml`, `Blur.qml`, `Deform.qml` and `Swell.qml` are effects: they take a driver and change one property of an item. An animation is a driver and effects; nothing animates with a number of its own.
 
 **Backend.** The backend knows nothing about the shell: it reads no shell path, no setting and no environment variable on its own, and receives what it needs through properties from its service. It builds and its tests run without Quickshell. It is organized in directories named for the kind of thing they hold, such as `network/` or `formats/`. A type is named for what it is; a type a service stands on is named `<Name>Backend`. A kind that can have several implementations has one contract its service calls and one type per implementation, named `<Kind><Implementation>`.
 
@@ -271,7 +271,7 @@ Run the checks that correspond to the changed area. The matrix lists only checks
 
 | Changed area | Required checks |
 |---|---|
-| Motion (`shell/components/motion/`) | `tools/rig.sh Springs`; `tools/rig.sh Inertia`; `tools/rig.sh Deform`: the printed numbers match the spring, friction and stretch they come from |
+| Motion (`shell/components/motion/`) | `tools/rig.sh Springs`; `tools/rig.sh Inertia`; `tools/rig.sh Deform`; `tools/rig.sh Swell`: the printed numbers match the spring, friction, stretch and growth they come from |
 | Backend | `cmake --preset default`; `cmake --build --preset default`; `ctest --preset default` |
 | Shader | `tools/build-shaders.sh`; the rebuilt `.qsb` goes in the same commit as its `.frag` |
 | Shell script | `bash -n <changed.sh> [...]`; `shellcheck <changed.sh> [...]` |
