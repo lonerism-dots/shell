@@ -9,9 +9,10 @@
 #include <QtQml/qqml.h>
 
 // The defaults file with the person's file laid over it. The defaults are the
-// schema: a key the person writes must exist there and have its type. A key
-// that fails keeps its last good value, and a file that does not parse keeps
-// every last good value. The person's file is never written.
+// schema: a key the person writes must exist there and have its type, or the
+// kind `alternatives` gives it. A key that fails keeps its last good value,
+// and a file that does not parse keeps every last good value. The person's
+// file is never written.
 class ConfigBackend : public QObject, public QQmlParserStatus {
     Q_OBJECT
     Q_INTERFACES(QQmlParserStatus)
@@ -22,6 +23,9 @@ class ConfigBackend : public QObject, public QQmlParserStatus {
     Q_PROPERTY(QVariantMap values READ values NOTIFY valuesChanged)
     // The defaults file alone.
     Q_PROPERTY(QVariantMap defaults READ defaults NOTIFY defaultsChanged)
+    // A second kind some keys accept, by dotted key: a value of that kind,
+    // such as 0.0 for a number.
+    Q_PROPERTY(QVariantMap alternatives READ alternatives WRITE setAlternatives NOTIFY alternativesChanged)
     // Each one { file, line, key, reason }; line is 0 when there is none.
     Q_PROPERTY(QVariantList problems READ problems NOTIFY problemsChanged)
 
@@ -32,6 +36,8 @@ public:
     void setDefaultsPath(const QString &path);
     QString userPath() const;
     void setUserPath(const QString &path);
+    QVariantMap alternatives() const;
+    void setAlternatives(const QVariantMap &alternatives);
     QVariantMap values() const;
     QVariantMap defaults() const;
     QVariantList problems() const;
@@ -42,6 +48,7 @@ public:
 signals:
     void defaultsPathChanged();
     void userPathChanged();
+    void alternativesChanged();
     void valuesChanged();
     void defaultsChanged();
     void problemsChanged();
@@ -56,6 +63,7 @@ private:
 
     QString m_defaultsPath;
     QString m_userPath;
+    QVariantMap m_alternatives;
     QVariantMap m_values;
     QVariantMap m_defaults;
     QVariantList m_problems;

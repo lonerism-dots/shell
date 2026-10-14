@@ -96,6 +96,20 @@ QString ConfigBackend::userPath() const
     return m_userPath;
 }
 
+QVariantMap ConfigBackend::alternatives() const
+{
+    return m_alternatives;
+}
+
+void ConfigBackend::setAlternatives(const QVariantMap &alternatives)
+{
+    if (alternatives == m_alternatives)
+        return;
+    m_alternatives = alternatives;
+    emit alternativesChanged();
+    load();
+}
+
 void ConfigBackend::setUserPath(const QString &path)
 {
     if (path == m_userPath)
@@ -156,14 +170,21 @@ QVariantMap ConfigBackend::overlay(const QVariantMap &defaults, const QVariantMa
             continue;
         }
 
-        const QVariant reference = defaults.value(entry.key());
-        const QVariant kept = lastGood.contains(entry.key()) ? lastGood.value(entry.key()) : reference;
+        const QVariant kept = lastGood.contains(entry.key()) ? lastGood.value(entry.key())
+                                                             : defaults.value(entry.key());
+        QVariant reference = defaults.value(entry.key());
 
         if (!fits(entry.value(), reference)) {
-            addProblem(m_userPath, line, key,
-                       QStringLiteral("expected %1").arg(nameOf(kindOf(reference))));
-            result.insert(entry.key(), kept);
-            continue;
+            const QVariant alternative = m_alternatives.value(key);
+            if (!alternative.isValid() || !fits(entry.value(), alternative)) {
+                const QString expected = alternative.isValid()
+                    ? nameOf(kindOf(reference)) + QStringLiteral(" or ") + nameOf(kindOf(alternative))
+                    : nameOf(kindOf(reference));
+                addProblem(m_userPath, line, key, QStringLiteral("expected %1").arg(expected));
+                result.insert(entry.key(), kept);
+                continue;
+            }
+            reference = alternative;
         }
 
         if (kindOf(reference) == Kind::Table) {

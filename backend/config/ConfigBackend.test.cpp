@@ -93,6 +93,31 @@ private slots:
                  QStringLiteral("bar.height"));
     }
 
+    void acceptsTheSecondKindOfAKey()
+    {
+        write(m_defaults, defaults + "mode = \"auto\"\n");
+        write(m_user, "[bar]\nmode = 1\n");
+        ConfigBackend config;
+        config.setAlternatives({ { QStringLiteral("bar.mode"), 0.0 } });
+        start(config);
+
+        QCOMPARE(at(config.values(), QStringLiteral("bar.mode")).typeId(), QMetaType::Double);
+        QVERIFY(config.problems().isEmpty());
+    }
+
+    void rejectsAKindNeitherKeyTakes()
+    {
+        write(m_defaults, defaults + "mode = \"auto\"\n");
+        write(m_user, "[bar]\nmode = true\n");
+        ConfigBackend config;
+        config.setAlternatives({ { QStringLiteral("bar.mode"), 0.0 } });
+        start(config);
+
+        QCOMPARE(at(config.values(), QStringLiteral("bar.mode")).toString(), QStringLiteral("auto"));
+        QCOMPARE(config.problems().first().toMap().value(QStringLiteral("reason")).toString(),
+                 QStringLiteral("expected text or a number"));
+    }
+
     void keepsEveryLastGoodValueWhenTheFileBreaks()
     {
         write(m_user, "[bar]\nheight = 40\n");
