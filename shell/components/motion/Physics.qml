@@ -43,6 +43,13 @@ QtObject {
     readonly property real swellMax: 0.25
     readonly property var swell: root.defaultEffects
 
+    // --- PRESS ---
+
+    // How much smaller a thing that can be clicked grows under the pointer,
+    // and again while pressed.
+    readonly property real pressStep: 0.1
+    readonly property var press: root.fastSpatial
+
     // --- REST ---
 
     // In the unit of the value a driver moves; this one suits a progress from 0
