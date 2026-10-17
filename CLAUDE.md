@@ -1,39 +1,16 @@
-# Agent Workflow
+# Lonerism
 
-This file defines how coding agents work in this repository. It is an operational contract: follow it before editing code, documentation, generated artifacts, configuration or Git history.
+This file describes how the repository is built, how it works and why: what anyone changing it needs to know.
 
 Lonerism is a desktop shell for Hyprland built on Quickshell. The repository is `lonerism`; the program is `lonerism`, which names its directories, such as `~/.config/lonerism/`.
 
-## 1. Read Before Working
-
-Before the first repository action in a session:
-
-1. Find the repository root and read every `CLAUDE.md` from the root to the working directory. A deeper file may add narrower rules.
-2. Run `git status --short`. Existing changes belong to the user unless the current task establishes otherwise.
-
 The current implementation is the source of truth for project behavior. Names and comments are useful context, but they do not prove what code does. Inspect definitions, callers and runtime wiring before changing them.
 
-## 2. Design Before Implementation
+## 1. Design
 
-Structure is agreed before it is written. A new module, directory, backend type, public contract or file format starts as a proposal that names the files, what each one owns, the interfaces between them and what they depend on. The proposal shows the structure as a tree, with what each part owns beside it. Implementation starts after the user approves the proposal.
+A new module, directory, backend type, public contract or file format is agreed before it is written.
 
 A public contract is anything another part of the shell or a user file relies on: a property, signal or function called from another module, a config key, a theme file, the command palette's package API, an IPC target, a file format.
-
-Do not present an undecided part of the design as settled and do not fill it with an invented answer. Name it as open and ask.
-
-### Checking Ideas
-
-An idea is a proposal that changes the shell or how it is built: an implementation, a UI or UX feature, or something new. A request about how the agent works, a question, a defect report and a choice between options already checked are not ideas; the fix proposed for a defect is one. A trivial idea is not checked.
-
-Every idea is checked before it is accepted, the agent's and the user's alike:
-
-1. What will a person see after doing this, and is it what they expect from what they did?
-2. Does it follow the rule the shell already has for the same thing, or add a second rule?
-3. Does it hold in every state it meets: nothing there, the input or the data changing, an animation running, too much to fit, fast repeated actions, cancelling?
-4. Does it act where the cause is, in the simplest way the repository allows — a pattern it already uses before a new one?
-5. Does it belong to the current step, or will a planned step change it anyway?
-
-Each answer says what backs it: a measurement, a source, documentation, or a reference the user chose for that part of the shell; what is only assumed is said to be assumed. The check is reasoning, not a part of the answer: its findings appear as plain facts beside the idea they concern — what a person will see, which rule it follows, where it breaks — with no heading, label or column that names the check, and the questions that change nothing are left out. When the idea fails, the answer objects to it, whoever proposed it. A proposal about the process itself is checked by questions 2 and 4.
 
 ### Layout
 
@@ -65,28 +42,11 @@ Dependencies run one way: `modules` → `components`, `services`, `utils`; `serv
 
 **Packages.** The command palette's packages are the only extension point. A package imports from the shell only `qs.services` and `qs.components`.
 
-A new top-level directory or file is a structure change and starts as a proposal.
+A new top-level directory or file is a structure change and is agreed before it is written.
 
-## 3. Standard Workflow
+## 2. Root Cause and Layer Ownership
 
-Use this sequence for every code change:
-
-1. Restate the requested outcome and identify its boundaries.
-2. Inspect the relevant implementation and every affected caller.
-3. Reproduce a reported defect when practical. Record the exact trigger, state and observable failure.
-4. Identify the cause before proposing a change. Do not use a plausible patch as proof of the cause.
-5. Check the idea the change carries, by the questions under Checking Ideas.
-6. Propose the implementation and the architecture it takes with the reasons for them, the look in numbers for anything visible, and the planned commits with the subject and files of each. Write it after the user approves and corrects the proposal.
-7. Make the smallest complete change that satisfies the request.
-8. Run the narrow checks for the changed area, then the broader checks that cover its integrations.
-9. Review the final diff for unrelated edits, stale comments, generated-file drift and accidental public contract changes.
-10. Report exactly what changed, what ran, what remains unverified and what the user should look at on screen. A report that creates or finishes a branch shows the branches as a tree.
-
-Ask one focused question before implementation when materially different interpretations would produce different behavior or architecture. Do not ask for choices that can be established from the repository or reliable primary documentation.
-
-### Root Cause and Layer Ownership
-
-A defect is fixed in the layer that causes it. A compensation in a layer that only shows the symptom leaves the cause in place, and the next change to the real layer breaks the compensation.
+A defect is fixed at its cause, in the layer that causes it — not where its symptom shows and not at its trigger. A compensation in a layer that only shows the symptom leaves the cause in place, and the next change to the real layer breaks the compensation. A change that suppresses the event setting the defect off — a repeated signal, one particular input — leaves the defect for the next trigger.
 
 What reaches the screen passes through these layers, each owning its part:
 
@@ -99,20 +59,11 @@ Establish which layer produces a defect before editing any of them. When the cor
 
 Do not tune a value until a defect disappears when that value is not its cause, and do not tune easing to conceal a discontinuity in geometry or lifecycle.
 
-## 4. Scope and Worktree Safety
+## 3. Public Repository
 
-- Preserve behavior outside the requested scope.
-- Do not perform opportunistic refactoring, cleanup, renaming or formatting.
-- Match the code immediately surrounding an edit unless a project formatter or explicit rule says otherwise.
-- Do not overwrite, discard, stage or commit unrelated user changes.
-- Do not use `git reset --hard`, `git clean`, broad `git checkout` or another destructive shortcut to recover from an error.
-- Do not delete or replace user configuration, themes, wallpapers or other personal data.
-- The repository is public: nothing personal enters code, comments, documentation, tests or commit messages — no reference to other projects of the maintainer, no paths of a particular machine, no one's real data.
-- Do not install packages, change compositor configuration, create branches, push, open a pull request or merge unless the task authorizes that action.
+The repository is public: nothing personal enters code, comments, documentation, tests or commit messages — no reference to other projects of the maintainer, no paths of a particular machine, no one's real data.
 
-When a task overlaps existing changes, work around them. Stop and request direction only when the requested result cannot be produced without modifying or discarding work whose ownership is unclear.
-
-## 5. Paths, Screens and Dependencies
+## 4. Paths, Screens and Dependencies
 
 - No absolute paths. User directories come from the XDG variables with their standard fallbacks; the shell's own files come from `Quickshell.shellDir`.
 - `Quickshell.shellDir` is the path the shell was started with and does not resolve symbolic links, so the installed shell is reached through a link to the repository root, never through a link to `shell/`.
@@ -120,7 +71,7 @@ When a task overlaps existing changes, work around them. Stop and request direct
 - A missing optional dependency disables only the feature that needs it. The rest of the shell keeps working, and the absence is logged once.
 - System state comes from a Quickshell module when one provides it, otherwise from a service over a backend type. An external program is started only when neither can provide the result, and its output is parsed in the backend, not in QML.
 
-## 6. Values and Tokens
+## 5. Values and Tokens
 
 - Every length, duration, opacity, color and count that shapes the interface has a name. Literal numbers in QML are limited to structural arithmetic such as `0`, `1` or halving.
 - A value is named by its owner: `components/` for values shared across the interface, a module for its own, at the top of the file that uses it.
@@ -139,7 +90,7 @@ When a task overlaps existing changes, work around them. Stop and request direct
 - A config key and a design token are different things: a proportion the interface is built on stays a token.
 - When a name or grouping is illogical or ambiguous, name the problem and ask rather than deciding alone.
 
-## 7. Code Style
+## 6. Code Style
 
 Code, identifiers, comments, keys, commit messages and repository documentation are written in English.
 
@@ -155,7 +106,7 @@ Follow `.editorconfig` for the character set, line endings and indentation. Mark
 
 - Keep each component or module responsible for one coherent part of the system. Separate state ownership, system integration, data transformation and presentation when they can have stable interfaces between them.
 - File length is a warning sign, not an automatic threshold. Do not create fragments or wrapper components merely to reduce a line count.
-- When the requested work would give a file another responsibility, stop before implementing that structure. Describe the proposed files, their owners, their interfaces and the code that would move, then ask for approval.
+- A change that would give a file another responsibility is a structure change and is agreed before it is written, like a new module.
 - Prefer extending an existing project boundary over inventing a parallel hierarchy.
 
 ### QML and JavaScript
@@ -199,7 +150,7 @@ Follow `.editorconfig` for the character set, line endings and indentation. Mark
 - Do not create user directories merely because a default setting mentions them.
 - Validate every external file before it replaces the last known good runtime representation; an invalid value is reported and does not take effect.
 
-## 8. Code Markers
+## 7. Code Markers
 
 Use the narrowest applicable marker. A marker that asks for an action is written in capitals; one that describes a state has only its first letter capital.
 
@@ -213,7 +164,7 @@ Use the narrowest applicable marker. A marker that asks for an action is written
 
 Place the target language's comment token before the marker. Do not leave a marker instead of completing an in-scope requirement.
 
-## 9. Debugging Playbooks
+## 8. Debugging Playbooks
 
 The shell is started by path, so every `qs` command takes the shell directory:
 
@@ -253,19 +204,7 @@ qs log -p <repo>/shell -t 250 --no-color
 1. Start the shell with `XDG_CONFIG_HOME`, `XDG_STATE_HOME` and `XDG_CACHE_HOME` pointed at a scratch directory, so nothing touches the real configuration.
 2. Check what it created, then start it again and confirm that nothing is written twice or over an edited file.
 
-## 10. Recovery When the Working State Is Broken
-
-If a change causes broad or unclear failure:
-
-1. Stop editing. Do not stack speculative fixes.
-2. Capture `git status --short`, the relevant diff, build output and runtime log.
-3. Separate pre-existing user changes from changes made for the current task.
-4. Identify the smallest failing layer: source, generated artifact, build, process or runtime state.
-5. Reverse only the agent-owned edit with a targeted patch when reversal is the safest diagnosis. Never reset the whole worktree.
-6. Regenerate artifacts from their sources; do not copy an older artifact over a newer source.
-7. If safe recovery requires discarding work of uncertain ownership, stop and ask for direction with the exact files and conflict described.
-
-## 11. Validation Matrix
+## 9. Validation Matrix
 
 Run the checks that correspond to the changed area. The matrix lists only checks that exist in the repository; a change that adds a tool, a build step or a test suite adds its row in the same commit.
 
@@ -280,16 +219,13 @@ Run the checks that correspond to the changed area. The matrix lists only checks
 
 Do not claim a check passed unless it was executed in the current working state. Runtime behavior requires runtime verification. `tools/rig.sh --screen <Name>` shows a rig in a window, such as `Motion` for the motion effects.
 
-## 12. Commits
+## 10. Commits
 
-- Commit finished, checked work without a separate request. The proposal before the code names the planned commits, with the subject and the files of each; a change to that plan is stated before committing.
-- Inspect `git diff`, `git diff --cached`, `git status --short` and `git diff --cached --check` before committing.
 - Use Conventional Commits with an English imperative subject: `<type>[optional scope]: <description>`, as short and plain as possible.
 - Use `fix`, `feat`, `refactor`, `docs`, `test`, `style`, `perf`, `build`, `ci`, `chore` or `revert` according to the primary observable result.
 - Keep one complete concern per commit.
 - Include generated files in the same commit as the source that generates them.
 - Omit AI authorship and co-author trailers unless explicitly requested.
-- Do not amend, rebase, squash or otherwise rewrite existing commits without explicit authorization.
 
 A commit describes the net change relative to its parent, not the sequence of edits made in the working tree. Do not mention bugs, regressions, failed attempts or corrections that existed only during uncommitted development.
 
@@ -297,12 +233,10 @@ A commit has a subject and, as a rule, no body. A body is written only when the 
 
 ### Branches
 
-The default branch is `master` and stays usable. Create a branch only when the user requests one.
+The default branch is `master` and stays usable.
 
-A branch is named `<kind>/<topic>`, or `<kind>/by<agent>-<topic>` when the user wants the agent's name on it. Which of the two is the user's decision for each branch: ask before creating one. Kinds: `feature`, `fix`, `refactor`, `experiment`, `docs`. A topic is a few words in kebab case naming what the change is about, not the files it touches.
+A branch is named `<kind>/<topic>`, or `<kind>/by<agent>-<topic>` when it carries an agent's name. Kinds: `feature`, `fix`, `refactor`, `experiment`, `docs`. A topic is a few words in kebab case naming what the change is about, not the files it touches.
 
 - A branch carries one concern.
-- A branch starts from `master` unless its work needs code that exists only on another branch; then the proposal names the base and why.
-- Work on a branch other than the one in the working tree is done in a `git worktree` in the agent's scratchpad, removed afterwards.
-- Merging happens only on request, with a merge commit (`--no-ff`). A branch is not rebased without a request.
-- Branches are kept until the user deletes them; the agent never deletes one.
+- A branch starts from `master` unless its work needs code that exists only on another branch; then its base is named with the reason.
+- A branch is merged with a merge commit (`--no-ff`).
