@@ -2,8 +2,8 @@ import QtQuick
 import qs.components
 import qs.services
 
-// Text in one of Appearance's type styles, its glyphs kept to their drawn
-// shape instead of snapped to the pixel grid.
+// Text in one of Appearance's type styles, its glyphs snapped to the pixel
+// grid only vertically, so their widths keep their drawn shape.
 Text {
     id: root
 
@@ -15,5 +15,5 @@ Text {
     font.pixelSize: root.style.size
     font.weight: root.style.weight
     font.letterSpacing: root.style.tracking
-    font.hintingPreference: Font.PreferNoHinting
+    font.hintingPreference: Font.PreferVerticalHinting
 }
