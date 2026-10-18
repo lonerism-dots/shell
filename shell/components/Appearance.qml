@@ -9,20 +9,25 @@ QtObject {
 
     // --- SHAPE ---
 
-    readonly property Rounding rounding: Rounding {}
+    // Corners as shares of the compositor's window corner, so square windows
+    // give a square shell.
+    readonly property Corners corner: Corners {}
 
-    component Rounding: QtObject {
-        readonly property int none: 0
-        readonly property int extraSmall: 4
-        readonly property int small: 8
-        readonly property int medium: 12
-        readonly property int large: 16
-        readonly property int largeIncreased: 20
-        readonly property int extraLarge: 28
-        readonly property int extraLargeIncreased: 32
-        readonly property int extraExtraLarge: 48
-        // Half the shorter side of whatever it rounds.
-        readonly property int full: 1 << 30
+    component Corners: QtObject {
+        id: corner
+
+        // The window corner and exponent assumed while the compositor does
+        // not tell its own.
+        readonly property int assumedRadius: 20
+        readonly property real assumedPower: 2
+
+        readonly property real windowRadius: Compositor.windowRadius >= 0 ? Compositor.windowRadius : corner.assumedRadius
+        // 2 draws a quarter circle, more draws a squarer corner.
+        readonly property real power: Compositor.windowRoundingPower >= 0 ? Compositor.windowRoundingPower : corner.assumedPower
+
+        // An item inside the panel.
+        readonly property real panelShare: 0.3
+        readonly property int panel: Math.round(corner.windowRadius * corner.panelShare)
     }
 
     // --- SPACING ---
