@@ -9,8 +9,8 @@ QtObject {
 
     // --- SHAPE ---
 
-    // Corners as shares of the compositor's window corner, so square windows
-    // give a square shell.
+    // The corners of the shell's elements: by `[corners] elements`, a share of
+    // the compositor's window corner, so square windows give a square shell.
     readonly property Corners corner: Corners {}
 
     component Corners: QtObject {
@@ -25,9 +25,11 @@ QtObject {
         // 2 draws a quarter circle, more draws a squarer corner.
         readonly property real power: Compositor.windowRoundingPower >= 0 ? Compositor.windowRoundingPower : corner.assumedPower
 
-        // An item inside the panel.
-        readonly property real panelShare: 0.3
-        readonly property int panel: Math.round(corner.windowRadius * corner.panelShare)
+        // An element's radius for `[corners] elements = "auto"`.
+        readonly property real elementShare: 0.3
+        readonly property var _element: Config.values.corners?.elements
+        // "round" rounds an element fully: Box draws at most half its side.
+        readonly property int element: typeof corner._element === "number" ? Math.round(corner._element) : corner._element === "round" ? 1 << 30 : Math.round(corner.windowRadius * corner.elementShare)
     }
 
     // --- SPACING ---

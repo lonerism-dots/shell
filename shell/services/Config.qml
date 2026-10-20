@@ -21,6 +21,9 @@ Singleton {
 
         defaultsPath: Quickshell.shellDir + "/../default/config.toml"
         alternatives: ({
+            "corners.frame": 0.0,
+            "corners.framePower": 0.0,
+            "corners.elements": 0.0,
             "surface.opacity": 0.0
         })
         userPath: String(Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/lonerism/config.toml"

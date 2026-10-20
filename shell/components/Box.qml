@@ -8,7 +8,7 @@ ShaderEffect {
     id: root
 
     property color color
-    property real radius: Appearance.corner.panel
+    property real radius: Appearance.corner.element
     property real power: Appearance.corner.power
 
     readonly property vector2d size: Qt.vector2d(root.width, root.height)

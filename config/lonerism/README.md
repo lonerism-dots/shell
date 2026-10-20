@@ -14,6 +14,12 @@ The clock in the panel writes the hours and the minutes, a line each, and below 
 - `seconds` — the seconds, under the minutes.
 - `twelveHour` — the hours from 1 to 12, with a line for am or pm.
 
+### `[corners]`
+
+- `frame` — the radius of the opening's corners in pixels, or `"auto"` to keep them concentric with the windows' corners.
+- `framePower` — how square the opening's corners are, as Hyprland's `rounding_power`: 2 is a quarter circle, more is squarer; `"auto"` takes Hyprland's own.
+- `elements` — the corners of the shell's own elements: `"auto"` follows the windows' corners, `"round"` rounds them fully, a number is a radius in pixels.
+
 ### `[font]`
 
 - `family` — the family of the shell's text, as fontconfig names it, such as `Google Sans Flex`. A family that is not installed is reported in the log, and the text falls back to another.
