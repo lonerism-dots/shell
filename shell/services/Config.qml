@@ -32,6 +32,7 @@ Singleton {
                 if (root._logged[message])
                     continue;
                 root._logged[message] = true;
+                // #TODO (logs): report as a notification, once there are any.
                 console.warn(`config: ${message}`);
             }
         }

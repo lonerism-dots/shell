@@ -98,6 +98,7 @@ QtObject {
         if (!family || Qt.fontFamilies().includes(family) || root._logged[family])
             return;
         root._logged[family] = true;
+        // #TODO (logs): report as a notification, once there are any.
         console.warn(`appearance: the font ${family} is missing; ${consequence}`);
     }
 
