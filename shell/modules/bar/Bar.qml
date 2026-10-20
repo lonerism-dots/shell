@@ -10,8 +10,12 @@ import qs.modules.bar.bottom
 Item {
     id: root
 
-    // Between the panel's ends and the zones that start at them.
-    readonly property int padding: Appearance.spacing.between
+    // The frame along the screen's top and bottom edges.
+    required property int frame
+
+    // Between the screen's ends and the zones that start at them: the frame,
+    // then a step inside it.
+    readonly property int padding: root.frame + Appearance.spacing.between
     readonly property var motion: Physics.defaultSpatial
 
     function _center(width) {

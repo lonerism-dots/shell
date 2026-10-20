@@ -42,5 +42,6 @@ PanelWindow {
     Bar {
         width: root.panelWidth
         height: root.height
+        frame: root.frame
     }
 }
