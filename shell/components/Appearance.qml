@@ -47,34 +47,32 @@ QtObject {
 
     // --- TYPE ---
 
-    // Size and line height in pixels, tracking in pixels between letters.
+    // Sizes in pixels, weights on the 100 to 900 scale.
     readonly property Type type: Type {}
-
-    component TypeStyle: QtObject {
-        required property int size
-        required property int lineHeight
-        required property real tracking
-        required property int weight
-    }
 
     component Type: QtObject {
         readonly property string family: Config.values.font?.family ?? ""
+        readonly property TypeSizes size: TypeSizes {}
+        readonly property TypeWeights weight: TypeWeights {}
+    }
 
-        readonly property TypeStyle displayLarge: TypeStyle { size: 57; lineHeight: 64; tracking: -0.2; weight: Font.Normal }
-        readonly property TypeStyle displayMedium: TypeStyle { size: 45; lineHeight: 52; tracking: 0; weight: Font.Normal }
-        readonly property TypeStyle displaySmall: TypeStyle { size: 36; lineHeight: 44; tracking: 0; weight: Font.Normal }
-        readonly property TypeStyle headlineLarge: TypeStyle { size: 32; lineHeight: 40; tracking: 0; weight: Font.Normal }
-        readonly property TypeStyle headlineMedium: TypeStyle { size: 28; lineHeight: 36; tracking: 0; weight: Font.Normal }
-        readonly property TypeStyle headlineSmall: TypeStyle { size: 24; lineHeight: 32; tracking: 0; weight: Font.Normal }
-        readonly property TypeStyle titleLarge: TypeStyle { size: 22; lineHeight: 28; tracking: 0; weight: Font.Normal }
-        readonly property TypeStyle titleMedium: TypeStyle { size: 16; lineHeight: 24; tracking: 0.2; weight: Font.Medium }
-        readonly property TypeStyle titleSmall: TypeStyle { size: 14; lineHeight: 20; tracking: 0.1; weight: Font.Medium }
-        readonly property TypeStyle bodyLarge: TypeStyle { size: 16; lineHeight: 24; tracking: 0.5; weight: Font.Normal }
-        readonly property TypeStyle bodyMedium: TypeStyle { size: 14; lineHeight: 20; tracking: 0.2; weight: Font.Normal }
-        readonly property TypeStyle bodySmall: TypeStyle { size: 12; lineHeight: 16; tracking: 0.4; weight: Font.Normal }
-        readonly property TypeStyle labelLarge: TypeStyle { size: 14; lineHeight: 20; tracking: 0.1; weight: Font.Medium }
-        readonly property TypeStyle labelMedium: TypeStyle { size: 12; lineHeight: 16; tracking: 0.5; weight: Font.Medium }
-        readonly property TypeStyle labelSmall: TypeStyle { size: 11; lineHeight: 16; tracking: 0.5; weight: Font.Medium }
+    component TypeSizes: QtObject {
+        readonly property int small: 12
+        readonly property int regular: 14
+        readonly property int large: 16
+    }
+
+    component TypeWeights: QtObject {
+        readonly property int light: 300
+        readonly property int regular: 400
+        readonly property int heavy: 600
+    }
+
+    // One step of each scale; `color` is a role of Theme.content.
+    component TextStyle: QtObject {
+        required property int size
+        required property int weight
+        required property color color
     }
 
     // --- ICONS ---
