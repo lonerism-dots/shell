@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
+import qs.modules.bar
 import qs.modules.drawers.surface
 
 // The whole screen, see-through, taking input only where the surface is.
@@ -36,5 +37,10 @@ PanelWindow {
 
         anchors.fill: parent
         edges: Qt.vector4d(root.frame, root.frame, root.frame, root.panelWidth)
+    }
+
+    Bar {
+        width: root.panelWidth
+        height: root.height
     }
 }
