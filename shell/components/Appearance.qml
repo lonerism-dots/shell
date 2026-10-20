@@ -84,6 +84,23 @@ QtObject {
         readonly property int weight: 400
         readonly property int darkGrade: -25
         readonly property int lightGrade: 0
+        readonly property IconSizes size: IconSizes {}
+    }
+
+    // In pixels. The first three are the text sizes of the same names, so an
+    // icon in a line of text stands as tall as the text.
+    component IconSizes: QtObject {
+        readonly property int small: root.type.size.small
+        readonly property int regular: root.type.size.regular
+        readonly property int large: root.type.size.large
+        readonly property int larger: 20
+        readonly property int largest: 24
+    }
+
+    // One size of Appearance.icons.size; `color` is a role of Theme.content.
+    component IconStyle: QtObject {
+        required property int size
+        required property color color
     }
 
     // --- FONTS ---

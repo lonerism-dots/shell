@@ -3,13 +3,14 @@ import qs.components
 import qs.components.motion
 import qs.services
 
-// A Material Symbols Rounded glyph by its name, such as "wifi". `filled` moves
-// the fill along Physics.defaultEffects; the optical size follows `size`.
+// A Material Symbols Rounded glyph by its name, such as "wifi", in an
+// Appearance.IconStyle. `filled` moves the fill along Physics.defaultEffects;
+// the optical size follows the size.
 Text {
     id: root
 
     required property string name
-    required property int size
+    required property Appearance.IconStyle style
     property bool filled: false
 
     // #HACK: Qt 6.12 breaks the outlines of a Material Symbols glyph from a
@@ -20,14 +21,14 @@ Text {
 
     visible: Appearance.iconsPresent
     text: root.name
-    color: Theme.content.primary
+    color: root.style.color
     font.family: Appearance.icons.family
-    font.pixelSize: root.size
+    font.pixelSize: root.style.size
     font.variableAxes: ({
         "FILL": root._fill.value,
         "wght": Appearance.icons.weight,
         "GRAD": Theme.scheme === "dark" ? Appearance.icons.darkGrade : Appearance.icons.lightGrade,
-        "opsz": root.size
+        "opsz": root.style.size
     })
 
     readonly property Spring _fill: Spring {
