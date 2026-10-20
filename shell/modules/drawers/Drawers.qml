@@ -3,13 +3,13 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 
-// One surface on every screen, and the strip and frame it keeps windows out
+// One surface on every screen, and the panel and frame it keeps windows out
 // of.
 Variants {
     id: root
 
-    readonly property int stripHeight: 26
-    readonly property int frame: 10
+    readonly property int panelWidth: 40
+    readonly property int frame: 6
 
     model: Quickshell.screens
 
@@ -26,13 +26,13 @@ Variants {
 
                 screen: scope.modelData
                 edge: modelData
-                size: modelData === "top" ? root.stripHeight : root.frame
+                size: modelData === "left" ? root.panelWidth : root.frame
             }
         }
 
         ContentWindow {
             screen: scope.modelData
-            stripHeight: root.stripHeight
+            panelWidth: root.panelWidth
             frame: root.frame
         }
     }

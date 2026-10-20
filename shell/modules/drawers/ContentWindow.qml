@@ -7,7 +7,7 @@ import qs.modules.drawers.surface
 PanelWindow {
     id: root
 
-    required property int stripHeight
+    required property int panelWidth
     required property int frame
 
     WlrLayershell.namespace: "lonerism-drawers"
@@ -24,10 +24,10 @@ PanelWindow {
 
         Region {
             intersection: Intersection.Subtract
-            x: root.frame
-            y: root.stripHeight
-            width: root.width - 2 * root.frame
-            height: root.height - root.stripHeight - root.frame
+            x: root.panelWidth
+            y: root.frame
+            width: root.width - root.panelWidth - root.frame
+            height: root.height - 2 * root.frame
         }
     }
 
@@ -35,7 +35,6 @@ PanelWindow {
         id: surface
 
         anchors.fill: parent
-        stripHeight: root.stripHeight
-        frame: root.frame
+        edges: Qt.vector4d(root.frame, root.frame, root.frame, root.panelWidth)
     }
 }

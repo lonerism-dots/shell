@@ -1,9 +1,8 @@
 #version 440
 
-// The surface: a strip along the top of the screen and a frame along its
-// other edges, around an opening with four concave corners. Each corner is
-// concentric with the window corner under it. In pixels of the item, from its
-// top left.
+// The surface: a band along each edge of the screen, `edges` thick, around an
+// opening with four concave corners. Each corner is concentric with the window
+// corner under it. In pixels of the item, from its top left.
 
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
@@ -12,8 +11,9 @@ layout(std140, binding = 0) uniform buf {
     mat4 qt_Matrix;
     float qt_Opacity;
     vec2 size;
-    float stripHeight;
-    float frame;
+    // How far the surface reaches in from each edge: top, right, bottom,
+    // left.
+    vec4 edges;
     // The compositor's window corner.
     float radius;
     // The exponent of the corner curve.
@@ -41,8 +41,8 @@ float concaveCover(vec2 offset, vec2 reach) {
 
 void main() {
     vec2 point = qt_TexCoord0 * size;
-    vec2 low = vec2(frame, stripHeight);
-    vec2 high = size - vec2(frame);
+    vec2 low = vec2(edges.w, edges.x);
+    vec2 high = size - vec2(edges.y, edges.z);
 
     float cover = 0.0;
     if (point.x < low.x || point.y < low.y || point.x > high.x || point.y > high.y) {

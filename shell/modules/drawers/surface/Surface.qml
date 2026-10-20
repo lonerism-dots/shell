@@ -7,10 +7,9 @@ import qs.services
 ShaderEffect {
     id: root
 
-    // Every uniform is a real: an int property reaches the shader as an int,
-    // which the float uniforms do not read.
-    required property real stripHeight
-    required property real frame
+    // How far the surface reaches in from each edge: top, right, bottom,
+    // left.
+    required property vector4d edges
 
     // The window corner and gap assumed while the compositor does not tell
     // its own.
@@ -24,8 +23,6 @@ ShaderEffect {
     readonly property vector4d gaps: Qt.vector4d(root._gap(Compositor.outerGapTop), root._gap(Compositor.outerGapRight), root._gap(Compositor.outerGapBottom), root._gap(Compositor.outerGapLeft))
     readonly property var _opacity: Config.values.surface?.opacity
     readonly property color color: typeof root._opacity === "number" ? Qt.alpha(Theme.surface, root._opacity) : Theme.surface
-    // Where the windows begin, from the left edge.
-    readonly property real windowsLeft: root.frame + root.gaps.w
 
     function _gap(told) {
         return told >= 0 ? told : root.assumedGap;
