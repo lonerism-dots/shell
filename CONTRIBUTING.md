@@ -43,6 +43,8 @@ lonerism/
 
 Dependencies run one way: `modules` → `components`, `services`, `utils`; `services` → the backend module, Quickshell; `components` → `services`, `utils`. A module reaches another module only through `modules/drawers`, nothing below `modules` imports a module, and only `services` import the backend module.
 
+A module never talks to the system itself: no process, file, socket or D-Bus call is made from `modules/` or `components/`. When a module needs something the services do not give yet, the ability is added to the backend (or taken from a Quickshell module) and exposed through a service, so every module and package uses the same API.
+
 **Drawers.** `modules/drawers/` is the one surface: one layer window per screen, its shape, its input mask, its exclusive zone, hover, clicks and hot corners. It alone owns the surface's state, such as which popup is open. A module never creates a window of its own; it gives the drawers its `Wrapper.qml`, which places and moves it on the surface, and its `Content.qml`, which draws what is inside. One popup is open at a time. Notifications and the OSD are overlays: a popup neither closes nor moves them.
 
 **Motion.** `components/motion/` holds the whole motion system. `Physics.qml` is the only place motion numbers are written and the only place they are converted. `Spring.qml` and `Inertial.qml` are drivers: they give a value and its velocity over time. `Movement.qml`, `Morph.qml`, `Fade.qml`, `Blur.qml`, `Deform.qml`, `Swell.qml` and `Press.qml` are effects: they take a driver and change one property of an item. An animation is a driver and effects, so nothing animates with a number of its own.
