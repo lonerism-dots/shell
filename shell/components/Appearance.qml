@@ -35,14 +35,14 @@ QtObject {
     readonly property Spacing spacing: Spacing {}
 
     component Spacing: QtObject {
-        readonly property int extraSmall: 4
-        readonly property int small: 8
-        readonly property int medium: 12
-        readonly property int large: 16
-        readonly property int largeIncreased: 20
-        readonly property int extraLarge: 28
-        readonly property int extraLargeIncreased: 32
-        readonly property int extraExtraLarge: 48
+        // Inside an element, such as between its icon and its text.
+        readonly property int inside: 4
+        // Between neighbouring elements of a group.
+        readonly property int between: 8
+        // Between groups.
+        readonly property int group: 16
+        // Between a popup's edge and its content.
+        readonly property int edge: 12
     }
 
     // --- TYPE ---
