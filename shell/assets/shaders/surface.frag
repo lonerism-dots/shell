@@ -27,16 +27,46 @@ layout(std140, binding = 0) uniform buf {
 // The width of the antialiased edge, as Hyprland's rounding.glsl.
 const float SMOOTHING = 3.1415926535897932 / 5.34665792551;
 
-// The cover of a concave corner whose curve, a superellipse with the
-// half-axes `reach`, is centered at `offset` away from the point: its
-// implicit value over the length of its gradient gives the distance to first
-// order.
-float concaveCover(vec2 offset, vec2 reach) {
-    vec2 q = max(offset / reach, vec2(1e-4));
-    float norm = pow(pow(q.x, power) + pow(q.y, power), 1.0 / power);
-    vec2 gradient = pow(q / norm, vec2(power - 1.0)) / reach;
-    float distance = (norm - 1.0) / length(gradient);
-    return smoothstep(0.0, 1.0, (distance + SMOOTHING) / (SMOOTHING * 2.0));
+// The distance from `offset` to the window's corner curve: a superellipse
+// of `radius` with the exponent `power`, `offset` measured from its center
+// toward the corner. Negative inside the window. The curve is sampled and the
+// nearest sample refined, since a superellipse has no closed-form distance.
+float cornerDistance(vec2 offset) {
+    const int SAMPLES = 24;
+    const float QUARTER = 1.5707963267948966;
+    float exponent = 2.0 / power;
+    float best = 1e9;
+    float bestAngle = 0.0;
+    for (int i = 0; i <= SAMPLES; i++) {
+        float angle = QUARTER * float(i) / float(SAMPLES);
+        vec2 onCurve = radius * vec2(pow(cos(angle), exponent), pow(sin(angle), exponent));
+        float d = length(offset - onCurve);
+        if (d < best) {
+            best = d;
+            bestAngle = angle;
+        }
+    }
+    float step = QUARTER / float(SAMPLES);
+    for (int i = 0; i < 6; i++) {
+        step *= 0.5;
+        float lower = clamp(bestAngle - step, 0.0, QUARTER);
+        float upper = clamp(bestAngle + step, 0.0, QUARTER);
+        vec2 atLower = radius * vec2(pow(cos(lower), exponent), pow(sin(lower), exponent));
+        vec2 atUpper = radius * vec2(pow(cos(upper), exponent), pow(sin(upper), exponent));
+        float dLower = length(offset - atLower);
+        float dUpper = length(offset - atUpper);
+        if (dLower < best) {
+            best = dLower;
+            bestAngle = lower;
+        }
+        if (dUpper < best) {
+            best = dUpper;
+            bestAngle = upper;
+        }
+    }
+    vec2 q = max(offset / radius, vec2(0.0));
+    bool inside = pow(q.x, power) + pow(q.y, power) < 1.0;
+    return inside ? -best : best;
 }
 
 void main() {
@@ -48,14 +78,19 @@ void main() {
     if (point.x < low.x || point.y < low.y || point.x > high.x || point.y > high.y) {
         cover = 1.0;
     } else {
-        vec2 reach = vec2(point.x < size.x / 2.0 ? gaps.w : gaps.y, point.y < size.y / 2.0 ? gaps.x : gaps.z) + radius;
+        vec2 gap = vec2(point.x < size.x / 2.0 ? gaps.w : gaps.y, point.y < size.y / 2.0 ? gaps.x : gaps.z);
+        vec2 reach = gap + radius;
         vec2 center = vec2(point.x < size.x / 2.0 ? low.x + reach.x : high.x - reach.x,
                            point.y < size.y / 2.0 ? low.y + reach.y : high.y - reach.y);
         vec2 offset = abs(point - center);
         bool beyondX = point.x < size.x / 2.0 ? point.x < center.x : point.x > center.x;
         bool beyondY = point.y < size.y / 2.0 ? point.y < center.y : point.y > center.y;
-        if (beyondX && beyondY)
-            cover = concaveCover(offset, reach);
+        // The opening's corner keeps the gap from the window's corner along
+        // the whole curve.
+        if (beyondX && beyondY) {
+            float distance = cornerDistance(offset) - min(gap.x, gap.y);
+            cover = smoothstep(0.0, 1.0, (distance + SMOOTHING) / (SMOOTHING * 2.0));
+        }
     }
 
     fragColor = color * cover * qt_Opacity;
