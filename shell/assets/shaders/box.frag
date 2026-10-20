@@ -12,7 +12,7 @@ layout(std140, binding = 0) uniform buf {
     vec4 color;
     float radius;
     // The exponent of the corner curve.
-    float power;
+    float exponent;
     vec2 size;
 };
 
@@ -27,8 +27,8 @@ void main() {
         // The curve's implicit value over the length of its gradient gives
         // the distance to first order.
         vec2 p = q / r;
-        float norm = pow(pow(p.x, power) + pow(p.y, power), 1.0 / power);
-        vec2 gradient = pow(p / norm, vec2(power - 1.0)) / r;
+        float norm = pow(pow(p.x, exponent) + pow(p.y, exponent), 1.0 / exponent);
+        vec2 gradient = pow(p / norm, vec2(exponent - 1.0)) / r;
         distance = (norm - 1.0) / length(gradient);
     } else {
         distance = max(q.x, q.y) - r;

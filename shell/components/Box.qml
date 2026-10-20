@@ -12,6 +12,9 @@ ShaderEffect {
     property real power: Appearance.corner.power
 
     readonly property vector2d size: Qt.vector2d(root.width, root.height)
+    // A corner rounded to half the shorter side is a half circle, so a box that
+    // narrow ends round instead of square.
+    readonly property real exponent: root.radius >= Math.min(root.width, root.height) / 2 ? 2 : root.power
 
     fragmentShader: Qt.resolvedUrl("../assets/shaders/box.frag.qsb")
 }
