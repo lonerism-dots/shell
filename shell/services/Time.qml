@@ -3,21 +3,29 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// The time and the date, written by the formats `[clock] time` and
-// `[clock] date` in config.toml, with Qt's date and time format tokens.
+// The time and the date as the clock shows them, a line each, by the keys of
+// `[clock]` in config.toml. Names of days and months follow the system's
+// language.
 Singleton {
     id: root
 
-    readonly property string timeFormat: Config.values.clock?.time ?? ""
-    readonly property string dateFormat: Config.values.clock?.date ?? ""
+    readonly property bool _date: Config.values.clock?.date ?? false
+    readonly property bool _seconds: Config.values.clock?.seconds ?? false
+    readonly property bool _twelveHour: Config.values.clock?.twelveHour ?? false
 
-    readonly property string time: Qt.formatDateTime(clock.date, root.timeFormat)
-    readonly property string date: Qt.formatDateTime(clock.date, root.dateFormat)
+    // Hours, minutes, then the seconds, am or pm and the day of the month when
+    // the keys ask for them.
+    readonly property list<string> lines: [
+        Qt.formatDateTime(clock.date, root._twelveHour ? "h" : "HH"),
+        Qt.formatDateTime(clock.date, "mm"),
+        ...(root._seconds ? [Qt.formatDateTime(clock.date, "ss")] : []),
+        ...(root._twelveHour ? [Qt.formatDateTime(clock.date, "ap")] : []),
+        ...(root._date ? [Qt.formatDateTime(clock.date, "d")] : [])
+    ]
 
     SystemClock {
         id: clock
 
-        // Ticks each second only when a format shows seconds.
-        precision: /s/.test(root.timeFormat + root.dateFormat) ? SystemClock.Seconds : SystemClock.Minutes
+        precision: root._seconds ? SystemClock.Seconds : SystemClock.Minutes
     }
 }

@@ -1,4 +1,6 @@
 import QtQuick
 import qs.modules.bar
 
-Zone {}
+Zone {
+    Clock {}
+}

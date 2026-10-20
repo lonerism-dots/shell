@@ -8,10 +8,11 @@ The shell reads the file again whenever it changes. A key it does not know, or a
 
 ### `[clock]`
 
-- `time` — how the bar writes the time, in Qt's format: `HH:mm` gives `09:41`; `h:mm AP` gives `9:41 AM`.
-- `date` — how the bar writes the date, in the same format: `ddd d MMM` gives `Tue 13 Oct`. Names of days and months follow the system's language.
+The clock in the panel writes the hours and the minutes, a line each, and below them:
 
-The tokens are listed at https://doc.qt.io/qt-6/qml-qtqml-qt.html#formatDateTime-method.
+- `date` — the day of the month.
+- `seconds` — the seconds, under the minutes.
+- `twelveHour` — the hours from 1 to 12, with a line for am or pm.
 
 ### `[font]`
 

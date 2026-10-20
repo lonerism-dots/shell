@@ -1,6 +1,7 @@
 [clock]
-time = "HH:mm"
-date = "ddd d MMM"
+date = false
+seconds = false
+twelveHour = false
 
 [font]
 family = "Google Sans Flex"
