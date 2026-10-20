@@ -164,6 +164,10 @@ Use the narrowest applicable marker. A marker that asks for an action is written
 
 Place the target language's comment token before the marker. Do not leave a marker instead of completing an in-scope requirement.
 
+Before writing a marker other than `#Warning`, say what will remove it: the work a `#TODO` waits for, the correction a `#FIXME` names, the condition that ends a `#Debug` or a `#HACK`. A marker nothing will remove is a comment, not a marker.
+
+A marker may name a topic in parentheses after it, such as `#TODO (logs)`, when several places wait for the same change; every place that waits for it carries the same topic. A topic is one short lowercase word, and one cause has one topic. A topic is given only when someone will search for it: before writing one, name the change that will look for these places and the word it will be searched by. A topic a reader would not understand is worse than none; leave it out rather than force one.
+
 ## 8. Debugging Playbooks
 
 The shell is started by path, so every `qs` command takes the shell directory:
