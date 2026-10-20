@@ -4,20 +4,38 @@ Thank you for looking into Lonerism. This page explains how the repository is la
 
 Lonerism is a desktop shell for Hyprland built on Quickshell. The repository is `lonerism`; the program is `lonerism`, which names its directories, such as `~/.config/lonerism/`.
 
-For a small fix, [Running and Debugging](#8-running-and-debugging), [Checks](#9-checks) and [Commits and Branches](#10-commits-and-branches) are enough; the rest is there when you need it.
+For a small fix, [Running](#1-running), [Checks](#7-checks) and [Commits and Branches](#8-commits-and-branches) are enough; the rest is there when you need it.
 
-1. [Design](#1-design) — the layout of the repository and how its parts depend on each other
-2. [Layers and Root Causes](#2-layers-and-root-causes) — what each layer on the way to the screen owns
-3. [A Public Repository](#3-a-public-repository) — what stays out of it
-4. [Paths, Screens and Dependencies](#4-paths-screens-and-dependencies)
-5. [Values and Tokens](#5-values-and-tokens) — named values and config keys
-6. [Code Style](#6-code-style) — comments, files, QML, C++, shaders, scripts, user files
-7. [Code Markers](#7-code-markers) — `#TODO` and the others
-8. [Running and Debugging](#8-running-and-debugging)
-9. [Checks](#9-checks)
-10. [Commits and Branches](#10-commits-and-branches)
+1. [Running](#1-running) — build, run, logs and rigs
+2. [Design](#2-design) — the layout of the repository and how its parts depend on each other
+3. [Paths, Screens and Dependencies](#3-paths-screens-and-dependencies)
+4. [Values and Tokens](#4-values-and-tokens) — named values and config keys
+5. [Code Style](#5-code-style) — comments, files, QML, C++, shaders, scripts, user files, markers
+6. [Debugging](#6-debugging) — what each layer on the way to the screen owns
+7. [Checks](#7-checks)
+8. [Commits and Branches](#8-commits-and-branches) — and what stays out of a public history
 
-## 1. Design
+## 1. Running
+
+Build the backend, then start the shell by path:
+
+```sh
+cmake --preset default
+cmake --build --preset default
+QML2_IMPORT_PATH=$PWD/build/qml qs -p $PWD/shell
+```
+
+Every `qs` command takes the shell directory, including the log:
+
+```sh
+qs log -p <repo>/shell -t 250 --no-color
+```
+
+A shader or backend change needs a restart; hot reload does not pick up a `.qsb` or the backend plugin.
+
+`tools/rig.sh <Name>` runs a rig from `tools/rigs/` outside the shell and prints what it measures; `tools/rig.sh --screen <Name>` shows it in a window, such as `Motion` for the motion effects.
+
+## 2. Design
 
 New modules, directories, backend types, public contracts and file formats are easiest to agree on before they are written, so please open an issue or a draft first.
 
@@ -55,22 +73,7 @@ A module never talks to the system itself: no process, file, socket or D-Bus cal
 
 **Packages.** The command palette's packages are the only extension point. A package imports from the shell only `qs.services` and `qs.components`.
 
-## 2. Layers and Root Causes
-
-We fix a defect at its cause, in the layer that causes it, rather than where its symptom shows or at the event that sets it off. A compensation elsewhere breaks with the next change to the real layer.
-
-What reaches the screen passes through these layers, each owning its part:
-
-1. **Compositor configuration:** layer rules, blur, `ignore_alpha`, layer animations. This is the user's own configuration; the shell documents what it expects and never edits it.
-2. **Window:** layer-shell layer, anchors, exclusive zone, input mask, namespace.
-3. **Surface:** shape, fill, clipping and geometry drawn in QML or a shader.
-4. **Content:** layout, text, icons and state.
-
-## 3. A Public Repository
-
-Everything here is public, so please keep anything personal out of code, comments, documentation, tests and commit messages: no paths of a particular machine, no references to unrelated projects, no one's real data.
-
-## 4. Paths, Screens and Dependencies
+## 3. Paths, Screens and Dependencies
 
 - There are no absolute paths. User directories come from the XDG variables with their standard fallbacks; the shell's own files come from `Quickshell.shellDir`.
 - `Quickshell.shellDir` is the path the shell was started with and does not resolve symbolic links, so an installed shell is reached through a link to the repository root, never through a link to `shell/`.
@@ -78,7 +81,7 @@ Everything here is public, so please keep anything personal out of code, comment
 - A missing optional dependency disables only the feature that needs it; the rest keeps working, and the absence is logged once.
 - System state comes from a Quickshell module when one provides it, otherwise from a service over a backend type. An external program is started only when neither can provide the result, and its output is parsed in the backend, not in QML.
 
-## 5. Values and Tokens
+## 4. Values and Tokens
 
 - Every length, duration, opacity, color and count that shapes the interface has a name. Literal numbers in QML are kept to structural arithmetic such as `0`, `1` or halving.
 - A value is named by its owner: `components/` for values shared across the interface, a module for its own, at the top of the file that uses it.
@@ -96,7 +99,7 @@ Everything here is public, so please keep anything personal out of code, comment
 - A key's name explains itself without reading the code that uses it.
 - A config key and a design token are different things: a proportion the interface is built on stays a token.
 
-## 6. Code Style
+## 5. Code Style
 
 Code, identifiers, comments, keys, commit messages and documentation are in English.
 
@@ -152,7 +155,7 @@ Comments are rare. Each one states a fact about the code that the code cannot sh
 - User directories are not created just because a default setting mentions them.
 - Every external file is validated before it replaces the last known good state; an invalid value is reported and does not take effect.
 
-## 7. Code Markers
+### Code Markers
 
 Markers flag places that need attention later. A marker that asks for an action is written in capitals; one that describes a state has only its first letter capital. Please use the narrowest one that fits, after the language's comment token.
 
@@ -166,29 +169,20 @@ Markers flag places that need attention later. A marker that asks for an action 
 
 Every marker but `#Warning` is something that will be removed: a marker nothing will remove is just a comment. When several places wait for the same change, they share a topic in parentheses, such as `#TODO (logs)`, so that one search finds them all. A topic is one short lowercase word.
 
-## 8. Running and Debugging
+## 6. Debugging
 
-Build the backend, then start the shell by path:
+We fix a defect at its cause, in the layer that causes it, rather than where its symptom shows or at the event that sets it off. A compensation elsewhere breaks with the next change to the real layer.
 
-```sh
-cmake --preset default
-cmake --build --preset default
-QML2_IMPORT_PATH=$PWD/build/qml qs -p $PWD/shell
-```
+What reaches the screen passes through these layers, each owning its part:
 
-Every `qs` command takes the shell directory, including the log:
-
-```sh
-qs log -p <repo>/shell -t 250 --no-color
-```
-
-A shader or backend change needs a restart; hot reload does not pick up a `.qsb` or the backend plugin.
-
-`tools/rig.sh <Name>` runs a rig from `tools/rigs/` outside the shell and prints what it measures; `tools/rig.sh --screen <Name>` shows it in a window, such as `Motion` for the motion effects.
+1. **Compositor configuration:** layer rules, blur, `ignore_alpha`, layer animations. This is the user's own configuration; the shell documents what it expects and never edits it.
+2. **Window:** layer-shell layer, anchors, exclusive zone, input mask, namespace.
+3. **Surface:** shape, fill, clipping and geometry drawn in QML or a shader.
+4. **Content:** layout, text, icons and state.
 
 To test what the shell writes, start it with `XDG_CONFIG_HOME`, `XDG_STATE_HOME` and `XDG_CACHE_HOME` pointed at a scratch directory, so nothing touches your real configuration.
 
-## 9. Checks
+## 7. Checks
 
 Please run the checks for the area you changed:
 
@@ -203,7 +197,7 @@ Please run the checks for the area you changed:
 
 A change that adds a tool, a build step or a test suite adds its row here in the same commit.
 
-## 10. Commits and Branches
+## 8. Commits and Branches
 
 - Commits follow Conventional Commits with an English imperative subject, as short and plain as possible: `<type>[optional scope]: <description>`.
 - Types: `fix`, `feat`, `refactor`, `docs`, `test`, `style`, `perf`, `build`, `ci`, `chore`, `revert`, chosen by the main visible result.
@@ -212,3 +206,7 @@ A change that adds a tool, a build step or a test suite adds its row here in the
 - A commit has a subject and, as a rule, no body; a body of a line or two is written only when the subject cannot say what changed.
 
 The default branch is `master` and stays usable. A branch is named `<kind>/<topic>`, with kinds `feature`, `fix`, `refactor`, `experiment` and `docs`, and a topic of a few words in kebab case naming what the change is about. A branch carries one concern, starts from `master` unless it needs code that exists only on another branch, and is merged with a merge commit (`--no-ff`).
+
+### What Stays Out
+
+Everything here is public, so please keep anything personal out of code, comments, documentation, tests and commit messages: no paths of a particular machine, no references to unrelated projects, no one's real data.

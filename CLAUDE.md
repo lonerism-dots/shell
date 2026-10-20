@@ -14,7 +14,7 @@ This file adds how an agent works with this code.
 
 ## Defects
 
-- Establish which layer of CONTRIBUTING.md §2 produces a defect before editing any of them. When the correction belongs to the user's compositor configuration, state the exact change and ask before making it.
+- Establish which layer of CONTRIBUTING.md §6 produces a defect before editing any of them. When the correction belongs to the user's compositor configuration, state the exact change and ask before making it.
 - A change that suppresses the event setting a defect off — a repeated signal, one particular input — leaves the defect for the next trigger.
 - Do not tune a value until a defect disappears when that value is not its cause, and do not tune easing to hide a discontinuity in geometry or lifecycle.
 
