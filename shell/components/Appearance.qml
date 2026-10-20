@@ -77,18 +77,6 @@ QtObject {
         readonly property TypeStyle labelSmall: TypeStyle { size: 11; lineHeight: 16; tracking: 0.5; weight: Font.Medium }
     }
 
-    // --- STATE LAYERS ---
-
-    // The opacity of the content color laid over a surface in each state.
-    readonly property State state: State {}
-
-    component State: QtObject {
-        readonly property real hover: 0.08
-        readonly property real focus: 0.1
-        readonly property real pressed: 0.1
-        readonly property real dragged: 0.16
-    }
-
     // --- ICONS ---
 
     readonly property Icons icons: Icons {}

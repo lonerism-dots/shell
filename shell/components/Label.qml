@@ -9,7 +9,7 @@ Text {
 
     property QtObject style: Appearance.type.labelMedium
 
-    color: Theme.on.surface
+    color: Theme.content.primary
     textFormat: Text.PlainText
     font.family: root.style.family
     font.pixelSize: root.style.size

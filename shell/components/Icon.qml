@@ -20,7 +20,7 @@ Text {
 
     visible: Appearance.iconsPresent
     text: root.name
-    color: Theme.on.surface
+    color: Theme.content.primary
     font.family: Appearance.icons.family
     font.pixelSize: root.size
     font.variableAxes: ({
