@@ -15,7 +15,7 @@ The tokens are listed at https://doc.qt.io/qt-6/qml-qtqml-qt.html#formatDateTime
 
 ### `[font]`
 
-- `family` — the family of the shell's text, as fontconfig names it, such as `Inter`. A family that is not installed is reported in the log, and the text falls back to another.
+- `family` — the family of the shell's text, as fontconfig names it, such as `Google Sans Flex`. A family that is not installed is reported in the log, and the text falls back to another.
 
 ### `[surface]`
 

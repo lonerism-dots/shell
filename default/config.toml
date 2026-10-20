@@ -3,7 +3,7 @@ time = "HH:mm"
 date = "ddd d MMM"
 
 [font]
-family = "Inter"
+family = "Google Sans Flex"
 
 [surface]
 opacity = "theme"
