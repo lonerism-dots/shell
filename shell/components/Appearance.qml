@@ -59,12 +59,8 @@ QtObject {
     component Spacing: QtObject {
         // Inside an element, such as between its icon and its text.
         readonly property int inside: root.scaled(4)
-        // Between neighbouring elements of a group.
+        // Between neighbouring elements.
         readonly property int between: root.scaled(8)
-        // Between groups.
-        readonly property int group: root.scaled(16)
-        // Between a popup's edge and its content.
-        readonly property int edge: root.scaled(12)
     }
 
     // --- TYPE ---
@@ -79,15 +75,12 @@ QtObject {
     }
 
     component TypeSizes: QtObject {
-        readonly property int small: root.scaled(12)
         readonly property int regular: root.scaled(14)
         readonly property int large: root.scaled(16)
     }
 
     component TypeWeights: QtObject {
-        readonly property int light: 300
         readonly property int regular: 400
-        readonly property int heavy: 600
     }
 
     // One step of each scale; `color` is a role of Theme.content.
@@ -105,22 +98,10 @@ QtObject {
         readonly property string family: "Material Symbols Rounded"
         readonly property int darkGrade: -25
         readonly property int lightGrade: 0
-        readonly property IconSizes size: IconSizes {}
     }
 
-    // In pixels. The first three are the text sizes of the same names, so an
-    // icon in a line of text stands as tall as the text.
-    component IconSizes: QtObject {
-        readonly property int small: root.type.size.small
-        readonly property int regular: root.type.size.regular
-        readonly property int large: root.type.size.large
-        readonly property int larger: root.scaled(20)
-        readonly property int largest: root.scaled(24)
-    }
-
-    // One size of Appearance.icons.size, one weight of Appearance.type.weight,
-    // so an icon's lines match the text beside it; `color` is a role of
-    // Theme.content.
+    // One weight of Appearance.type.weight, so an icon's lines match the text
+    // beside it; `color` is a role of Theme.content.
     component IconStyle: QtObject {
         required property int size
         required property int weight
