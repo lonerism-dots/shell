@@ -3,7 +3,6 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
-import Quickshell.Wayland
 import Lonerism
 
 // The compositor the session runs: its window options, workspaces, active
@@ -38,12 +37,28 @@ Singleton {
             occupied: workspace.toplevels.values.length > 0,
             urgent: workspace.urgent
         }))
-    // The title of the focused window, as Wayland reports it; empty without
-    // one.
-    readonly property string activeWindowTitle: ToplevelManager.activeToplevel?.title ?? ""
+    // The focused window, from Hyprland, which moves the focus from one window
+    // to the next in one event, where Wayland drops it in between; null
+    // without one.
+    readonly property QtObject activeWindow: root._noFocus ? null : Hyprland.activeToplevel
+    readonly property string activeWindowTitle: root.activeWindow?.title ?? ""
     // XKB codes, such as "us", and the one in use; empty while unknown.
     readonly property list<string> keyboardLayouts: backend.keyboardLayouts
     readonly property string keyboardLayout: backend.keyboardLayouts[backend.keyboardLayoutIndex] ?? ""
+
+    // #HACK: Quickshell keeps Hyprland.activeToplevel when Hyprland reports
+    // that no window has the focus, as on an empty workspace, by an
+    // activewindowv2 event without an address. Goes once Quickshell clears it.
+    property bool _noFocus: false
+
+    readonly property Connections _focus: Connections {
+        target: Hyprland
+
+        function onRawEvent(event) {
+            if (event.name === "activewindowv2")
+                root._noFocus = event.data === "";
+        }
+    }
 
     function focusWorkspace(id) {
         Hyprland.dispatch(Hyprland.usingLua ? `hl.dsp.focus({ workspace = "${id}" })` : `workspace ${id}`);
