@@ -36,6 +36,10 @@ The clock in the panel writes the hours and the minutes, a line each, and below 
 
 - `name` — the id of the theme in force: the name of its directory in `~/.config/lonerism/themes/` or among the shell's own themes, `flexoki-dark` and `flexoki-light`. A theme of your own with the id of a shell's theme takes its place. A theme that is missing or invalid is reported in the log, and the theme in force stays.
 
+### `[tray]`
+
+- `monochrome` — `true` draws the tray's icons in the color of the status icons, `false` in the applications' own colors.
+
 ### `[workspaces]`
 
 - `style` — how the panel shows the workspaces: `"dots"`.

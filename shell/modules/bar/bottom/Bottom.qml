@@ -10,5 +10,8 @@ Zone {
         BluetoothStatus {}
         PowerStatus {}
     }
+    Group {
+        TrayIcons {}
+    }
     Clock {}
 }

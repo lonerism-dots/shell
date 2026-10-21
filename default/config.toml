@@ -20,6 +20,9 @@ opacity = "theme"
 [theme]
 name = "flexoki-dark"
 
+[tray]
+monochrome = false
+
 [workspaces]
 style = "dots"
 shown = 6
