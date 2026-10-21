@@ -32,6 +32,7 @@ Variants {
 
         ContentWindow {
             screen: scope.modelData
+            screenName: scope.modelData.name
             panelWidth: root.panelWidth
             frame: root.frame
         }

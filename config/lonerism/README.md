@@ -31,3 +31,12 @@ The clock in the panel writes the hours and the minutes, a line each, and below 
 ### `[theme]`
 
 - `name` — the id of the theme in force: the name of its directory in `~/.config/lonerism/themes/` or among the shell's own themes, `flexoki-dark` and `flexoki-light`. A theme of your own with the id of a shell's theme takes its place. A theme that is missing or invalid is reported in the log, and the theme in force stays.
+
+### `[workspaces]`
+
+- `style` — how the panel shows the workspaces: `"dots"`.
+- `count` — how many workspaces the panel shows at a time: 1 to `count`, then the next `count`, and so on, whichever group holds the one in use.
+
+### `[workspaces.dots]`
+
+- `animation` — how the mark of the workspace in use moves to another: `"worm"` crawls from the old place to the new one, its leading end first; `"expand"` shrinks the old place back to a dot while the new one grows.

@@ -8,6 +8,7 @@ import qs.modules.drawers.surface
 PanelWindow {
     id: root
 
+    required property string screenName
     required property int panelWidth
     required property int frame
 
@@ -43,5 +44,6 @@ PanelWindow {
         width: root.panelWidth
         height: root.height
         frame: root.frame
+        screenName: root.screenName
     }
 }

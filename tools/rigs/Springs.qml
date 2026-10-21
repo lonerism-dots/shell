@@ -8,7 +8,7 @@ import qs.components.motion
 Window {
     id: root
 
-    readonly property var tokens: ["fastSpatial", "defaultSpatial", "slowSpatial", "fastEffects", "defaultEffects", "slowEffects"]
+    readonly property var tokens: ["fastSpatial", "defaultSpatial", "slowSpatial", "fastEffects", "defaultEffects", "slowEffects", "trail", "growth"]
     property int done: 0
 
     visible: true

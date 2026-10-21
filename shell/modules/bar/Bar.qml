@@ -12,6 +12,7 @@ Item {
 
     // The frame along the screen's top and bottom edges.
     required property int frame
+    required property string screenName
 
     // Between the screen's ends and the zones that start at them: the frame,
     // then a step inside it.
@@ -26,6 +27,7 @@ Item {
         x: root._center(implicitWidth)
         y: root.padding
         motion: root.motion
+        screenName: root.screenName
     }
 
     Center {

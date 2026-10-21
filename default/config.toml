@@ -16,3 +16,10 @@ opacity = "theme"
 
 [theme]
 name = "flexoki-dark"
+
+[workspaces]
+style = "dots"
+count = 6
+
+[workspaces.dots]
+animation = "expand"

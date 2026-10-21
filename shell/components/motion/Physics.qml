@@ -22,6 +22,18 @@ QtObject {
     readonly property var defaultEffects: ({ stiffness: 1600, dampingRatio: 1 })
     readonly property var slowEffects: ({ stiffness: 800, dampingRatio: 1 })
 
+    // --- TRAIL ---
+
+    // The trailing end of a mark that stretches as it moves: 1.5 times slower
+    // than defaultSpatial, and a spring's time goes as 1 / sqrt(stiffness).
+    readonly property var trail: ({ stiffness: root.defaultSpatial.stiffness / 2.25, dampingRatio: root.defaultSpatial.dampingRatio })
+
+    // --- GROWTH ---
+
+    // A shape that changes its length in place: defaultSpatial's pace, damped
+    // below 1 so it overshoots and settles with a wobble.
+    readonly property var growth: ({ stiffness: root.defaultSpatial.stiffness, dampingRatio: 0.6 })
+
     // --- INERTIA ---
 
     // How fast a thrown value loses its velocity, in 1/s: the velocity falls
