@@ -22,7 +22,8 @@ name = "flexoki-dark"
 
 [workspaces]
 style = "dots"
-count = 6
+shown = 6
+total = 10
 
 [workspaces.dots]
-animation = "expand"
+animation = "worm"

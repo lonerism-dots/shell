@@ -34,6 +34,10 @@ QtObject {
     // below 1 so it overshoots and settles with a wobble.
     readonly property var growth: ({ stiffness: root.defaultSpatial.stiffness, dampingRatio: 0.6 })
 
+    // --- PRESENCE ---
+
+    readonly property var presence: ({ stiffness: root.defaultSpatial.stiffness, dampingRatio: 1 })
+
     // --- INERTIA ---
 
     // How fast a thrown value loses its velocity, in 1/s: the velocity falls
