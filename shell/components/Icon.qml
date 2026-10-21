@@ -26,7 +26,7 @@ Text {
     font.pixelSize: root.style.size
     font.variableAxes: ({
         "FILL": root._fill.value,
-        "wght": Appearance.icons.weight,
+        "wght": root.style.weight,
         "GRAD": Theme.scheme === "dark" ? Appearance.icons.darkGrade : Appearance.icons.lightGrade,
         "opsz": root.style.size
     })

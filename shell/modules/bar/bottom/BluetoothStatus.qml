@@ -18,6 +18,7 @@ BarItem {
         name: !Bluetooth.enabled ? "bluetooth_disabled" : Bluetooth.connected ? "bluetooth_connected" : "bluetooth"
         style: Appearance.IconStyle {
             size: root.available
+            weight: Appearance.type.weight.regular
             color: Theme.content.secondary
         }
     }

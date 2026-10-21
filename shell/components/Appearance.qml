@@ -83,7 +83,6 @@ QtObject {
 
     component Icons: QtObject {
         readonly property string family: "Material Symbols Rounded"
-        readonly property int weight: 400
         readonly property int darkGrade: -25
         readonly property int lightGrade: 0
         readonly property IconSizes size: IconSizes {}
@@ -99,9 +98,12 @@ QtObject {
         readonly property int largest: 24
     }
 
-    // One size of Appearance.icons.size; `color` is a role of Theme.content.
+    // One size of Appearance.icons.size, one weight of Appearance.type.weight,
+    // so an icon's lines match the text beside it; `color` is a role of
+    // Theme.content.
     component IconStyle: QtObject {
         required property int size
+        required property int weight
         required property color color
     }
 

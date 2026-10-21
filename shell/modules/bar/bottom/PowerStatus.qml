@@ -15,6 +15,7 @@ BarItem {
         name: Power.profile === "saver" ? "eco" : Power.profile === "performance" ? "speed" : "balance"
         style: Appearance.IconStyle {
             size: root.available
+            weight: Appearance.type.weight.regular
             color: Theme.content.secondary
         }
     }

@@ -21,6 +21,7 @@ BarItem {
 
     component Style: Appearance.IconStyle {
         size: root.size
+        weight: Appearance.type.weight.regular
     }
 
     Icon {
