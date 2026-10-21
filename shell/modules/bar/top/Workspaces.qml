@@ -131,11 +131,17 @@ BarItem {
                     target: place.index === root._active ? 1 : 0
                 }
 
+                // A place that comes after the active one follows the one before
+                // it, and one that goes follows the one after it, so they come
+                // top down and go bottom up, one after another. The active
+                // place and those before it come at once, with the pill.
                 Spring {
                     id: arrival
 
                     spec: Physics.presence
-                    target: place.index < root._ids.length ? 1 : 0
+                    target: place.index < root._ids.length
+                        ? (place.index <= root._active ? 1 : places.itemAt(place.index - 1)?.presence ?? 1)
+                        : (places.itemAt(place.index + 1)?.presence ?? 0)
                 }
 
                 Component.onCompleted: {
