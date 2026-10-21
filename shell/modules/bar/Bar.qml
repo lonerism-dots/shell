@@ -6,7 +6,8 @@ import qs.modules.bar.center
 import qs.modules.bar.bottom
 
 // The panel's three zones: one from its top, one in its middle, one from its
-// bottom.
+// bottom. The middle and bottom zones ride on `motion` to their places when
+// their height changes; a change of the panel's height moves them at once.
 Item {
     id: root
 
@@ -31,14 +32,37 @@ Item {
     }
 
     Center {
+        id: center
+
         x: root._center(implicitWidth)
-        y: Math.round((root.height - implicitHeight) / 2)
+        y: centerPlace.value
         motion: root.motion
     }
 
     Bottom {
+        id: bottom
+
         x: root._center(implicitWidth)
-        y: root.height - root.padding - implicitHeight
+        y: bottomPlace.value
         motion: root.motion
+    }
+
+    Spring {
+        id: centerPlace
+
+        spec: root.motion
+        target: Math.round((root.height - center.implicitHeight) / 2)
+    }
+
+    Spring {
+        id: bottomPlace
+
+        spec: root.motion
+        target: root.height - root.padding - bottom.implicitHeight
+    }
+
+    onHeightChanged: {
+        centerPlace.jump();
+        bottomPlace.jump();
     }
 }
