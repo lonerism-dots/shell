@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.components
 import qs.components.motion
+import qs.components.motion.presets
 import qs.modules.bar
 import qs.services
 import qs.utils
@@ -11,9 +12,9 @@ import qs.utils
 // shown + 1 to 2 shown and on, up to `total` when it is above 0, showing the
 // group that holds the active one. Every workspace is a muted dot, one under
 // another, sized by the width it is given; the active one is a pill as long as
-// two dots, which pushes the others aside. A dot that comes or goes fades,
-// grows or shrinks, and slides from or into the place of the one before it;
-// the column's length follows. A click on a dot focuses its workspace.
+// two dots, which pushes the others aside. A dot comes and goes through
+// Presence, out of and into the place of the one before it; the column's
+// length follows. A click on a dot focuses its workspace.
 // `[workspaces.dots] animation` picks how the pill moves: "worm" crawls to the
 // new place, its leading end first; "expand" shrinks the old place back to a
 // dot as the new one grows into the pill, on one spring each, so the column
@@ -108,7 +109,7 @@ BarItem {
                 // 1 for the active place, 0 for the others.
                 readonly property real _expansion: root._expand ? growth.value : 0
                 // 1 for a place with a workspace, 0 for the others.
-                readonly property real presence: arrival.value
+                readonly property real presence: arrival.progress
                 readonly property real _length: root._expand ? place.height - (root.dot - root._inactive) * (1 - place._expansion) : root._inactive
                 readonly property real _width: root._inactive + (root.dot - root._inactive) * place._expansion
 
@@ -131,50 +132,34 @@ BarItem {
                     target: place.index === root._active ? 1 : 0
                 }
 
+                Component.onCompleted: {
+                    slide.jump();
+                    growth.jump();
+                }
+
                 // A place that comes after the active one follows the one before
                 // it, and one that goes follows the one after it, so they come
                 // top down and go bottom up, one after another. The active
                 // place and those before it come at once, with the pill.
-                Spring {
+                Presence {
                     id: arrival
 
-                    spec: Physics.presence
+                    anchors.fill: parent
                     target: place.index < root._ids.length
                         ? (place.index <= root._active ? 1 : places.itemAt(place.index - 1)?.presence ?? 1)
                         : (places.itemAt(place.index + 1)?.presence ?? 0)
-                }
+                    from: Qt.point(0, -root._step)
 
-                Component.onCompleted: {
-                    slide.jump();
-                    growth.jump();
-                    arrival.jump();
-                }
-
-                Fade {
-                    anchors.fill: parent
-                    progress: place.presence
-
-                    Movement {
-                        anchors.fill: parent
-                        progress: place.presence
-                        from: Qt.point(0, -root._step)
-
-                        Morph {
-                            readonly property point _center: Qt.point(place.width / 2, (root._expand ? place.height : root.dot) / 2)
-
-                            progress: place.presence
-                            from: Qt.rect(_center.x, _center.y, 0, 0)
-                            to: Qt.rect(_center.x - place._width / 2, _center.y - place._length / 2, place._width, place._length)
-
-                            Box {
-                                anchors.fill: parent
-                                color: Qt.rgba(
-                                    Theme.content.tertiary.r + (Theme.content.primary.r - Theme.content.tertiary.r) * place._expansion,
-                                    Theme.content.tertiary.g + (Theme.content.primary.g - Theme.content.tertiary.g) * place._expansion,
-                                    Theme.content.tertiary.b + (Theme.content.primary.b - Theme.content.tertiary.b) * place._expansion,
-                                    Theme.content.tertiary.a + (Theme.content.primary.a - Theme.content.tertiary.a) * place._expansion)
-                            }
-                        }
+                    Box {
+                        x: (place.width - width) / 2
+                        y: ((root._expand ? place.height : root.dot) - height) / 2
+                        width: place._width
+                        height: place._length
+                        color: Qt.rgba(
+                            Theme.content.tertiary.r + (Theme.content.primary.r - Theme.content.tertiary.r) * place._expansion,
+                            Theme.content.tertiary.g + (Theme.content.primary.g - Theme.content.tertiary.g) * place._expansion,
+                            Theme.content.tertiary.b + (Theme.content.primary.b - Theme.content.tertiary.b) * place._expansion,
+                            Theme.content.tertiary.a + (Theme.content.primary.a - Theme.content.tertiary.a) * place._expansion)
                     }
                 }
 
