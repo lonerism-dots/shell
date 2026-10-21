@@ -5,6 +5,7 @@ import qs.components
 import qs.components.motion
 import qs.modules.bar
 import qs.services
+import qs.utils
 
 // A screen's workspaces in groups of `[workspaces] count`: 1 to count, then
 // count + 1 to 2 count and on, showing the group that holds the active one.
@@ -21,7 +22,7 @@ BarItem {
     // The place of a dot, as a share of the width given; an inactive one is
     // drawn smaller inside it.
     readonly property real dotShare: 10 / 16
-    readonly property int dot: Math.round(root.available * root.dotShare)
+    readonly property int dot: Pixels.fit(root.available * root.dotShare, root.available)
     readonly property real inactiveScale: 0.75
     // Whole pixels, and as much smaller than a place on every side, so an
     // inactive dot sits on the pixel grid and stays round.
