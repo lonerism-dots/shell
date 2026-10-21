@@ -23,10 +23,12 @@ BarItem {
     // drawn smaller inside it.
     readonly property real dotShare: 10 / 16
     readonly property int dot: Pixels.fit(root.available * root.dotShare, root.available)
-    readonly property real inactiveScale: 0.75
-    // Whole pixels, and as much smaller than a place on every side, so an
-    // inactive dot sits on the pixel grid and stays round.
-    readonly property int _inactive: root.dot - 2 * Math.round(root.dot * (1 - root.inactiveScale) / 2)
+    // The ring between an inactive dot and its place, as a share of the place,
+    // in whole pixels and at least one; the same on every side, so the dot
+    // keeps the place's parity and stays centered and round.
+    readonly property real ringShare: 0.1
+    readonly property int _ring: Math.max(1, Math.round(root.dot * root.ringShare))
+    readonly property int _inactive: root.dot - 2 * root._ring
     // Between neighbouring places.
     readonly property int gap: Appearance.spacing.inside
     // Two dots and the gap between them.
