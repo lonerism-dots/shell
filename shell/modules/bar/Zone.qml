@@ -2,37 +2,94 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.components
-import qs.components.motion
+import qs.components.motion.presets
 
-// Lays its items out in a column, in the order they are written, each centered
-// across it, and gives every one of them the same `available` and
-// `screenName`. An item rides on `motion` to its place when one before it
-// changes height; an item with no height takes no place.
+// Lays its items out in a column from `origin`, in the order they are written:
+// "top" from its top edge down, "bottom" from its bottom edge up, "center" top
+// down, for whatever centers the zone. Each item is centered across it and
+// gets the same `available` and `screenName`. An item with no height takes no
+// place: it comes and goes through Presence, out of the place a step toward
+// the origin, one after another outward from the origin. A going item keeps
+// drawing until it is gone. `implicitHeight` is the length with every item in
+// its place, `length` the length now.
 Item {
     id: root
 
     property int available: 0
     property string screenName: ""
-    property var motion: Physics.defaultSpatial
+    // "top", "bottom" or "center".
+    property string origin: "top"
     property int spacing: Appearance.spacing.between
     default property list<BarItem> items
 
-    readonly property var _starts: {
-        const starts = [];
-        let y = 0;
-        for (const item of root.items) {
-            starts.push(y);
-            if (item.implicitHeight > 0)
-                y += item.implicitHeight + root.spacing;
+    readonly property real length: Math.max(0, root._start(places.count, false) - root.spacing)
+
+    // Where place `index` starts, counted from the origin's end for "bottom":
+    // each place before it as long as it is now and as far as it is there, or,
+    // with `settled`, as it will stand.
+    function _start(index, settled) {
+        let start = 0;
+        for (let other = 0; other < index; other++) {
+            const place = places.itemAt(other);
+            if (place)
+                start += (settled ? (place.present ? 1 : 0) : place.presence) * (place.extent + root.spacing);
         }
-        starts.push(Math.max(0, y - root.spacing));
-        return starts;
+        return start;
+    }
+
+    // -1 for a place that settles above the center of a "center" zone, 1 below
+    // it, 0 on it; -1 for "bottom", 1 for "top": the way from the origin to it.
+    function _side(index) {
+        if (root.origin === "top")
+            return 1;
+        if (root.origin === "bottom")
+            return -1;
+        const place = places.itemAt(index);
+        const middle = root._start(index, true) + (place?.extent ?? 0) / 2;
+        const half = (root.implicitHeight) / 2;
+        return middle < half - 0.5 ? -1 : middle > half + 0.5 ? 1 : 0;
+    }
+
+    // The nearest place from `index` along `step` that `wanted` picks, or null.
+    function _nearest(index, step, wanted) {
+        for (let other = index + step; other >= 0 && other < places.count; other += step) {
+            const place = places.itemAt(other);
+            if (place && wanted(place))
+                return place;
+        }
+        return null;
+    }
+
+    // A coming place follows the nearest one toward the origin that is there or
+    // coming; a going one follows the nearest one away from it that is going.
+    // A place already there or already gone follows none.
+    function _target(index) {
+        const place = places.itemAt(index);
+        if (!place)
+            return 0;
+        // Written order runs from the origin, except above a center.
+        const side = root._side(index);
+        const outward = root.origin === "center" ? side : 1;
+        if (place.present) {
+            if (outward === 0 || place.presence >= 1)
+                return 1;
+            const inner = root._nearest(index, -outward, other => other.present);
+            return inner?.presence ?? 1;
+        }
+        if (place.presence <= 0)
+            return 0;
+        const outer = outward === 0
+            ? [root._nearest(index, -1, other => !other.present), root._nearest(index, 1, other => !other.present)]
+            : [root._nearest(index, outward, other => !other.present)];
+        return Math.max(0, ...outer.map(other => other?.presence ?? 0));
     }
 
     implicitWidth: root.available
-    implicitHeight: root._starts[root.items.length]
+    implicitHeight: Math.max(0, root._start(places.count, true) - root.spacing)
 
     Repeater {
+        id: places
+
         model: root.items.length
 
         delegate: Item {
@@ -41,15 +98,34 @@ Item {
             required property int index
 
             readonly property BarItem item: root.items[place.index]
+            readonly property bool present: place.item.implicitHeight > 0
+            // The item's height while it is there, and its last one while it
+            // goes.
+            property real extent: 0
+            readonly property real presence: shown.progress
 
-            y: slide.value
+            Binding on extent {
+                value: place.item.implicitHeight
+                when: place.present
+                restoreMode: Binding.RestoreNone
+            }
+
+            y: root.origin === "bottom" ? root.length - root._start(place.index, false) - place.extent : root._start(place.index, false)
             width: root.width
-            height: place.item.implicitHeight
+            height: place.extent
+
+            Presence {
+                id: shown
+
+                anchors.fill: parent
+                target: root._target(place.index)
+                from: Qt.point(0, -root._side(place.index) * (place.extent + root.spacing))
+            }
 
             Binding {
                 target: place.item
                 property: "parent"
-                value: place
+                value: shown.contentItem
             }
 
             Binding {
@@ -69,15 +145,6 @@ Item {
                 property: "screenName"
                 value: root.screenName
             }
-
-            Spring {
-                id: slide
-
-                spec: root.motion
-                target: root._starts[place.index]
-            }
-
-            Component.onCompleted: slide.jump()
         }
     }
 }

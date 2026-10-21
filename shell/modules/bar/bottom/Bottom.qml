@@ -1,11 +1,14 @@
 import QtQuick
 import qs.modules.bar
 
+// From the bottom edge up, in the order written: the first is the lowest.
 Zone {
-    Clock {}
+    origin: "bottom"
+
     Group {
         NetworkStatus {}
         BluetoothStatus {}
         PowerStatus {}
     }
+    Clock {}
 }

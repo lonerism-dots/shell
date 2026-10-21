@@ -1,14 +1,12 @@
 import QtQuick
 import qs.components
-import qs.components.motion
 import qs.modules.bar.top
 import qs.modules.bar.center
 import qs.modules.bar.bottom
 
 // The panel's three zones: one from its top, one in its middle, one from its
-// bottom, each a step from the panel's sides. The middle and bottom zones ride
-// on `motion` to their places when their height changes; a change of the
-// panel's height moves them at once.
+// bottom, each a step from the panel's sides. The middle and bottom zones
+// stand by the length they have now.
 Item {
     id: root
 
@@ -21,7 +19,6 @@ Item {
     readonly property int padding: root.frame + Appearance.spacing.between
     // The width every zone gives its items.
     readonly property int available: root.width - 2 * Appearance.spacing.between
-    readonly property var motion: Physics.defaultSpatial
 
     Top {
         x: Appearance.spacing.between
@@ -34,7 +31,9 @@ Item {
         id: center
 
         x: Appearance.spacing.between
-        y: centerPlace.value
+        // Settled on a whole pixel, and off it by half of what the length still
+        // has to change.
+        y: Math.round((root.height - center.implicitHeight) / 2) + (center.implicitHeight - center.length) / 2
         available: root.available
         screenName: root.screenName
     }
@@ -43,27 +42,8 @@ Item {
         id: bottom
 
         x: Appearance.spacing.between
-        y: bottomPlace.value
+        y: root.height - root.padding - bottom.length
         available: root.available
         screenName: root.screenName
-    }
-
-    Spring {
-        id: centerPlace
-
-        spec: root.motion
-        target: Math.round((root.height - center.implicitHeight) / 2)
-    }
-
-    Spring {
-        id: bottomPlace
-
-        spec: root.motion
-        target: root.height - root.padding - bottom.implicitHeight
-    }
-
-    onHeightChanged: {
-        centerPlace.jump();
-        bottomPlace.jump();
     }
 }

@@ -14,7 +14,6 @@ BarItem {
     implicitHeight: root.size
 
     Icon {
-        visible: Bluetooth.present
         name: !Bluetooth.enabled ? "bluetooth_disabled" : Bluetooth.connected ? "bluetooth_connected" : "bluetooth"
         style: Appearance.IconStyle {
             size: root.available
