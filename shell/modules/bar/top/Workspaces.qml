@@ -120,7 +120,10 @@ BarItem {
                 }
 
                 Box {
-                    anchors.centerIn: parent
+                    // Not anchors.centerIn: it rounds the offset and misses
+                    // changes of this box's own size.
+                    x: (place.width - width) / 2
+                    y: (place.height - height) / 2
                     width: root._inactive + (root.dot - root._inactive) * place._expansion
                     height: place.height - (root.dot - root._inactive) * (1 - place._expansion)
                     color: Qt.rgba(
