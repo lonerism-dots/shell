@@ -48,13 +48,6 @@ QtObject {
     // A damping of 16 1/s as a ratio: c / (2√k).
     readonly property var deform: ({ stiffness: 200, dampingRatio: 16 / (2 * Math.sqrt(200)) })
 
-    // --- PRESS ---
-
-    // How much smaller a thing that can be clicked grows under the pointer,
-    // and again while pressed.
-    readonly property real pressStep: 0.1
-    readonly property var press: root.fastSpatial
-
     // --- REST ---
 
     // In the unit of the value a driver moves; this one suits a progress from 0
