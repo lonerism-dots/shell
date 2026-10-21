@@ -15,6 +15,9 @@ Singleton {
 
     // Hours, minutes, then the seconds, am or pm and the day of the month when
     // the keys ask for them.
+    // #Error: after a reload the log may have "Unable to assign [undefined]"
+    // here, as at every binding on Config.values; what leaves Config.values
+    // undefined then is not known.
     readonly property list<string> lines: [
         Qt.formatDateTime(clock.date, root._twelveHour ? "h" : "HH"),
         Qt.formatDateTime(clock.date, "mm"),
