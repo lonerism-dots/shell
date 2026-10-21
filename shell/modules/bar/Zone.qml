@@ -22,7 +22,15 @@ Item {
     property int spacing: Appearance.spacing.between
     default property list<BarItem> items
 
-    readonly property real length: Math.max(0, root._start(places.count, false) - root.spacing)
+    // Less the spacing after the last place, as far as any place is there.
+    readonly property real length: Math.max(0, root._start(places.count, false) - root.spacing * root._most())
+
+    function _most() {
+        let most = 0;
+        for (let index = 0; index < places.count; index++)
+            most = Math.max(most, places.itemAt(index)?.presence ?? 0);
+        return most;
+    }
 
     // Where place `index` starts, counted from the origin's end for "bottom":
     // each place before it as long as it is now and as far as it is there, or,
@@ -45,9 +53,10 @@ Item {
         if (root.origin === "bottom")
             return -1;
         const place = places.itemAt(index);
-        const middle = root._start(index, true) + (place?.extent ?? 0) / 2;
-        const half = (root.implicitHeight) / 2;
-        return middle < half - 0.5 ? -1 : middle > half + 0.5 ? 1 : 0;
+        const extent = place?.extent ?? 0;
+        const middle = root._start(index, true) + extent / 2;
+        const length = place?.present ? root.implicitHeight : root.implicitHeight + extent + (root.implicitHeight > 0 ? root.spacing : 0);
+        return middle < length / 2 - 0.5 ? -1 : middle > length / 2 + 0.5 ? 1 : 0;
     }
 
     // The nearest place from `index` along `step` that `wanted` picks, or null.
@@ -73,7 +82,9 @@ Item {
         if (place.present) {
             if (outward === 0 || place.presence >= 1)
                 return 1;
-            const inner = root._nearest(index, -outward, other => other.present);
+            // Only one on its own side of a center: the two nearest an even
+            // center would wait on each other.
+            const inner = root._nearest(index, -outward, other => other.present && (root.origin !== "center" || root._side(other.index) === side));
             return inner?.presence ?? 1;
         }
         if (place.presence <= 0)
@@ -99,18 +110,36 @@ Item {
 
             readonly property BarItem item: root.items[place.index]
             readonly property bool present: place.item.implicitHeight > 0
-            // The item's height while it is there, and its last one while it
-            // goes.
             property real extent: 0
+            property real _width: 0
             readonly property real presence: shown.progress
 
-            Binding on extent {
-                value: place.item.implicitHeight
-                when: place.present
-                restoreMode: Binding.RestoreNone
+            // Only a whole size is kept: an item that goes may give up its width
+            // and its height one after the other.
+            function _keep() {
+                if (place.item.implicitHeight > 0 && place.item.implicitWidth > 0) {
+                    place.extent = place.item.implicitHeight;
+                    place._width = place.item.implicitWidth;
+                }
             }
 
-            y: root.origin === "bottom" ? root.length - root._start(place.index, false) - place.extent : root._start(place.index, false)
+            Connections {
+                target: place.item
+
+                function onImplicitHeightChanged() {
+                    place._keep();
+                }
+
+                function onImplicitWidthChanged() {
+                    place._keep();
+                }
+            }
+
+            Component.onCompleted: place._keep()
+
+            readonly property real _shift: (place.presence - 1) * place.extent / 2
+
+            y: root.origin === "bottom" ? root.length - root._start(place.index, false) - place.extent - place._shift : root._start(place.index, false) + place._shift
             width: root.width
             height: place.extent
 
@@ -131,7 +160,7 @@ Item {
             Binding {
                 target: place.item
                 property: "x"
-                value: Math.round((place.width - place.item.implicitWidth) / 2)
+                value: Math.round((place.width - place._width) / 2)
             }
 
             Binding {
