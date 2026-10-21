@@ -37,6 +37,7 @@ QtObject {
     // --- PRESENCE ---
 
     readonly property var presence: ({ stiffness: root.defaultSpatial.stiffness, dampingRatio: 1 })
+    readonly property real presenceScale: 0.6
 
     // --- INERTIA ---
 
