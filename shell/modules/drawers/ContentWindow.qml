@@ -3,8 +3,10 @@ import Quickshell
 import Quickshell.Wayland
 import qs.modules.bar
 import qs.modules.drawers.surface
+import qs.services
 
-// The whole screen, see-through, taking input only where the surface is.
+// The whole screen, see-through, taking input only where the surface is, and
+// none under a fullscreen window, which keeps every click.
 PanelWindow {
     id: root
 
@@ -21,7 +23,15 @@ PanelWindow {
     anchors.left: true
     anchors.right: true
     color: "transparent"
-    mask: Region {
+    mask: Compositor.hasFullscreen(root.screenName) ? noInput : onSurface
+
+    Region {
+        id: noInput
+    }
+
+    Region {
+        id: onSurface
+
         item: surface
 
         Region {

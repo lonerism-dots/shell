@@ -57,7 +57,19 @@ Singleton {
         function onRawEvent(event) {
             if (event.name === "activewindowv2")
                 root._noFocus = event.data === "";
+            else if (event.name === "fullscreen")
+                Hyprland.refreshToplevels();
+            else if (event.name === "activespecial")
+                Hyprland.refreshMonitors();
         }
+    }
+
+    // Fullscreen as Hyprland's fullscreen, not maximized.
+    function hasFullscreen(screenName) {
+        const monitor = Hyprland.monitors.values.find(monitor => monitor.name === screenName);
+        const special = monitor?.lastIpcObject?.specialWorkspace?.name ?? "";
+        const workspace = special ? Hyprland.workspaces.values.find(workspace => workspace.name === special) : monitor?.activeWorkspace;
+        return workspace?.toplevels.values.some(window => window.lastIpcObject?.fullscreen > 1) ?? false;
     }
 
     function focusWorkspace(id) {
