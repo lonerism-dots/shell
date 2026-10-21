@@ -48,13 +48,6 @@ QtObject {
     // A damping of 16 1/s as a ratio: c / (2√k).
     readonly property var deform: ({ stiffness: 200, dampingRatio: 16 / (2 * Math.sqrt(200)) })
 
-    // --- SWELL ---
-
-    // The growth per px/s of speed, up to swellMax.
-    readonly property real swellPerSpeed: 0.25 / 600
-    readonly property real swellMax: 0.25
-    readonly property var swell: root.defaultEffects
-
     // --- PRESS ---
 
     // How much smaller a thing that can be clicked grows under the pointer,
