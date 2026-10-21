@@ -3,23 +3,25 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.components
 import qs.components.motion
+import qs.modules.bar
 import qs.services
 
 // A screen's workspaces in groups of `[workspaces] count`: 1 to count, then
 // count + 1 to 2 count and on, showing the group that holds the active one.
-// Every workspace is a muted dot, one under another, on a backdrop; the active
-// one is a pill as long as two dots, which pushes the others aside. A click
+// Every workspace is a muted dot, one under another, sized by the width it is
+// given; the active one is a pill as long as two dots, which pushes the others
+// aside. A click
 // on a dot focuses its workspace. `[workspaces.dots] animation` picks how the
 // pill moves: "worm" crawls to the new place, its leading end first; "expand"
 // shrinks the old place back to a dot as the new one grows into the pill, on
 // one spring each, so the column keeps its length.
-Item {
+BarItem {
     id: root
 
-    required property string screenName
-
-    // The place of a dot; an inactive one is drawn smaller inside it.
-    readonly property int dot: 10
+    // The place of a dot, as a share of the width given; an inactive one is
+    // drawn smaller inside it.
+    readonly property real dotShare: 10 / 16
+    readonly property int dot: Math.round(root.available * root.dotShare)
     readonly property real inactiveScale: 0.75
     // Whole pixels, and as much smaller than a place on every side, so an
     // inactive dot sits on the pixel grid and stays round.
@@ -28,8 +30,6 @@ Item {
     readonly property int gap: Appearance.spacing.inside
     // Two dots and the gap between them.
     readonly property int pill: 2 * root.dot + root.gap
-    // Between the dots and the backdrop's edge.
-    readonly property int padding: Appearance.spacing.between
     readonly property int _step: root.dot + root.gap
 
     // Nothing for any other `[workspaces] style`.
@@ -46,8 +46,8 @@ Item {
         return index * root._step + (index > active ? root.pill - root.dot : 0);
     }
 
-    implicitWidth: root.count > 0 ? root.dot + 2 * root.padding : 0
-    implicitHeight: root.count > 0 ? (root.count - 1) * root._step + root.pill + 2 * root.padding : 0
+    implicitWidth: root.count > 0 ? root.available : 0
+    implicitHeight: root.count > 0 ? (root.count - 1) * root._step + root.pill : 0
 
     // The pill's ends for "worm".
     Spring {
@@ -76,14 +76,8 @@ Item {
         tail.jump();
     }
 
-    Box {
-        anchors.fill: parent
-        color: Theme.backdrop.hover
-    }
-
     Item {
-        x: root.padding
-        y: root.padding
+        x: Math.round((root.width - root.dot) / 2)
         width: root.dot
 
         Repeater {

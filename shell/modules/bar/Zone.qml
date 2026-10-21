@@ -5,14 +5,17 @@ import qs.components
 import qs.components.motion
 
 // Lays its items out in a column, in the order they are written, each centered
-// across it. An item rides on `motion` to its place when one before it changes
-// height; an item with no height takes no place.
+// across it, and gives every one of them the same `available` and
+// `screenName`. An item rides on `motion` to its place when one before it
+// changes height; an item with no height takes no place.
 Item {
     id: root
 
-    required property var motion
+    property int available: 0
+    property string screenName: ""
+    property var motion: Physics.defaultSpatial
     property int spacing: Appearance.spacing.between
-    default property list<Item> items
+    default property list<BarItem> items
 
     readonly property var _starts: {
         const starts = [];
@@ -26,7 +29,7 @@ Item {
         return starts;
     }
 
-    implicitWidth: Math.max(0, ...Array.from(root.items, item => item.implicitWidth))
+    implicitWidth: root.available
     implicitHeight: root._starts[root.items.length]
 
     Repeater {
@@ -37,7 +40,7 @@ Item {
 
             required property int index
 
-            readonly property Item item: root.items[place.index]
+            readonly property BarItem item: root.items[place.index]
 
             y: slide.value
             width: root.width
@@ -53,6 +56,18 @@ Item {
                 target: place.item
                 property: "x"
                 value: Math.round((place.width - place.item.implicitWidth) / 2)
+            }
+
+            Binding {
+                target: place.item
+                property: "available"
+                value: root.available
+            }
+
+            Binding {
+                target: place.item
+                property: "screenName"
+                value: root.screenName
             }
 
             Spring {

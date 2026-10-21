@@ -6,8 +6,9 @@ import qs.modules.bar.center
 import qs.modules.bar.bottom
 
 // The panel's three zones: one from its top, one in its middle, one from its
-// bottom. The middle and bottom zones ride on `motion` to their places when
-// their height changes; a change of the panel's height moves them at once.
+// bottom, each a step from the panel's sides. The middle and bottom zones ride
+// on `motion` to their places when their height changes; a change of the
+// panel's height moves them at once.
 Item {
     id: root
 
@@ -18,33 +19,33 @@ Item {
     // Between the screen's ends and the zones that start at them: the frame,
     // then a step inside it.
     readonly property int padding: root.frame + Appearance.spacing.between
+    // The width every zone gives its items.
+    readonly property int available: root.width - 2 * Appearance.spacing.between
     readonly property var motion: Physics.defaultSpatial
 
-    function _center(width) {
-        return Math.round((root.width - width) / 2);
-    }
-
     Top {
-        x: root._center(implicitWidth)
+        x: Appearance.spacing.between
         y: root.padding
-        motion: root.motion
+        available: root.available
         screenName: root.screenName
     }
 
     Center {
         id: center
 
-        x: root._center(implicitWidth)
+        x: Appearance.spacing.between
         y: centerPlace.value
-        motion: root.motion
+        available: root.available
+        screenName: root.screenName
     }
 
     Bottom {
         id: bottom
 
-        x: root._center(implicitWidth)
+        x: Appearance.spacing.between
         y: bottomPlace.value
-        motion: root.motion
+        available: root.available
+        screenName: root.screenName
     }
 
     Spring {

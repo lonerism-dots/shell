@@ -1,14 +1,15 @@
 import QtQuick
 import QtQuick.Effects
-import qs.components
+import qs.modules.bar
 import qs.services
 
-// The system's logo, in the color of text; nothing without one.
+// The system's logo, in the color of text, as wide as it is given; nothing
+// without one.
 // #TODO (commandpalette): open the command palette on a click.
-Item {
+BarItem {
     id: root
 
-    readonly property int size: Appearance.icons.size.larger
+    readonly property int size: root.available
 
     implicitWidth: Os.logo ? root.size : 0
     implicitHeight: Os.logo ? root.size : 0
