@@ -1,5 +1,6 @@
 import QtQuick
 import qs.components.motion
+import qs.services
 
 // Carries `value` at the velocity it was thrown with and slows it by
 // Physics.friction. A value that reaches `minimum` or `maximum`, or is thrown
@@ -64,8 +65,32 @@ QtObject {
         restDistance: root.restDistance
     }
 
-    readonly property FrameAnimation _frames: FrameAnimation {
-        running: !root._stopped && root._velocity !== 0
-        onTriggered: root._advance(frameTime)
+    readonly property bool _moving: !root._stopped && root._velocity !== 0
+    property bool _joined: false
+
+    function _follow() {
+        if (root._joined === root._moving)
+            return;
+        root._joined = root._moving;
+        if (root._joined)
+            FrameTicker.join();
+        else
+            FrameTicker.leave();
+    }
+
+    on_MovingChanged: root._follow()
+    Component.onCompleted: root._follow()
+    Component.onDestruction: {
+        if (root._joined)
+            FrameTicker.leave();
+    }
+
+    readonly property Connections _frames: Connections {
+        target: FrameTicker
+        enabled: root._joined
+
+        function onTicked(seconds) {
+            root._advance(seconds);
+        }
     }
 }

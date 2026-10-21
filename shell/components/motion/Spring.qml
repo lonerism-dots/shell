@@ -1,5 +1,6 @@
 import QtQuick
 import qs.components.motion
+import qs.services
 
 // Moves `value` toward `target` along the spring `spec`. Each frame solves the
 // spring exactly from where the value stands, so the path does not depend on
@@ -77,8 +78,31 @@ QtObject {
         root._velocity = nextSpeed;
     }
 
-    readonly property FrameAnimation _frames: FrameAnimation {
-        running: !root.settled
-        onTriggered: root._advance(frameTime)
+    property bool _joined: false
+
+    function _follow() {
+        if (root._joined === !root.settled)
+            return;
+        root._joined = !root.settled;
+        if (root._joined)
+            FrameTicker.join();
+        else
+            FrameTicker.leave();
+    }
+
+    onSettledChanged: root._follow()
+    Component.onCompleted: root._follow()
+    Component.onDestruction: {
+        if (root._joined)
+            FrameTicker.leave();
+    }
+
+    readonly property Connections _frames: Connections {
+        target: FrameTicker
+        enabled: root._joined
+
+        function onTicked(seconds) {
+            root._advance(seconds);
+        }
     }
 }
