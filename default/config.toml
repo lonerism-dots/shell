@@ -11,6 +11,9 @@ elements = "auto"
 [font]
 family = "Google Sans Flex"
 
+[shell]
+scale = 1.0
+
 [surface]
 opacity = "theme"
 

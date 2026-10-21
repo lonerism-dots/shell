@@ -3,9 +3,29 @@ pragma Singleton
 import QtQuick
 import qs.services
 
-// The design language's shared values. Lengths are logical pixels.
+// The design language's shared values. Lengths are logical pixels, times
+// `scale`.
 QtObject {
     id: root
+
+    // --- SCALE ---
+
+    // `[shell] scale`: the size of the whole shell beside everything else on
+    // the screen. A value outside minScale to maxScale is reported and 1 holds.
+    readonly property real minScale: 0.5
+    readonly property real maxScale: 2
+    readonly property var _scale: Config.values.shell?.scale
+    readonly property bool _scaleValid: root._isScale(root._scale)
+    readonly property real scale: root._scaleValid ? root._scale : 1
+
+    function _isScale(value) {
+        return typeof value === "number" && value >= root.minScale && value <= root.maxScale;
+    }
+
+    // `length` times `scale`, in whole pixels.
+    function scaled(length) {
+        return Math.round(length * root.scale);
+    }
 
     // --- SHAPE ---
 
@@ -38,13 +58,13 @@ QtObject {
 
     component Spacing: QtObject {
         // Inside an element, such as between its icon and its text.
-        readonly property int inside: 4
+        readonly property int inside: root.scaled(4)
         // Between neighbouring elements of a group.
-        readonly property int between: 8
+        readonly property int between: root.scaled(8)
         // Between groups.
-        readonly property int group: 16
+        readonly property int group: root.scaled(16)
         // Between a popup's edge and its content.
-        readonly property int edge: 12
+        readonly property int edge: root.scaled(12)
     }
 
     // --- TYPE ---
@@ -59,9 +79,9 @@ QtObject {
     }
 
     component TypeSizes: QtObject {
-        readonly property int small: 12
-        readonly property int regular: 14
-        readonly property int large: 16
+        readonly property int small: root.scaled(12)
+        readonly property int regular: root.scaled(14)
+        readonly property int large: root.scaled(16)
     }
 
     component TypeWeights: QtObject {
@@ -94,8 +114,8 @@ QtObject {
         readonly property int small: root.type.size.small
         readonly property int regular: root.type.size.regular
         readonly property int large: root.type.size.large
-        readonly property int larger: 20
-        readonly property int largest: 24
+        readonly property int larger: root.scaled(20)
+        readonly property int largest: root.scaled(24)
     }
 
     // One size of Appearance.icons.size, one weight of Appearance.type.weight,
@@ -124,7 +144,18 @@ QtObject {
     readonly property string _textFamily: root.type.family
     on_TextFamilyChanged: root._report(root._textFamily, "text falls back to another")
 
+    on_ScaleChanged: root._reportScale()
+
+    function _reportScale() {
+        if (root._scale === undefined || root._isScale(root._scale) || root._logged["scale " + root._scale])
+            return;
+        root._logged["scale " + root._scale] = true;
+        // #TODO (logs): report as a notification, once there are any.
+        console.warn(`appearance: [shell] scale ${root._scale} is not from ${root.minScale} to ${root.maxScale}; 1 holds`);
+    }
+
     Component.onCompleted: {
+        root._reportScale();
         root._report(root.type.family, "text falls back to another");
         root._report(root.icons.family, "icons are not drawn");
     }

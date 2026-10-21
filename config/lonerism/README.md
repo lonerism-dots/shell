@@ -24,6 +24,10 @@ The clock in the panel writes the hours and the minutes, a line each, and below 
 
 - `family` — the family of the shell's text, as fontconfig names it, such as `Google Sans Flex`. A family that is not installed is reported in the log, and the text falls back to another.
 
+### `[shell]`
+
+- `scale` — how large the whole shell is beside everything else on the screen, from `0.5` to `2`: its panel, frame, text, icons and spacing grow and shrink together. Each screen's own scale in Hyprland applies on top of it.
+
 ### `[surface]`
 
 - `opacity` — how opaque the shell's surface is: `"theme"` follows the theme, a number from 0 to 1 sets it. Below 1 the windows and the wallpaper show through it; a compositor that blurs the shell's layer blurs them.

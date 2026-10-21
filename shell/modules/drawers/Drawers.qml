@@ -2,14 +2,15 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import qs.components
 
 // One surface on every screen, and the panel and frame it keeps windows out
 // of.
 Variants {
     id: root
 
-    readonly property int panelWidth: 40
-    readonly property int frame: 6
+    readonly property int panelWidth: Appearance.scaled(40)
+    readonly property int frame: Appearance.scaled(6)
 
     model: Quickshell.screens
 
