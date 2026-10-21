@@ -91,6 +91,7 @@ A module never talks to the system itself: no process, file, socket or D-Bus cal
 - Colors come only from the theme's roles; no color is written, lightened, darkened or introduced where it is used.
 - Icons are Material Symbols Rounded.
 - Lengths are rounded to whole logical pixels where they are defined.
+- A length centered in another has its parity, so it sits on whole pixels on both sides; `utils/Pixels.fit` gives the nearest such length.
 
 ### Config
 
