@@ -23,7 +23,7 @@ if [[ ! -f "$rig" ]]; then
     exit 1
 fi
 
-vfs="$("$tools_dir/build-qml-vfs.sh")"
+vfs="$("$tools_dir/build-qml-vfs.sh" --rigs)"
 # Without it Qt sends console output to the journal when stderr is not a
 # terminal.
 env QT_FORCE_STDERR_LOGGING=1 "${platform[@]}" qml6 -I "$vfs" "$rig"
