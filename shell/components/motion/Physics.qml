@@ -39,6 +39,12 @@ QtObject {
     readonly property var presence: ({ stiffness: root.defaultSpatial.stiffness, dampingRatio: 1 })
     readonly property real presenceScale: 0.6
 
+    // --- CHANGE ---
+
+    readonly property real changeScale: 0.95
+    // In px.
+    readonly property int changeBlur: 6
+
     // --- INERTIA ---
 
     // How fast a thrown value loses its velocity, in 1/s: the velocity falls
