@@ -3,6 +3,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 
+// Brings the item into focus: at progress 0 it is blurred by `radius`, at 1 it
+// is sharp. Progress beyond 0..1 is ignored.
 Item {
     id: root
 
