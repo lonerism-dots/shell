@@ -15,7 +15,6 @@ Item {
 
     layer.enabled: root._blur > 0 && root.radius > 0
     layer.effect: MultiEffect {
-        autoPaddingEnabled: false
         blurEnabled: true
         blur: root._blur
         blurMax: root.radius
