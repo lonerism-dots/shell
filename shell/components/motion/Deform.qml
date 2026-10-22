@@ -1,17 +1,20 @@
 import QtQuick
 import qs.components.motion
 
-// Stretches along `velocity` and shrinks across it about the center.
+// Stretches along `velocity` and shrinks across it about the center, by its
+// speed in its own length along the motion a second.
 Item {
     id: root
 
     // In px/s.
     property point velocity: Qt.point(0, 0)
+    property int strength: Physics.Regular
 
     readonly property real _speed: Math.hypot(root.velocity.x, root.velocity.y)
-    readonly property real _stretch: 1 + Math.min(root._speed * Physics.deformStretch, Physics.deformMaxStretch)
     readonly property real _cos: root._speed > 0 ? root.velocity.x / root._speed : 1
     readonly property real _sin: root._speed > 0 ? root.velocity.y / root._speed : 0
+    readonly property real _length: Math.abs(root._cos) * root.width + Math.abs(root._sin) * root.height
+    readonly property real _stretch: root._length > 0 ? 1 + Math.min(root._speed / root._length * Physics.stretch[root.strength], Physics.deformMaxStretch) : 1
 
     // The three parts of a symmetric 2×2 matrix.
     readonly property Spring _xx: Spring {

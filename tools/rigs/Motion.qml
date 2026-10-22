@@ -39,7 +39,7 @@ Window {
 
         Blur {
             progress: shown.value
-            radius: 32
+            strength: Physics.Subtle
             anchors.fill: parent
 
             Movement {

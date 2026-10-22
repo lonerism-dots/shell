@@ -2,13 +2,14 @@ import QtQuick
 import qs.components.motion
 import qs.services
 
-// Carries `value` at the velocity it was thrown with and slows it by
-// Physics.friction. A value that reaches `minimum` or `maximum`, or is thrown
-// from beyond one, goes on along `stopSpec` toward that stop, with the
-// velocity it has there.
+// Carries `value` at the velocity it was thrown with and slows it by the
+// Physics.friction of `strength`. A value that reaches `minimum` or
+// `maximum`, or is thrown from beyond one, goes on along `stopSpec` toward
+// that stop, with the velocity it has there.
 QtObject {
     id: root
 
+    property int strength: Physics.Regular
     property real minimum: -Infinity
     property real maximum: Infinity
     property var stopSpec: Physics.defaultSpatial
@@ -45,9 +46,11 @@ QtObject {
         root._stopped = true;
     }
 
+    readonly property real _friction: Physics.friction[root.strength]
+
     function _advance(seconds) {
-        const decay = Math.exp(-Physics.friction * seconds);
-        root._value += root._velocity / Physics.friction * (1 - decay);
+        const decay = Math.exp(-root._friction * seconds);
+        root._value += root._velocity / root._friction * (1 - decay);
         root._velocity *= decay;
 
         if (root._value < root.minimum || root._value > root.maximum) {
@@ -56,7 +59,7 @@ QtObject {
         }
 
         // The distance the velocity would still carry the value.
-        if (Math.abs(root._velocity) / Physics.friction < root.restDistance)
+        if (Math.abs(root._velocity) / root._friction < root.restDistance)
             root._velocity = 0;
     }
 

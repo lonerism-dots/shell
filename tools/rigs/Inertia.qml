@@ -3,8 +3,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.components.motion
 
-// Throws a value at 3 units/s twice: freely, where it should come to rest
-// 3 / Physics.friction away, and against a stop at 0.5.
+// Throws a value at 3 units/s freely at each Strength, where it should come to
+// rest 3 / its Physics.friction away, and at Regular against a stop at 0.1.
 Window {
     id: root
 
@@ -15,12 +15,17 @@ Window {
     height: 1
 
     Repeater {
-        model: [Infinity, 0.5]
+        model: [
+            { strength: Physics.Subtle, maximum: Infinity },
+            { strength: Physics.Regular, maximum: Infinity },
+            { strength: Physics.Strong, maximum: Infinity },
+            { strength: Physics.Regular, maximum: 0.1 }
+        ]
 
         delegate: Item {
             id: run
 
-            required property real modelData
+            required property var modelData
 
             property real started: 0
             property real peak: 0
@@ -28,14 +33,15 @@ Window {
             Inertial {
                 id: inertial
 
-                maximum: run.modelData
+                strength: run.modelData.strength
+                maximum: run.modelData.maximum
 
                 onValueChanged: run.peak = Math.max(run.peak, value)
                 onSettledChanged: {
                     if (!settled || run.started === 0)
                         return;
-                    console.log(`maximum ${run.modelData}: peak ${run.peak.toFixed(4)}, rest ${inertial.value.toFixed(4)} at ${Date.now() - run.started} ms`);
-                    if (++root.done === 2)
+                    console.log(`strength ${run.modelData.strength}, maximum ${run.modelData.maximum}: peak ${run.peak.toFixed(4)}, rest ${inertial.value.toFixed(4)} (free ${(3 / Physics.friction[run.modelData.strength]).toFixed(4)}) at ${Date.now() - run.started} ms`);
+                    if (++root.done === 4)
                         Qt.quit();
                 }
             }

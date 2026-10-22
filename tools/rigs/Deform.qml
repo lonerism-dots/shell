@@ -38,7 +38,7 @@ Window {
             } else {
                 root.narrowest = Math.min(root.narrowest, along);
                 if (deform._xx.settled && deform._xy.settled && deform._yy.settled) {
-                    console.log(`widest ${root.widest.toFixed(4)} (target ${(1 + 2000 * Physics.deformStretch).toFixed(4)}), narrowest ${root.narrowest.toFixed(4)}, rest ${Date.now() - root.stopped} ms after the stop`);
+                    console.log(`widest ${root.widest.toFixed(4)} (target ${(1 + 2000 / 100 * Physics.stretch[Physics.Regular]).toFixed(4)}), narrowest ${root.narrowest.toFixed(4)}, rest ${Date.now() - root.stopped} ms after the stop`);
                     Qt.quit();
                 }
             }

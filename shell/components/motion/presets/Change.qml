@@ -94,7 +94,6 @@ Item {
                 Blur {
                     anchors.fill: parent
                     progress: spring.value
-                    radius: Physics.changeBlur
 
                     Zoom {
                         id: zoom

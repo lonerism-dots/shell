@@ -8,6 +8,13 @@ import QtQuick
 QtObject {
     id: root
 
+    // The steps of Blur, Deform and Inertial.
+    enum Strength {
+        Subtle,
+        Regular,
+        Strong
+    }
+
     // --- SPRINGS ---
 
     // -- Spatial: position, size, shape --
@@ -42,19 +49,24 @@ QtObject {
     // --- CHANGE ---
 
     readonly property real changeScale: 0.95
-    // In px.
-    readonly property int changeBlur: 6
+
+    // --- BLUR ---
+
+    // A radius as a share of the length blurred across, by Strength.
+    readonly property list<real> blur: [1 / 6, 1 / 3, 2 / 3]
 
     // --- INERTIA ---
 
-    // How fast a thrown value loses its velocity, in 1/s: the velocity falls
-    // by e^(-friction · t).
-    readonly property real friction: 4.2
+    // How fast a thrown value loses its velocity, in 1/s, by Strength: the
+    // velocity falls by e^(-friction · t), and the value glides
+    // velocity / friction.
+    readonly property list<real> friction: [24, 12, 6]
 
     // --- DEFORMATION ---
 
-    // The stretch along the motion per px/s of speed.
-    readonly property real deformStretch: 0.000015
+    // The stretch along the motion per length of the item a second, by
+    // Strength.
+    readonly property list<real> stretch: [0.0015, 0.003, 0.006]
     readonly property real deformMaxStretch: 0.35
     // A damping of 16 1/s as a ratio: c / (2√k).
     readonly property var deform: ({ stiffness: 200, dampingRatio: 16 / (2 * Math.sqrt(200)) })
