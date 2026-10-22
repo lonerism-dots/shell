@@ -94,6 +94,7 @@ Item {
                 Blur {
                     anchors.fill: parent
                     progress: spring.value
+                    strength: Physics.Subtle
 
                     Zoom {
                         id: zoom

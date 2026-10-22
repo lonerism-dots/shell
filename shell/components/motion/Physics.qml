@@ -52,7 +52,8 @@ QtObject {
 
     // --- BLUR ---
 
-    // A radius as a share of the length blurred across, by Strength.
+    // The width an edge fades over, from 10 to 90 %, as a share of the length
+    // blurred across, by Strength.
     readonly property list<real> blur: [1 / 6, 1 / 3, 2 / 3]
 
     // --- INERTIA ---
