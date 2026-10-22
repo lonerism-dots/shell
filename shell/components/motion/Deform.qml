@@ -30,15 +30,15 @@ Item {
         target: root._stretch * root._sin * root._sin + root._cos * root._cos / root._stretch
     }
 
-    transform: Matrix4x4 {
-        readonly property real centerX: root.width / 2
-        readonly property real centerY: root.height / 2
+    // In the item's coordinates, about its center.
+    readonly property matrix4x4 matrix: Qt.matrix4x4(
+        root._xx.value, root._xy.value, 0, root.width / 2 - root._xx.value * root.width / 2 - root._xy.value * root.height / 2,
+        root._xy.value, root._yy.value, 0, root.height / 2 - root._xy.value * root.width / 2 - root._yy.value * root.height / 2,
+        0, 0, 1, 0,
+        0, 0, 0, 1)
 
-        matrix: Qt.matrix4x4(
-            root._xx.value, root._xy.value, 0, centerX - root._xx.value * centerX - root._xy.value * centerY,
-            root._xy.value, root._yy.value, 0, centerY - root._xy.value * centerX - root._yy.value * centerY,
-            0, 0, 1, 0,
-            0, 0, 0, 1)
+    transform: Matrix4x4 {
+        matrix: root.matrix
     }
 
     Component.onCompleted: {

@@ -130,7 +130,6 @@ Item {
         height: root.dot
         held: root._motion === Slider.Held
         under: track
-        behind: Theme.surface
         velocity: Qt.point(0, -root._velocity * root._travel)
 
         Box {
