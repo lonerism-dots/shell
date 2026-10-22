@@ -50,6 +50,13 @@ QtObject {
 
     readonly property real changeScale: 0.95
 
+    // --- GRAB ---
+
+    // Damped below 1, so what is let go of shrinks past its size and settles.
+    readonly property var grab: ({ stiffness: root.defaultSpatial.stiffness, dampingRatio: 0.6 })
+    readonly property real grabScale: 1.3
+    readonly property real grabOpacity: 0.75
+
     // --- BLUR ---
 
     // The width an edge fades over, from 10 to 90 %, as a share of the length
