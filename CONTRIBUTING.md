@@ -176,7 +176,7 @@ We fix a defect at its cause, in the layer that causes it, rather than where its
 
 What reaches the screen passes through these layers, each owning its part:
 
-1. **Compositor configuration:** layer rules, blur, `ignore_alpha`, layer animations. This is the user's own configuration; the shell documents what it expects and never edits it.
+1. **Compositor configuration:** layer rules, blur, `ignore_alpha`, layer animations. This is the user's own configuration; the shell documents what it expects and never edits it, except the blur of its own layers, which follows the surface's opacity and `[surface] blur` and is set through the compositor's IPC while the shell runs.
 2. **Window:** layer-shell layer, anchors, exclusive zone, input mask, namespace.
 3. **Surface:** shape, fill, clipping and geometry drawn in QML or a shader.
 4. **Content:** layout, text, icons and state.

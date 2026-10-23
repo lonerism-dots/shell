@@ -4,6 +4,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QLocalSocket>
+#include <QRegularExpression>
 #include <QStringList>
 #include <QTimer>
 
@@ -69,6 +70,31 @@ void CompositorHyprland::setKeyboardLayout(int index)
     request(m_directory + QStringLiteral("/.socket.sock"),
             QByteArrayLiteral("switchxkblayout all ") + QByteArray::number(index), this,
             [this](const QByteArray &) { refreshKeyboardLayouts(); });
+}
+
+void CompositorHyprland::setLayerBlur(const QString &layerNamespace, bool blur, qreal ignoreAlpha)
+{
+    const QByteArray rule = layerBlurRequest(layerNamespace, blur, ignoreAlpha);
+    if (rule.isEmpty() || m_layerRules.value(layerNamespace) == rule)
+        return;
+    m_layerRules.insert(layerNamespace, rule);
+    request(m_directory + QStringLiteral("/.socket.sock"), rule, this, [](const QByteArray &) {});
+}
+
+QByteArray CompositorHyprland::layerBlurRequest(const QString &layerNamespace, bool blur, qreal ignoreAlpha)
+{
+    static const QRegularExpression plain(QStringLiteral("^[A-Za-z0-9_-]+$"));
+    if (!plain.match(layerNamespace).hasMatch() || !(ignoreAlpha >= 0 && ignoreAlpha <= 1))
+        return {};
+    return QStringLiteral("eval hl.layer_rule({ name = \"%1-blur\", match = { namespace = \"^%1$\" }, blur = %2, ignore_alpha = %3 })")
+        .arg(layerNamespace, blur ? QStringLiteral("true") : QStringLiteral("false"), QString::number(ignoreAlpha, 'f', 3))
+        .toUtf8();
+}
+
+void CompositorHyprland::sendLayerRules()
+{
+    for (const QByteArray &rule : std::as_const(m_layerRules))
+        request(m_directory + QStringLiteral("/.socket.sock"), rule, this, [](const QByteArray &) {});
 }
 
 CompositorHyprland::KeyboardLayouts CompositorHyprland::parseDevices(const QByteArray &json)
@@ -171,8 +197,10 @@ void CompositorHyprland::listen()
             m_eventBuffer.remove(0, end + 1);
             end = m_eventBuffer.indexOf('\n');
         }
-        if (reloaded)
+        if (reloaded) {
+            sendLayerRules();
             refresh();
+        }
         if (reloaded || layoutSwitched)
             refreshKeyboardLayouts();
     });

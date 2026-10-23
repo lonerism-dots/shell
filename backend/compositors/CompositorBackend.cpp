@@ -83,6 +83,12 @@ int CompositorBackend::keyboardLayoutIndex() const
     return m_hyprland ? m_hyprland->keyboardLayouts().activeIndex : -1;
 }
 
+void CompositorBackend::setLayerBlur(const QString &layerNamespace, bool blur, qreal ignoreAlpha)
+{
+    if (m_hyprland)
+        m_hyprland->setLayerBlur(layerNamespace, blur, ignoreAlpha);
+}
+
 void CompositorBackend::nextKeyboardLayout()
 {
     if (!m_hyprland)

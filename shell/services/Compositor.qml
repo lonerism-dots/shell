@@ -80,6 +80,13 @@ Singleton {
         backend.nextKeyboardLayout();
     }
 
+    // Blurs what lies under the shell's layers of `layerNamespace`, or not, and
+    // only under pixels more opaque than `ignoreAlpha`; kept across reloads of
+    // the compositor's configuration.
+    function setLayerBlur(layerNamespace, blur, ignoreAlpha) {
+        backend.setLayerBlur(layerNamespace, blur, ignoreAlpha);
+    }
+
     readonly property string _hyprlandSignature: String(Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") ?? "")
 
     readonly property CompositorBackend _backend: CompositorBackend {

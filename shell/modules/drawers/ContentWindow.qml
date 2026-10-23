@@ -14,7 +14,23 @@ PanelWindow {
     required property int panelWidth
     required property int frame
 
-    WlrLayershell.namespace: "lonerism-drawers"
+    readonly property string layerNamespace: "lonerism-drawers"
+    // Below the surface's alpha, so the compositor blurs under the pixels the
+    // surface covers whole and not under those along its smoothed edges,
+    // which it covers only in part.
+    readonly property real blurMargin: 0.03
+    readonly property bool _blur: Config.values.surface?.blur ?? true
+    readonly property real _blurAlpha: Math.max(0, surface.color.a - root.blurMargin)
+
+    on_BlurChanged: root._setBlur()
+    on_BlurAlphaChanged: root._setBlur()
+    Component.onCompleted: root._setBlur()
+
+    function _setBlur() {
+        Compositor.setLayerBlur(root.layerNamespace, root._blur, root._blurAlpha);
+    }
+
+    WlrLayershell.namespace: root.layerNamespace
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.exclusionMode: ExclusionMode.Ignore
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None

@@ -51,6 +51,10 @@ public:
 
     // Switches every keyboard to the next of the main keyboard's layouts.
     Q_INVOKABLE void nextKeyboardLayout();
+    // Blurs what lies under the layers of `layerNamespace`, or not, and only
+    // under pixels more opaque than `ignoreAlpha`; kept across reloads of the
+    // compositor's configuration.
+    Q_INVOKABLE void setLayerBlur(const QString &layerNamespace, bool blur, qreal ignoreAlpha);
 
 signals:
     void hyprlandDirectoryChanged();

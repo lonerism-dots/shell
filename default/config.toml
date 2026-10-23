@@ -16,6 +16,7 @@ scale = 1.0
 
 [surface]
 opacity = "theme"
+blur = true
 frameWidth = 6
 
 [theme]

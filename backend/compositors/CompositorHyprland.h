@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QByteArray>
+#include <QHash>
 #include <QObject>
 #include <QString>
 #include <QStringList>
@@ -9,7 +10,8 @@ class QLocalSocket;
 
 // Hyprland's window options and the main keyboard's layouts, read over its
 // control socket in `directory` and read again when its event socket reports
-// the configuration reloaded or, for the layouts, a layout switched.
+// the configuration reloaded or, for the layouts, a layout switched. The
+// layer rules it is given are set again after each reload, which drops them.
 class CompositorHyprland final : public QObject {
     Q_OBJECT
 
@@ -40,6 +42,9 @@ public:
     KeyboardLayouts keyboardLayouts() const { return m_keyboardLayouts; }
     // Switches every keyboard to the main keyboard's layout at `index`.
     void setKeyboardLayout(int index);
+    // Blurs what lies under the layers of `layerNamespace`, or not, and only
+    // under pixels more opaque than `ignoreAlpha`, through a Lua layer rule.
+    void setLayerBlur(const QString &layerNamespace, bool blur, qreal ignoreAlpha);
 
     // Each takes a `j/getoption` answer and gives -1 when it holds no value.
     static int parseInt(const QByteArray &json);
@@ -49,6 +54,10 @@ public:
     static Options parseGaps(const QByteArray &json, Options options);
     // The keyboard marked main in a `j/devices` answer, or the first one.
     static KeyboardLayouts parseDevices(const QByteArray &json);
+    // The `eval` request that sets that rule, named for the namespace so that
+    // setting it again replaces it; empty for a namespace that is not letters,
+    // digits, `-` and `_`, or an alpha that is not from 0 to 1.
+    static QByteArray layerBlurRequest(const QString &layerNamespace, bool blur, qreal ignoreAlpha);
 
 signals:
     void optionsChanged();
@@ -58,12 +67,15 @@ private:
     void listen();
     void refresh();
     void refreshKeyboardLayouts();
+    void sendLayerRules();
 
     QString m_directory;
     QLocalSocket *m_events = nullptr;
     QByteArray m_eventBuffer;
     Options m_options;
     KeyboardLayouts m_keyboardLayouts;
+    // By namespace.
+    QHash<QString, QByteArray> m_layerRules;
     // Bumped by each refresh, so that answers of an older one are dropped.
     int m_generation = 0;
 };

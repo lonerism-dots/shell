@@ -31,6 +31,7 @@ The clock in the panel writes the hours and the minutes, a line each, and below 
 ### `[surface]`
 
 - `opacity` — how opaque the shell's surface is: `"theme"` follows the theme, a number from 0 to 1 sets it. Below 1 the windows and the wallpaper show through it; a compositor that blurs the shell's layer blurs them.
+- `blur` — `true` has the compositor blur the windows and the wallpaper behind the surface, `false` leaves them sharp. The shell sets this for its own layer, together with the opacity it blurs from, so the compositor's configuration needs no rule for it.
 - `frameWidth` — how wide the frame along the top, right and bottom edges is, in pixels, from 0 to the panel's width. At 0 there is no frame, and popups grow out of the bare edge. Another value is reported in the log, and the default holds.
 
 ### `[theme]`

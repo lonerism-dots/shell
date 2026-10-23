@@ -9,8 +9,8 @@
 namespace {
 
 // Answers `j/getoption <name>` and `j/<name>` with the JSON in `answers` for
-// that name, and sends what `send` is given to every connection to the event
-// socket.
+// that name, keeps every request in `requests`, and sends what `send` is given
+// to every connection to the event socket.
 class FakeHyprland : public QObject {
 public:
     explicit FakeHyprland(const QString &directory)
@@ -22,6 +22,7 @@ public:
             QLocalSocket *socket = m_control.nextPendingConnection();
             connect(socket, &QLocalSocket::readyRead, socket, [this, socket] {
                 const QByteArray request = socket->readAll();
+                requests.append(request);
                 const QByteArray option = "j/getoption ";
                 const QByteArray name = request.startsWith(option) ? request.mid(option.size())
                                                                    : request.mid(2);
@@ -45,6 +46,7 @@ public:
     bool listening() const { return !m_listeners.isEmpty(); }
 
     QHash<QByteArray, QByteArray> answers;
+    QList<QByteArray> requests;
 
 private:
     QLocalServer m_control;
@@ -139,6 +141,34 @@ private slots:
         hyprland.send("workspace>>2\nconfigreloaded>>\n");
         QTRY_COMPARE(changed.count(), 2);
         QCOMPARE(compositor.options().radius, 12);
+    }
+
+    void buildsTheLayerBlurRule()
+    {
+        QCOMPARE(CompositorHyprland::layerBlurRequest(QStringLiteral("lonerism-drawers"), true, 0.92),
+                 QByteArray(R"(eval hl.layer_rule({ name = "lonerism-drawers-blur", match = { namespace = "^lonerism-drawers$" }, blur = true, ignore_alpha = 0.920 }))"));
+        QVERIFY(CompositorHyprland::layerBlurRequest(QStringLiteral("lonerism-drawers"), false, 0).contains("blur = false"));
+        QVERIFY(CompositorHyprland::layerBlurRequest(QStringLiteral("a\" }) os.exit() --"), true, 0.5).isEmpty());
+        QVERIFY(CompositorHyprland::layerBlurRequest(QStringLiteral("lonerism-drawers"), true, 1.5).isEmpty());
+        QVERIFY(CompositorHyprland::layerBlurRequest(QStringLiteral("lonerism-drawers"), true, qQNaN()).isEmpty());
+    }
+
+    void setsTheLayerBlurAgainOnReload()
+    {
+        QTemporaryDir directory;
+        FakeHyprland hyprland(directory.path());
+        CompositorHyprland compositor(directory.path());
+        QTRY_VERIFY(hyprland.listening());
+
+        const QByteArray rule = CompositorHyprland::layerBlurRequest(QStringLiteral("lonerism-drawers"), true, 0.92);
+        compositor.setLayerBlur(QStringLiteral("lonerism-drawers"), true, 0.92);
+        QTRY_COMPARE(hyprland.requests.count(rule), 1);
+        compositor.setLayerBlur(QStringLiteral("lonerism-drawers"), true, 0.92);
+        QTest::qWait(100);
+        QCOMPARE(hyprland.requests.count(rule), 1);
+
+        hyprland.send("configreloaded>>\n");
+        QTRY_COMPARE(hyprland.requests.count(rule), 2);
     }
 
     void leavesEveryOptionUnknownWithoutHyprland()
