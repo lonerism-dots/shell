@@ -95,7 +95,7 @@ A module never talks to the system itself: no process, file, socket or D-Bus cal
 
 ### Config
 
-- A config key exists only where it has a result a person can see. There is no master `enabled` switch for a whole section.
+- A config key exists only where it has a result a person can see, or keeps a choice for when the behaviour it belongs to is turned back on. A section whose keys all configure one behaviour may turn it off with `enabled`; where the behaviour shows on several surfaces, each of them also has its own key, and it shows only where both are on.
 - We prefer many independent keys to a curated preset; every surface the shell draws can be turned off on its own.
 - A key's name explains itself without reading the code that uses it.
 - A config key and a design token are different things: a proportion the interface is built on stays a token.
