@@ -86,6 +86,10 @@ Item {
                 glide.jump(place.value);
                 root._motion = Slider.Gliding;
                 glide.fling(place.velocity);
+                if (glide.settled) {
+                    place.launch(glide.value, 0);
+                    root._motion = Slider.Resting;
+                }
             }
         }
     }
