@@ -1,8 +1,6 @@
 import QtQuick
 import qs.components
 
-// Text in an Appearance.TextStyle, its glyphs snapped to the pixel grid only
-// vertically, so their widths keep their drawn shape.
 Text {
     id: root
 
@@ -18,5 +16,4 @@ Text {
     font.styleName: ""
     // The optical size follows the size, so small text is drawn sturdier.
     font.variableAxes: ({ "wght": root.style.weight, "opsz": root.style.size })
-    font.hintingPreference: Font.PreferVerticalHinting
 }
