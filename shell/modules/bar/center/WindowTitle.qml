@@ -9,8 +9,8 @@ import qs.services
 
 // The focused window's title, or user@host without a focused window, read from
 // the bottom up and cut short at maxLength. Another window comes in through
-// Change, while a window's own new title changes in place; the length follows
-// on a spring, the line keeping its start.
+// Change, while a window's own new title changes in place. Its place takes the
+// new length at once, and the line follows on a spring, centered in it.
 BarItem {
     id: root
 
@@ -23,7 +23,7 @@ BarItem {
     readonly property string text: Compositor.activeWindow ? Compositor.activeWindowTitle : [Os.user, Os.host].filter(part => part).join("@")
 
     implicitWidth: change.height
-    implicitHeight: length.value
+    implicitHeight: change.width
 
     Spring {
         id: length
@@ -42,14 +42,14 @@ BarItem {
         key: Compositor.activeWindow
         value: root.text
         alignment: Qt.AlignLeft
-        // A quarter turn back about the top left corner, then down by the
-        // length: the line runs up from the bottom left.
+        // A quarter turn back about the top left corner, then down to where
+        // the line now starts: it runs up from the bottom left.
         transform: [
             Rotation {
                 angle: -90
             },
             Translate {
-                y: root.height
+                y: (root.height + length.value) / 2
             }
         ]
 
