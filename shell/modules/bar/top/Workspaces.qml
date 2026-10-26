@@ -97,12 +97,13 @@ BarItem {
 
                 readonly property bool present: place.index < root._ids.length
                 readonly property bool active: place.index === root._active
-                // From 0 to 1, so a place never shows outside the column.
-                readonly property real _fit: Math.max(0, Math.min(1, 2 * (length.value - slot.value - root._ring - root._inactive / 2) / root._inactive))
+                // How much of the place the column has opened, from 0 to 1; the
+                // place stands in the middle of that part, as zone items do.
+                readonly property real _fit: Math.max(0, Math.min(1, (length.value - slot.value - root._ring) / root._inactive))
                 readonly property real _dotTop: slot.value + root._ring
                 // From 0 to 1; a covered place goes into the mark.
                 readonly property real _covered: mark.visible ? Math.max(0, Math.min(1, (Math.min(place._dotTop + root._inactive, mark._end) - Math.max(place._dotTop, mark._start)) / root._inactive)) : 0
-                readonly property real _share: Math.max(root.bar.absentShare, place._fit) * (1 - place._covered)
+                readonly property real _share: (root.bar.absentShare + (1 - root.bar.absentShare) * place._fit) * (1 - place._covered)
                 readonly property real _width: root._inactive + (root.dot - root._inactive) * growth.value
                 readonly property real _height: root._inactive + (root.pill - root._inactive) * growth.value
                 readonly property real _x: root._ring * (1 - growth.value)
@@ -110,12 +111,12 @@ BarItem {
 
                 to: Qt.rect(
                     place._x + place._width * (1 - place._share) / 2,
-                    place._y + place._height * (1 - place._share) / 2,
+                    place._y + place._height * (place._fit - place._share) / 2,
                     place._width * place._share,
                     place._height * place._share)
                 spring: null
                 color: root._expand && place.active ? Theme.content.primary : Theme.content.tertiary
-                opacity: Math.max(0, (place._fit - root.bar.absentShare) / (1 - root.bar.absentShare))
+                opacity: place._fit
 
                 Animatable {
                     id: slot

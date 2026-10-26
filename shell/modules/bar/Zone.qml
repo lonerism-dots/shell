@@ -106,8 +106,8 @@ Item {
                 anchors.fill: parent
                 // Unclamped, so a bouncing spring overshoots the item's size
                 // but not the room the others stand on.
-                scale: Math.max(root._absentShare, opening.value)
-                opacity: Math.max(0, (place.presence - root._absentShare) / (1 - root._absentShare))
+                scale: root._absentShare + (1 - root._absentShare) * opening.value
+                opacity: place.presence
 
                 Item {
                     id: content

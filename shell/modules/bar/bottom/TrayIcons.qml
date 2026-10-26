@@ -105,8 +105,8 @@ BarItem {
             y: root._top(root._icons.indexOf(place)) + (place.room - 1) * root.size / 2
             width: root.size
             height: root.size
-            scale: Math.max(root.bar.absentShare, place.room)
-            opacity: Math.max(0, (place.room - root.bar.absentShare) / (1 - root.bar.absentShare))
+            scale: root.bar.absentShare + (1 - root.bar.absentShare) * place.room
+            opacity: place.room
 
             Item {
                 x: root._margin
