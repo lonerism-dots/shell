@@ -3,8 +3,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 import Quickshell
+import qs.components.motion
 import qs.components
-import qs.components.motion.presets
 import qs.modules.bar
 import qs.services
 
@@ -21,7 +21,7 @@ BarItem {
     function _top(index) {
         let top = 0;
         for (let other = 0; other < index; other++)
-            top += root._icons[other].presence * (root.size + root.gap);
+            top += root._icons[other].room * (root.size + root.gap);
         return top;
     }
 
@@ -48,7 +48,7 @@ BarItem {
     implicitHeight: {
         let most = 0;
         for (const icon of root._icons)
-            most = Math.max(most, icon.presence);
+            most = Math.max(most, icon.room);
         return Math.max(0, root._top(root._icons.length) - root.gap * most);
     }
 
@@ -80,55 +80,55 @@ BarItem {
             required property var item
             required property bool arriving
             property bool going: false
-            property bool _shown: !place.arriving
-            readonly property real presence: shown.progress
+            // From 0 to 1; the icons after it stand on it and move with it.
+            readonly property real room: Math.max(0, Math.min(1, opening.value))
 
-            y: root._top(root._icons.indexOf(place))
-            width: root.size
-            height: root.size
+            Animatable {
+                id: opening
+
+                to: place.going ? 0 : 1
+                onSettledChanged: {
+                    if (opening.settled && place.going)
+                        root._remove(place);
+                }
+            }
 
             Component.onCompleted: {
                 if (place.arriving)
-                    Qt.callLater(() => place._shown = true);
+                    opening.launch(0, 0);
             }
 
-            Presence {
-                id: shown
+            y: root._top(root._icons.indexOf(place)) + (place.room - 1) * root.size / 2
+            width: root.size
+            height: root.size
+            scale: Math.max(root.bar.absentShare, place.room)
+            opacity: Math.max(0, (place.room - root.bar.absentShare) / (1 - root.bar.absentShare))
+
+            Image {
+                id: picture
 
                 anchors.fill: parent
-                target: place._shown && !place.going ? 1 : 0
-                from: Qt.point(0, -(root.size + root.gap))
-                onProgressChanged: {
-                    if (place.going && shown.progress <= 0)
-                        root._remove(place);
-                }
+                source: place.item.icon
+                sourceSize: Qt.size(root.size, root.size)
+                visible: !root.monochrome
+            }
 
-                Image {
-                    id: picture
+            Rectangle {
+                id: fill
 
-                    anchors.fill: parent
-                    source: place.item.icon
-                    sourceSize: Qt.size(root.size, root.size)
-                    visible: !root.monochrome
-                }
+                anchors.fill: parent
+                color: Theme.content.secondary
+                visible: false
+            }
 
-                Rectangle {
-                    id: fill
-
-                    anchors.fill: parent
-                    color: Theme.content.secondary
-                    visible: false
-                }
-
-                MultiEffect {
-                    anchors.fill: parent
-                    visible: root.monochrome
-                    source: fill
-                    maskEnabled: true
-                    maskSource: picture
-                    maskThresholdMin: 0.5
-                    maskSpreadAtMin: 1
-                }
+            MultiEffect {
+                anchors.fill: parent
+                visible: root.monochrome
+                source: fill
+                maskEnabled: true
+                maskSource: picture
+                maskThresholdMin: 0.5
+                maskSpreadAtMin: 1
             }
 
             MouseArea {
