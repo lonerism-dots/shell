@@ -12,6 +12,8 @@ Item {
 
     readonly property int padding: root.frame + Appearance.spacing.between
     readonly property int available: root.width - 2 * Appearance.spacing.between
+    // The size an item's part grows from and shrinks to, around its center.
+    readonly property real absentShare: 0.4
 
     Top {
         x: Appearance.spacing.between

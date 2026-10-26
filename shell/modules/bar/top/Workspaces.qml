@@ -20,11 +20,7 @@ BarItem {
     readonly property int gap: Appearance.spacing.inside
     readonly property int pill: 2 * root.dot + root.gap
     readonly property int _step: root.dot + root.gap
-    // The room the mark takes beyond one place.
     readonly property int _extra: root.pill - root.dot
-    // The size a place grows from and shrinks to, of its own, around its
-    // center.
-    readonly property real absentShare: 0.4
 
     readonly property int shown: Config.values.workspaces?.style === "dots" ? Math.max(0, Config.values.workspaces?.shown ?? 0) : 0
     // 0 for no limit.
@@ -38,16 +34,14 @@ BarItem {
     readonly property var _ids: Array.from({ length: root._last - root._first }, (_, index) => root._first + index + 1)
     readonly property int _active: root._ids.indexOf(root._activeId)
 
-    // The mark takes its room on the side it came from, so the place it goes
-    // to stays where it is.
+    // The mark takes its room on the side it came from, so its target stays.
     property bool _cameDown: false
     property int _previous: -1
 
     on_ActiveChanged: {
         if (root._previous >= 0 && root._active >= 0 && root._active !== root._previous) {
             const down = root._active > root._previous;
-            // Turning, the ends swap, so the front is always the end facing the
-            // new place and never goes back through the mark.
+            // Turning, the ends swap, so the front always faces the new place.
             if (down !== root._cameDown) {
                 const frontAt = front.value;
                 const frontSpeed = front.velocity;
@@ -74,8 +68,7 @@ BarItem {
         to: root._ids.length > 0 ? root._ids.length * root._step - root.gap + root._extra : 0
     }
 
-    // The mark's ends for "caterpillar": the front leads to the far end of the
-    // new place, the back follows to the near one.
+    // The mark's ends for "caterpillar".
     Animatable {
         id: front
 
@@ -103,16 +96,12 @@ BarItem {
 
                 readonly property bool present: place.index < root._ids.length
                 readonly property bool active: place.index === root._active
-                // How much of the place fits inside the column, from 0 to 1, so
-                // it comes and goes with the column's length and never outside
-                // it.
+                // From 0 to 1, so a place never shows outside the column.
                 readonly property real _fit: Math.max(0, Math.min(1, 2 * (length.value - slot.value - root._ring - root._inactive / 2) / root._inactive))
-                // How much of the place the mark covers, from 0 to 1: the place
-                // goes into the mark as far as it is covered, so a resting mark
-                // holds no place under it.
                 readonly property real _dotTop: slot.value + root._ring
+                // From 0 to 1; a covered place goes into the mark.
                 readonly property real _covered: mark.visible ? Math.max(0, Math.min(1, (Math.min(place._dotTop + root._inactive, mark._end) - Math.max(place._dotTop, mark._start)) / root._inactive)) : 0
-                readonly property real _share: Math.max(root.absentShare, place._fit) * (1 - place._covered)
+                readonly property real _share: Math.max(root.bar.absentShare, place._fit) * (1 - place._covered)
                 readonly property real _width: root._inactive + (root.dot - root._inactive) * growth.value
                 readonly property real _height: root._inactive + (root.pill - root._inactive) * growth.value
                 readonly property real _x: root._ring * (1 - growth.value)
@@ -125,7 +114,7 @@ BarItem {
                     place._height * place._share)
                 spring: null
                 color: root._expand && place.active ? Theme.content.primary : Theme.content.tertiary
-                opacity: Math.max(0, (place._fit - root.absentShare) / (1 - root.absentShare))
+                opacity: Math.max(0, (place._fit - root.bar.absentShare) / (1 - root.bar.absentShare))
 
                 Animatable {
                     id: slot
@@ -133,7 +122,6 @@ BarItem {
                     to: root._top(place.index)
                 }
 
-                // 1 while the place is the mark for "expand".
                 Animatable {
                     id: growth
 
@@ -156,8 +144,7 @@ BarItem {
 
             z: 1
             visible: !root._expand && root._active >= 0
-            // Its leading end moves faster than the column grows, so both ends
-            // stay inside the column.
+            // The front outruns the column's growth; both ends stay in it.
             readonly property real _start: Math.min(Math.min(front.value, back.value), length.value - root.dot)
             readonly property real _end: Math.min(Math.max(front.value, back.value), length.value)
 
