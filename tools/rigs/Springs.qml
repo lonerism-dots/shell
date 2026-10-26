@@ -3,34 +3,41 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.components.motion
 
-// Runs every spring token from 0 to 1 and prints its overshoot, the time it
-// reaches 95 % and the time it comes to rest.
+// Runs every spring of Motion from 0 to 1 and prints its overshoot against
+// e^(-πζ / √(1 - ζ²)) for the damping ratio ζ = 1 - bounce, and the time it
+// reaches 95 % and comes to rest against its duration.
 Window {
     id: root
 
-    readonly property var tokens: ["fastSpatial", "defaultSpatial", "slowSpatial", "fastEffects", "defaultEffects", "slowEffects", "trail", "growth"]
+    readonly property var springs: ["interactive", "smooth", "snappy", "bouncy"]
     property int done: 0
 
     visible: true
     width: 1
     height: 1
 
+    function expectedOvershoot(spring) {
+        const ratio = 1 - spring.bounce;
+        return ratio < 1 ? Math.exp(-Math.PI * ratio / Math.sqrt(1 - ratio * ratio)) : 0;
+    }
+
     Repeater {
-        model: root.tokens
+        model: root.springs
 
         delegate: Item {
             id: run
 
             required property string modelData
 
+            readonly property var spring: Motion[run.modelData]
             property real started: 0
             property real peak: 0
             property real reached: -1
 
-            Spring {
-                id: spring
+            Animatable {
+                id: animatable
 
-                spec: Physics[run.modelData]
+                spring: run.spring
 
                 onValueChanged: {
                     const elapsed = Date.now() - run.started;
@@ -41,8 +48,8 @@ Window {
                 onSettledChanged: {
                     if (!settled || run.started === 0)
                         return;
-                    console.log(`${run.modelData}: overshoot ${((run.peak - 1) * 100).toFixed(1)} %, 95 % at ${run.reached} ms, rest at ${Date.now() - run.started} ms`);
-                    if (++root.done === root.tokens.length)
+                    console.log(`${run.modelData}: overshoot ${((run.peak - 1) * 100).toFixed(1)} % (expected ${(root.expectedOvershoot(run.spring) * 100).toFixed(1)} %), 95 % at ${run.reached} ms, rest at ${Date.now() - run.started} ms (duration ${run.spring.duration * 1000} ms)`);
+                    if (++root.done === root.springs.length)
                         Qt.quit();
                 }
             }
@@ -52,7 +59,7 @@ Window {
                 interval: 1
                 onTriggered: {
                     run.started = Date.now();
-                    spring.target = 1;
+                    animatable.to = 1;
                 }
             }
         }
