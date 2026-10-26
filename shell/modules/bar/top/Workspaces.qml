@@ -1,9 +1,8 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import qs.components
 import qs.components.motion
-import qs.components.motion.presets
+import qs.components
 import qs.modules.bar
 import qs.services
 
@@ -21,6 +20,11 @@ BarItem {
     readonly property int gap: Appearance.spacing.inside
     readonly property int pill: 2 * root.dot + root.gap
     readonly property int _step: root.dot + root.gap
+    // The room the mark takes beyond one place.
+    readonly property int _extra: root.pill - root.dot
+    // The size a place grows from and shrinks to, of its own, around its
+    // center.
+    readonly property real absentShare: 0.4
 
     readonly property int shown: Config.values.workspaces?.style === "dots" ? Math.max(0, Config.values.workspaces?.shown ?? 0) : 0
     // 0 for no limit.
@@ -34,145 +38,132 @@ BarItem {
     readonly property var _ids: Array.from({ length: root._last - root._first }, (_, index) => root._first + index + 1)
     readonly property int _active: root._ids.indexOf(root._activeId)
 
-    function _top(index, active) {
-        return index * root._step + (index > active ? root.pill - root.dot : 0);
+    // The mark takes its room on the side it came from, so the place it goes
+    // to stays where it is.
+    property bool _cameDown: false
+    property int _previous: -1
+
+    on_ActiveChanged: {
+        if (root._previous >= 0 && root._active >= 0 && root._active !== root._previous) {
+            const down = root._active > root._previous;
+            // Turning, the ends swap, so the front is always the end facing the
+            // new place and never goes back through the mark.
+            if (down !== root._cameDown) {
+                const frontAt = front.value;
+                const frontSpeed = front.velocity;
+                front.launch(back.value, back.velocity);
+                back.launch(frontAt, frontSpeed);
+            }
+            root._cameDown = down;
+        }
+        root._previous = root._active;
+    }
+
+    Component.onCompleted: root._previous = root._active
+
+    function _top(index) {
+        return index * root._step + (index > root._active || (index === root._active && root._cameDown) ? root._extra : 0);
     }
 
     implicitWidth: root.shown > 0 ? root.available : 0
-    implicitHeight: {
-        let length = places.count > 0 ? root._placeTop(places.count) - root.gap : 0;
-        if (!root._expand && length > 0)
-            length += root.pill - root.dot;
-        return Math.max(0, length);
+    implicitHeight: Math.max(0, length.value)
+
+    Animatable {
+        id: length
+
+        to: root._ids.length > 0 ? root._ids.length * root._step - root.gap + root._extra : 0
     }
 
-    // The pill's ends for "worm".
-    Spring {
-        id: head
+    // The mark's ends for "worm": the front leads to the far end of the new
+    // place, the back follows to the near one.
+    Animatable {
+        id: front
 
-        spec: Physics.defaultSpatial
-        target: root._top(root._active, root._active)
+        to: root._active * root._step + (root._cameDown ? root.pill : 0)
+        spring: Motion.quick
     }
 
-    Spring {
-        id: tail
+    Animatable {
+        id: back
 
-        spec: Physics.defaultSpatial
-        target: root._top(root._active, root._active) + root.pill
+        to: root._active * root._step + (root._cameDown ? 0 : root.pill)
     }
 
-    // The end facing the new place leads; the other one trails.
-    on_ActiveChanged: {
-        const down = head.target + root.pill / 2 > (head.value + tail.value) / 2;
-        head.spec = down ? Physics.trail : Physics.defaultSpatial;
-        tail.spec = down ? Physics.defaultSpatial : Physics.trail;
-    }
-
-    Component.onCompleted: {
-        head.jump();
-        tail.jump();
-    }
-
-    Item {
-        x: Math.round((root.width - root.dot) / 2)
-        width: root.dot
+    Morph {
+        to: Qt.rect(Math.round((root.width - root.dot) / 2), 0, 0, 0)
+        spring: null
 
         Repeater {
-            id: places
-
             model: root.shown
 
-            delegate: Item {
+            delegate: Morph {
                 id: place
 
                 required property int index
 
-                // 1 for the active place, 0 for the others.
-                readonly property real _expansion: root._expand ? growth.value : 0
-                // 1 for a place with a workspace, 0 for the others.
-                readonly property real presence: arrival.progress
-                readonly property real _length: root._expand ? place.height - (root.dot - root._inactive) * (1 - place._expansion) : root._inactive
-                readonly property real _width: root._inactive + (root.dot - root._inactive) * place._expansion
+                readonly property bool present: place.index < root._ids.length
+                readonly property bool active: place.index === root._active
+                // How much of the place fits inside the column, from 0 to 1, so
+                // it comes and goes with the column's length and never outside
+                // it.
+                readonly property real _fit: Math.max(0, Math.min(1, 2 * (length.value - slot.value - root._ring - root._inactive / 2) / root._inactive))
+                // How much of the place the mark covers, from 0 to 1: the place
+                // goes into the mark as far as it is covered, so a resting mark
+                // holds no place under it.
+                readonly property real _dotTop: slot.value + root._ring
+                readonly property real _covered: mark.visible ? Math.max(0, Math.min(1, (Math.min(place._dotTop + root._inactive, mark._end) - Math.max(place._dotTop, mark._start)) / root._inactive)) : 0
+                readonly property real _share: Math.max(root.absentShare, place._fit) * (1 - place._covered)
+                readonly property real _width: root._inactive + (root.dot - root._inactive) * growth.value
+                readonly property real _height: root._inactive + (root.pill - root._inactive) * growth.value
+                readonly property real _x: root._ring * (1 - growth.value)
+                readonly property real _y: slot.value + root._ring + (place.index * root._step - slot.value - root._ring) * growth.value
 
-                // For "worm", less the places before it that are not there.
-                y: root._expand ? root._placeTop(place.index) : slide.value - (place.index * root._step - root._placeTop(place.index))
-                width: root.dot
-                height: root.dot + (root.pill - root.dot) * place._expansion
+                to: Qt.rect(
+                    place._x + place._width * (1 - place._share) / 2,
+                    place._y + place._height * (1 - place._share) / 2,
+                    place._width * place._share,
+                    place._height * place._share)
+                spring: null
+                color: root._expand && place.active ? Theme.content.primary : Theme.content.tertiary
+                opacity: Math.max(0, (place._fit - root.absentShare) / (1 - root.absentShare))
 
-                Spring {
-                    id: slide
+                Animatable {
+                    id: slot
 
-                    spec: Physics.defaultSpatial
-                    target: root._top(place.index, root._active)
+                    to: root._top(place.index)
                 }
 
-                Spring {
+                // 1 while the place is the mark for "expand".
+                Animatable {
                     id: growth
 
-                    spec: Physics.growth
-                    target: place.index === root._active ? 1 : 0
-                }
-
-                Component.onCompleted: {
-                    slide.jump();
-                    growth.jump();
-                }
-
-                // Past the active place, each comes after the one above it and
-                // goes after the one below it.
-                Presence {
-                    id: arrival
-
-                    anchors.fill: parent
-                    target: place.index < root._ids.length
-                        ? (place.index <= root._active ? 1 : places.itemAt(place.index - 1)?.presence ?? 1)
-                        : (places.itemAt(place.index + 1)?.presence ?? 0)
-                    from: Qt.point(0, -root._step)
-
-                    Box {
-                        x: (place.width - width) / 2
-                        y: ((root._expand ? place.height : root.dot) - height) / 2
-                        width: place._width
-                        height: place._length
-                        color: Qt.rgba(
-                            Theme.content.tertiary.r + (Theme.content.primary.r - Theme.content.tertiary.r) * place._expansion,
-                            Theme.content.tertiary.g + (Theme.content.primary.g - Theme.content.tertiary.g) * place._expansion,
-                            Theme.content.tertiary.b + (Theme.content.primary.b - Theme.content.tertiary.b) * place._expansion,
-                            Theme.content.tertiary.a + (Theme.content.primary.a - Theme.content.tertiary.a) * place._expansion)
-                    }
+                    to: root._expand && place.active ? 1 : 0
                 }
 
                 MouseArea {
                     anchors.centerIn: parent
                     width: root.width
                     height: parent.height + root.gap
-                    enabled: place.index < root._ids.length
+                    enabled: place.present
                     cursorShape: Qt.PointingHandCursor
                     onClicked: Compositor.focusWorkspace(root._ids[place.index])
                 }
             }
         }
 
-        // Between the two ends whichever way round they are, and never
-        // shorter than a dot, so the pill can shrink to a dot but not vanish.
-        Box {
-            visible: !root._expand
+        Morph {
+            id: mark
 
-            readonly property real _length: Math.max(root.dot, Math.abs(tail.value - head.value))
+            z: 1
+            visible: !root._expand && root._active >= 0
+            // Its leading end moves faster than the column grows, so both ends
+            // stay inside the column.
+            readonly property real _start: Math.min(Math.min(front.value, back.value), length.value - root.dot)
+            readonly property real _end: Math.min(Math.max(front.value, back.value), length.value)
 
-            y: (head.value + tail.value - _length) / 2
-            width: root.dot
-            height: _length
+            to: Qt.rect(0, _start, root.dot, Math.max(root.dot, _end - _start))
+            spring: null
             color: Theme.content.primary
         }
-    }
-
-    function _placeTop(index) {
-        let top = 0;
-        for (let other = 0; other < index; other++) {
-            const place = places.itemAt(other);
-            top += (place?.presence ?? 1) * ((place?.height ?? root.dot) + root.gap);
-        }
-        return top;
     }
 }
