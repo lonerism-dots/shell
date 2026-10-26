@@ -6,6 +6,8 @@ BarItem {
     id: root
 
     default property alias items: zone.items
+    property alias model: zone.model
+    property alias delegate: zone.delegate
 
     readonly property int inset: Appearance.spacing.inside
     readonly property int padding: Appearance.spacing.between

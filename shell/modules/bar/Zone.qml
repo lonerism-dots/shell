@@ -212,6 +212,12 @@ Item {
 
             Binding {
                 target: place.item
+                property: "enabled"
+                value: place.present
+            }
+
+            Binding {
+                target: place.item
                 property: "x"
                 value: Math.round((place.width - place._width) / 2)
             }

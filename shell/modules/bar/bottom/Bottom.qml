@@ -1,5 +1,6 @@
 import QtQuick
 import qs.modules.bar
+import qs.services
 
 // The first written is the lowest.
 Zone {
@@ -11,7 +12,8 @@ Zone {
         PowerStatus {}
     }
     Group {
-        TrayIcons {}
+        model: Tray.items
+        delegate: TrayIcon {}
     }
     Clock {}
 }
