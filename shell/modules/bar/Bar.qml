@@ -18,6 +18,7 @@ Item {
         y: root.padding
         available: root.available
         screenName: root.screenName
+        bar: root
     }
 
     Center {
@@ -29,6 +30,7 @@ Item {
         y: Math.round((root.height - centerZone.implicitHeight) / 2) + (centerZone.implicitHeight - centerZone.length) / 2
         available: root.available
         screenName: root.screenName
+        bar: root
     }
 
     Bottom {
@@ -38,5 +40,6 @@ Item {
         y: root.height - root.padding - bottomZone.length
         available: root.available
         screenName: root.screenName
+        bar: root
     }
 }

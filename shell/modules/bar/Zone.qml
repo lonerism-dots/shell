@@ -9,6 +9,7 @@ Item {
 
     property int available: 0
     property string screenName: ""
+    property Bar bar: null
     enum Stacking {
         FromTop,
         FromBottom,
@@ -164,6 +165,12 @@ Item {
                 target: place.item
                 property: "screenName"
                 value: root.screenName
+            }
+
+            Binding {
+                target: place.item
+                property: "bar"
+                value: root.bar
             }
         }
     }
