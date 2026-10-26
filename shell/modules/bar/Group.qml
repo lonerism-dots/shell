@@ -17,6 +17,12 @@ BarItem {
     implicitWidth: root._empty && zone.length === 0 ? 0 : root.available
     implicitHeight: root._empty ? 0 : zone.implicitHeight + 2 * root.padding
 
+    // Gone, so what it took away with it leaves its zone.
+    onPresenceChanged: {
+        if (root.presence === 0)
+            zone.release();
+    }
+
     Box {
         width: root.width
         // Closes around what it holds, its padding too.
@@ -35,5 +41,6 @@ BarItem {
         bar: root.bar
         stacking: Zone.AroundCenter
         spacing: Appearance.spacing.inside
+        keepsLast: true
     }
 }

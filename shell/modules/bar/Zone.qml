@@ -23,6 +23,9 @@ Item {
     // `delegate` makes a BarItem for each, given the entry as `modelData`.
     property list<var> model: []
     property Component delegate: null
+    // When the last of its places go, they keep their room, so what holds
+    // the zone takes them away whole; `release()` lets them go.
+    property bool keepsLast: false
 
     // None until the zone is given its bar.
     readonly property real _absentShare: root.bar?.absentShare ?? 0
@@ -75,6 +78,20 @@ Item {
         // After the list is set, since a place that goes may leave at once.
         for (const place of places)
             place.going = !wanted.includes(place.key);
+        root._hold();
+    }
+
+    function release() {
+        for (const place of [...root._places])
+            place._release();
+    }
+
+    // Holds the places still fully open once none means to show, and lets
+    // them close once one does again.
+    function _hold() {
+        const empty = !root._places.some(place => place.present);
+        for (const place of root._places)
+            place._held = root.keepsLast && empty && (place._held || place._full);
     }
 
     function _remove(gone) {
@@ -108,6 +125,13 @@ Item {
             property bool going: false
 
             readonly property bool present: !place.going && place.item.present
+            property bool _held: false
+            readonly property bool _open: place.present || place._held
+            // A container that goes while it holds something goes whole: the
+            // zone draws its going, from then until it settles.
+            property bool _whole: false
+            readonly property bool _drawn: !place.item.container || place._whole
+            readonly property bool _full: opening.value === 1
             // The item's whole size, kept while it means to show.
             property real size: 0
             readonly property real extent: resize.value
@@ -118,11 +142,15 @@ Item {
             Animatable {
                 id: opening
 
-                to: place.present ? 1 : 0
+                to: place._open ? 1 : 0
                 // A container opens a lag ahead of what it holds and closes a
                 // lag behind, so what it holds stays inside it.
-                spring: !place.item.container ? place.item.spring : place.present ? Motion.ahead(place.item.spring) : Motion.behind(place.item.spring)
-                onSettledChanged: place._leave()
+                spring: place._drawn ? place.item.spring : place.present ? Motion.ahead(place.item.spring) : Motion.behind(place.item.spring)
+                onSettledChanged: {
+                    if (opening.settled)
+                        place._whole = false;
+                    place._leave();
+                }
             }
 
             // It moves the places after it, so it does not overshoot.
@@ -134,6 +162,19 @@ Item {
             }
 
             onGoingChanged: place._leave()
+            onPresentChanged: {
+                if (!place.present && place.item.container && place.presence > 0)
+                    place._whole = true;
+                root._hold();
+            }
+
+            function _release() {
+                if (!place._held)
+                    return;
+                place._held = false;
+                opening.snap();
+                place._leave();
+            }
 
             function _leave() {
                 if (place.going && opening.settled && opening.value === 0)
@@ -186,8 +227,8 @@ Item {
                 anchors.fill: parent
                 // Unclamped, so a bouncing spring overshoots the item's size
                 // but not the room the others stand on.
-                scale: place.item.container ? 1 : root._absentShare + (1 - root._absentShare) * opening.value
-                opacity: place.item.container ? 1 : place.presence
+                scale: place._drawn ? root._absentShare + (1 - root._absentShare) * opening.value : 1
+                opacity: place._drawn ? place.presence : 1
 
                 Item {
                     id: content
@@ -198,7 +239,7 @@ Item {
                 Blur {
                     source: content
                     mask: content
-                    shown: !place.present && !place.item.container
+                    shown: !place._open && place._drawn
                     spring: Motion.quick
                     strength: Motion.Subtle
                 }
@@ -214,6 +255,12 @@ Item {
                 target: place.item
                 property: "enabled"
                 value: place.present
+            }
+
+            Binding {
+                target: place.item
+                property: "presence"
+                value: place.presence
             }
 
             Binding {
