@@ -26,10 +26,8 @@ Text {
         "opsz": root.style.size
     })
 
-    readonly property Spring _fill: Spring {
-        spec: Physics.defaultEffects
-        target: root.filled ? root._fullFill : 0
+    readonly property Animatable _fill: Animatable {
+        to: root.filled ? root._fullFill : 0
+        spring: Motion.smooth
     }
-
-    Component.onCompleted: root._fill.jump()
 }
