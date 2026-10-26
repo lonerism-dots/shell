@@ -33,7 +33,8 @@ Item {
     // Going places included, in stacking order.
     property list<Item> _places: []
     property bool _ready: false
-    // Places made after the zone is first filled come in from nothing.
+    // Places made after the zone is first filled come in from nothing. It is
+    // filled once it has room, so its items know their size from the start.
     property bool _started: false
 
     // How far its most present place is there, from 0 to 1.
@@ -59,7 +60,7 @@ Item {
     }
 
     function _sync() {
-        if (!root._ready)
+        if (!root._ready || root.available <= 0)
             return;
         const wanted = [...root.items, ...(root.delegate ? root.model : [])];
         const places = [...root._places];
@@ -79,6 +80,7 @@ Item {
         for (const place of places)
             place.going = !wanted.includes(place.key);
         root._hold();
+        root._started = true;
     }
 
     function release() {
@@ -102,10 +104,13 @@ Item {
     onItemsChanged: root._sync()
     onModelChanged: root._sync()
     onDelegateChanged: root._sync()
+    onAvailableChanged: {
+        if (!root._started)
+            root._sync();
+    }
     Component.onCompleted: {
         root._ready = true;
         root._sync();
-        root._started = true;
     }
 
     implicitWidth: root.available
@@ -134,6 +139,7 @@ Item {
             readonly property bool _full: opening.value === 1
             // The item's whole size, kept while it means to show.
             property real size: 0
+            property bool _sized: false
             readonly property real extent: resize.value
             property real _width: 0
             // From 0 to 1; the places after it stand on it and move with it.
@@ -181,13 +187,15 @@ Item {
                     root._remove(place);
             }
 
-            // A closed place takes a new size at once; an open one grows to it.
+            // A closed place, or one given its first size, takes a size at once;
+            // an open one grows to it.
             function _keep() {
                 if (place.present && place.item.implicitHeight > 0 && place.item.implicitWidth > 0) {
                     place.size = place.item.implicitHeight;
                     place._width = place.item.implicitWidth;
-                    if (place.presence === 0)
+                    if (place.presence === 0 || !place._sized)
                         resize.snap();
+                    place._sized = true;
                 }
             }
 
