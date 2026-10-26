@@ -23,7 +23,14 @@ Item {
 
     readonly property bool _morph: true
     readonly property bool _joinedToParent: root.parent?._joined?.includes(root) ?? false
-    readonly property list<Item> _joined: Array.from(root.children).filter(child => child._morph === true && child.visible).slice(0, 11)
+    // Drawn by z, as items are; a Repeater stacks its items without telling
+    // `children`, so their order there can be out of date.
+    readonly property list<Item> _joined: Array.from(root.children)
+        .map((child, index) => ({ child: child, index: index }))
+        .filter(entry => entry.child._morph === true && entry.child.visible)
+        .sort((a, b) => a.child.z - b.child.z || a.index - b.index)
+        .map(entry => entry.child)
+        .slice(0, 11)
 
     // x, y, width and height, and their velocities.
     property var _at: [0, 0, 0, 0]
