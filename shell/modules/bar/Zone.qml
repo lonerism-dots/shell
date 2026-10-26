@@ -67,6 +67,7 @@ Item {
                 id: opening
 
                 to: place.present ? 1 : 0
+                spring: place.item.spring
             }
 
             // Only a whole size is kept, and only while the item means to show:
@@ -103,7 +104,9 @@ Item {
             // are set around both.
             Item {
                 anchors.fill: parent
-                scale: Math.max(root._absentShare, place.presence)
+                // Unclamped, so a bouncing spring overshoots the item's size
+                // but not the room the others stand on.
+                scale: Math.max(root._absentShare, opening.value)
                 opacity: Math.max(0, (place.presence - root._absentShare) / (1 - root._absentShare))
 
                 Item {
