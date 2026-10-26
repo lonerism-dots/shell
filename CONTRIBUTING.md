@@ -83,7 +83,7 @@ A module never talks to the system itself: no process, file, socket or D-Bus cal
 ## 4. Values and Tokens
 
 - Every length, duration, opacity, color and count that shapes the interface has a name. Literal numbers in QML are kept to structural arithmetic such as `0`, `1` or halving.
-- A value is named by its owner: `components/` for values shared across the interface, a module for its own, at the top of the file that uses it.
+- A value is named by its owner: `components/` for values shared across the interface, a module for its own. A module's value that several of its files use lives in the module's main file, such as `Bar.qml`; one only a single file uses sits at the top of that file.
 - Motion numbers are named only in `components/motion/Physics.qml`.
 - Two values share a name only when they must change together; being equal is not enough.
 - A value of one unit is derived from a value of another unit only when the relation is physical, and the relation is stated where it is written.
