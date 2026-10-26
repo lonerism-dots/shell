@@ -5,15 +5,15 @@ import Quickshell.Wayland
 PanelWindow {
     id: root
 
-    // "top", "right", "bottom" or "left".
-    required property string edge
+    // A Qt.Edge.
+    required property int edge
     required property int size
 
     WlrLayershell.namespace: "lonerism-exclusion"
-    anchors.top: root.edge === "top"
-    anchors.right: root.edge === "right"
-    anchors.bottom: root.edge === "bottom"
-    anchors.left: root.edge === "left"
+    anchors.top: root.edge === Qt.TopEdge
+    anchors.right: root.edge === Qt.RightEdge
+    anchors.bottom: root.edge === Qt.BottomEdge
+    anchors.left: root.edge === Qt.LeftEdge
     exclusiveZone: root.size
     implicitWidth: 1
     implicitHeight: 1

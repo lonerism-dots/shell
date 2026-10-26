@@ -37,14 +37,14 @@ Variants {
         required property ShellScreen modelData
 
         Variants {
-            model: ["top", "right", "bottom", "left"]
+            model: [Qt.TopEdge, Qt.RightEdge, Qt.BottomEdge, Qt.LeftEdge]
 
             Exclusion {
-                required property string modelData
+                required property int modelData
 
                 screen: scope.modelData
                 edge: modelData
-                size: modelData === "left" ? root.panelWidth : root.frame
+                size: modelData === Qt.LeftEdge ? root.panelWidth : root.frame
             }
         }
 
