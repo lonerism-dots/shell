@@ -28,7 +28,7 @@ BarItem {
         width: root.available - 2 * root.inset
         available: root.available - 2 * root.inset
         screenName: root.screenName
-        origin: "center"
+        stacking: Zone.AroundCenter
         spacing: Appearance.spacing.inside
     }
 }

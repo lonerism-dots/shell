@@ -9,8 +9,13 @@ Item {
 
     property int available: 0
     property string screenName: ""
-    // "top", "bottom" or "center".
-    property string origin: "top"
+    enum Stacking {
+        FromTop,
+        FromBottom,
+        AroundCenter
+    }
+
+    property int stacking: Zone.FromTop
     property int spacing: Appearance.spacing.between
     default property list<BarItem> items
 
@@ -35,9 +40,9 @@ Item {
     }
 
     function _side(index) {
-        if (root.origin === "top")
+        if (root.stacking === Zone.FromTop)
             return 1;
-        if (root.origin === "bottom")
+        if (root.stacking === Zone.FromBottom)
             return -1;
         const place = places.itemAt(index);
         const extent = place?.extent ?? 0;
@@ -55,21 +60,22 @@ Item {
         return null;
     }
 
-    // A coming place follows the nearest one toward the origin, a going one
-    // the nearest going one away from it.
+    // A coming place follows the nearest one toward where the zone stacks from,
+    // a going one the nearest going one away from it.
     function _target(index) {
         const place = places.itemAt(index);
         if (!place)
             return 0;
-        // Written order runs from the origin, except above a center.
+        // Written order runs from where the zone stacks from, except above a
+        // center.
         const side = root._side(index);
-        const outward = root.origin === "center" ? side : 1;
+        const outward = root.stacking === Zone.AroundCenter ? side : 1;
         if (place.present) {
             if (outward === 0 || place.presence >= 1)
                 return 1;
             // Only one on its own side of a center: the two nearest an even
             // center would wait on each other.
-            const inner = root._nearest(index, -outward, other => other.present && (root.origin !== "center" || root._side(other.index) === side));
+            const inner = root._nearest(index, -outward, other => other.present && (root.stacking !== Zone.AroundCenter || root._side(other.index) === side));
             return inner?.presence ?? 1;
         }
         if (place.presence <= 0)
@@ -124,7 +130,7 @@ Item {
 
             readonly property real _shift: (place.presence - 1) * place.extent / 2
 
-            y: root.origin === "bottom" ? root.length - root._start(place.index, false) - place.extent - place._shift : root._start(place.index, false) + place._shift
+            y: root.stacking === Zone.FromBottom ? root.length - root._start(place.index, false) - place.extent - place._shift : root._start(place.index, false) + place._shift
             width: root.width
             height: place.extent
 

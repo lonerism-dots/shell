@@ -2,7 +2,7 @@ import QtQuick
 import qs.modules.bar
 
 Zone {
-    origin: "center"
+    stacking: Zone.AroundCenter
 
     WindowTitle {}
 }

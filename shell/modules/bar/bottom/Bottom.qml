@@ -3,7 +3,7 @@ import qs.modules.bar
 
 // The first written is the lowest.
 Zone {
-    origin: "bottom"
+    stacking: Zone.FromBottom
 
     Group {
         NetworkStatus {}
