@@ -52,6 +52,7 @@ This file adds how an agent works with this code.
 
 ## Comments and Markers
 
+- No file has a header that retells what it does, and no comment restates the line or the block beside it: QML says that itself.
 - Before a commit, read every new comment against the code again. One that restates its line, retells the investigation or claims something unverified is deleted.
 - Before writing a marker other than `#Warning`, say what will remove it: the work a `#TODO` waits for, the correction a `#FIXME` names, the condition that ends a `#Debug` or a `#HACK`.
 - Give a marker a topic only when someone will search for it: name the change that will look for these places and the word it will be searched by. One cause has one topic; search for an existing topic before making a new one. A topic a reader would not understand is worse than none.
