@@ -50,7 +50,6 @@ lonerism/
 │   ├── modules/      — what is on screen, one directory per module
 │   ├── components/   — interface pieces several modules use, and the motion system
 │   ├── services/     — QML singletons over Quickshell or the backend: the API of modules and packages
-│   ├── utils/        — stateless helpers
 │   └── assets/       — shaders with their .qsb, images
 ├── backend/          — the C++ QML module the services stand on, with its tests
 ├── default/          — the defaults the shell reads from shellDir/../default: config, themes
@@ -59,7 +58,7 @@ lonerism/
 └── build/            — what the build makes, untracked
 ```
 
-Dependencies run one way: `modules` → `components`, `services`, `utils`; `services` → the backend module, Quickshell; `components` → `services`, `utils`. A module reaches another module only through `modules/drawers`, nothing below `modules` imports a module, and only `services` import the backend module.
+Dependencies run one way: `modules` → `components`, `services`; `services` → the backend module, Quickshell; `components` → `services`. A module reaches another module only through `modules/drawers`, nothing below `modules` imports a module, and only `services` import the backend module.
 
 A module never talks to the system itself: no process, file, socket or D-Bus call is made from `modules/` or `components/`. When a module needs something the services do not give yet, the ability is added to the backend (or taken from a Quickshell module) and exposed through a service, so every module and package uses the same API.
 
@@ -91,7 +90,7 @@ A module never talks to the system itself: no process, file, socket or D-Bus cal
 - Colors come only from the theme's roles; no color is written, lightened, darkened or introduced where it is used.
 - Icons are Material Symbols Rounded.
 - Lengths are rounded to whole logical pixels where they are defined.
-- A length centered in another has its parity, so it sits on whole pixels on both sides; `utils/Pixels.fit` gives the nearest such length.
+- A length centered in another is that length less two equal whole margins, rounded half down, so it sits on whole pixels on both sides.
 
 ### Config
 

@@ -6,14 +6,14 @@ import qs.components.motion
 import qs.components.motion.presets
 import qs.modules.bar
 import qs.services
-import qs.utils
 
 BarItem {
     id: root
 
     // Of the width given.
     readonly property real dotShare: 10 / 16
-    readonly property int dot: Pixels.fit(root.available * root.dotShare, root.available)
+    // The margin rounds half down, so a tie gives the longer dot.
+    readonly property int dot: root.available - 2 * Math.ceil(root.available * (1 - root.dotShare) / 2 - 0.5)
     // Of the place; whole and equal on every side, so the dot stays centered.
     readonly property real ringShare: 0.1
     readonly property int _ring: Math.max(1, Math.round(root.dot * root.ringShare))

@@ -5,7 +5,6 @@ import qs.components
 import qs.components.motion
 import qs.components.motion.presets
 import qs.services
-import qs.utils
 
 // #TODO (osd): turn the value with the wheel, together with the OSD.
 Item {
@@ -25,7 +24,8 @@ Item {
 
     property int _motion: Slider.Resting
 
-    readonly property int _bar: Pixels.fit(root.bar, root.dot)
+    // The margin rounds half down, so a tie gives the longer bar.
+    readonly property int _bar: root.dot - 2 * Math.ceil((root.dot - root.bar) / 2 - 0.5)
     readonly property real _travel: Math.max(0, root.height - root.dot)
     readonly property real _shown: root._motion === Slider.Gliding ? glide.value : place.value
     // Values per second.
