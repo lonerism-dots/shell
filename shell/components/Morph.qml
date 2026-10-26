@@ -23,7 +23,7 @@ Item {
 
     readonly property bool _morph: true
     readonly property bool _joinedToParent: root.parent?._joined?.includes(root) ?? false
-    readonly property list<Item> _joined: Array.from(root.children).filter(child => child._morph === true).slice(0, 11)
+    readonly property list<Item> _joined: Array.from(root.children).filter(child => child._morph === true && child.visible).slice(0, 11)
 
     // x, y, width and height, and their velocities.
     property var _at: [0, 0, 0, 0]
