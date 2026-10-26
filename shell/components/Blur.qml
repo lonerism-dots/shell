@@ -12,6 +12,7 @@ Item {
     property Item source: null
     property Item mask: null
     property bool shown: false
+    property var spring: Motion.smooth
     property int strength: Motion.Regular
 
     // MultiEffect's blurMax by Motion.Strength, in logical pixels. Above 64,
@@ -44,7 +45,7 @@ Item {
         id: fade
 
         to: root.shown ? 1 : 0
-        spring: Motion.smooth
+        spring: root.spring
     }
 
     ShaderEffectSource {
