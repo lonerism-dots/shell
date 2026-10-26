@@ -28,21 +28,21 @@ Item {
     }
 
     Center {
-        id: center
+        id: centerZone
 
         x: Appearance.spacing.between
         // Settled on a whole pixel, and off it by half of what the length still
         // has to change.
-        y: Math.round((root.height - center.implicitHeight) / 2) + (center.implicitHeight - center.length) / 2
+        y: Math.round((root.height - centerZone.implicitHeight) / 2) + (centerZone.implicitHeight - centerZone.length) / 2
         available: root.available
         screenName: root.screenName
     }
 
     Bottom {
-        id: bottom
+        id: bottomZone
 
         x: Appearance.spacing.between
-        y: root.height - root.padding - bottom.length
+        y: root.height - root.padding - bottomZone.length
         available: root.available
         screenName: root.screenName
     }
