@@ -70,7 +70,9 @@ Item {
                 id: opening
 
                 to: place.present ? 1 : 0
-                spring: place.item.spring
+                // A container opens a lag ahead of what it holds and closes a
+                // lag behind, so what it holds stays inside it.
+                spring: !place.item.container ? place.item.spring : place.present ? Motion.ahead(place.item.spring) : Motion.behind(place.item.spring)
             }
 
             // Only a whole size is kept, and only while the item means to show:

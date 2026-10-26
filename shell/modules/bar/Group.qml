@@ -1,5 +1,4 @@
 import QtQuick
-import qs.components.motion
 import qs.components
 import qs.services
 
@@ -13,7 +12,6 @@ BarItem {
     readonly property bool _empty: zone.implicitHeight === 0
 
     container: true
-    spring: Motion.behind(Motion.bouncy)
     implicitWidth: root._empty && zone.length === 0 ? 0 : root.available
     implicitHeight: root._empty ? 0 : zone.implicitHeight + 2 * root.padding
 
