@@ -3,7 +3,8 @@
 # directory. The layout is Quickshell's: shell/ is module qs, every directory
 # under it qs.<path>. With --rigs it leaves out the files that import
 # Quickshell or the backend, which load only inside the shell: one such file
-# in a module breaks every rig that imports the module.
+# in a module breaks every rig that imports the module. Such a file with a
+# stand-in at the same path under tools/rigs/stubs/ gets the stand-in.
 # Files are copied, not linked: a link resolves back to a directory without a
 # qmldir, where a singleton reads as undeclared.
 set -euo pipefail
@@ -11,6 +12,7 @@ set -euo pipefail
 tools_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repo="$(cd "$tools_dir/.." && pwd)"
 shell_dir="$repo/shell"
+stubs_dir="$tools_dir/rigs/stubs"
 out_dir="$repo/.cache/qml-vfs"
 rigs=false
 
@@ -58,7 +60,7 @@ generate_qmldir() {
 }
 
 walk() {
-    local real="$1" vfs="$2" module="$3" entry name
+    local real="$1" vfs="$2" module="$3" entry name stub
     mkdir -p "$vfs"
 
     for entry in "$real"/*; do
@@ -69,7 +71,11 @@ walk() {
             holds_qml "$entry" || continue
             walk "$entry" "$vfs/$name" "$module.$name"
         elif [[ "$name" == *.qml || "$name" == *.js ]]; then
-            "$rigs" && shell_only "$entry" && continue
+            if "$rigs" && shell_only "$entry"; then
+                stub="$stubs_dir/${vfs#"$out_dir"/}/$name"
+                [[ -f "$stub" ]] && cp "$stub" "$vfs/$name"
+                continue
+            fi
             cp "$entry" "$vfs/$name"
         fi
     done
@@ -80,5 +86,7 @@ walk() {
 rm -rf "$out_dir"
 mkdir -p "$out_dir"
 walk "$shell_dir" "$out_dir/qs" "qs"
+# Components reach their shaders through ../assets, as in the shell.
+cp -r "$shell_dir/assets" "$out_dir/qs/assets"
 
 printf '%s\n' "$out_dir"
