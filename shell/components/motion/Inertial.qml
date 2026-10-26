@@ -1,6 +1,5 @@
 import QtQuick
 import qs.components.motion
-import qs.services
 
 QtObject {
     id: root

@@ -1,6 +1,5 @@
 import QtQuick
 import qs.components.motion
-import qs.services
 
 // Solved exactly each frame, so the path does not depend on the frame rate; a
 // new target keeps the velocity.
