@@ -3,8 +3,8 @@ import qs.components
 import qs.components.motion
 import "motion/Spring.js" as Spring
 
-// Follows `to`, in the parent's coordinates, on `spring`, and stretches along
-// its motion as fast as `transformOrigin` moves. Up to four Morphs right inside
+// Follows `to`, in the parent's coordinates, on `spring`, or at once without
+// one, and stretches along its motion as fast as `transformOrigin` moves. Up to four Morphs right inside
 // it are drawn with it as one shape and flow into each other as they near; its
 // other content does not stretch.
 Item {
@@ -30,6 +30,8 @@ Item {
     // x, y, width and height, and their velocities.
     property var _at: [0, 0, 0, 0]
     property var _speed: [0, 0, 0, 0]
+    // Without a spring, x, y, width and height at the previous frame.
+    property var _previous: [0, 0, 0, 0]
     // The stretch matrix's xx, xy and yy, and their velocities.
     property var _matrix: [1, 0, 1]
     property var _matrixSpeed: [0, 0, 0]
@@ -67,6 +69,7 @@ Item {
 
     function snap() {
         root._at = root._target();
+        root._previous = root._at;
         root._speed = [0, 0, 0, 0];
         root._matrix = [1, 0, 1];
         root._matrixSpeed = [0, 0, 0];
@@ -113,8 +116,16 @@ Item {
         return next;
     }
 
+    // Without a spring the geometry is `to` at once, and the velocity is its
+    // change since the previous frame.
+    function _follow(seconds) {
+        const speeds = root._at.map((value, index) => seconds > 0 ? (value - root._previous[index]) / seconds : 0);
+        root._previous = root._at;
+        return { values: root._at, speeds: speeds, resting: speeds.every(speed => speed === 0) };
+    }
+
     function _advance(seconds) {
-        const geometry = root._step(root._at, root._speed, root._target(), root.spring, seconds);
+        const geometry = root.spring ? root._step(root._at, root._speed, root._target(), root.spring, seconds) : root._follow(seconds);
         root._at = geometry.values;
         root._speed = geometry.speeds;
 
@@ -127,15 +138,18 @@ Item {
     }
 
     onToChanged: {
-        if (root._ready)
-            root._moving = true;
+        if (!root._ready)
+            return;
+        if (!root.spring)
+            root._at = root._target();
+        root._moving = true;
     }
 
     property bool _joinedTicker: false
 
-    on_MovingChanged: root._follow()
+    on_MovingChanged: root._tick()
 
-    function _follow() {
+    function _tick() {
         if (root._joinedTicker === root._moving)
             return;
         root._joinedTicker = root._moving;
@@ -151,7 +165,7 @@ Item {
         root._ready = true;
         if (!root._launched)
             root.snap();
-        root._follow();
+        root._tick();
     }
     Component.onDestruction: {
         if (root._joinedTicker)

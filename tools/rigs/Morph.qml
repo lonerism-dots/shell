@@ -4,10 +4,11 @@ import QtQuick
 import qs.components.motion
 import qs.components
 
-// Moves a shape 300 px and grows another out of its parent's edge; prints the
-// travel's overshoot and widest stretch against the stretch its top speed
-// asks for, and the stretch of the growing shape, which stays 1 while its
-// origin holds still. On screen it stays open: drag the right circle, and
+// Moves a shape 300 px, moves another one without a spring after a value, and
+// grows a third out of its parent's edge; prints the travel's overshoot and
+// widest stretch against the stretch its top speed asks for, how far the
+// springless one strays from its value, and the stretch of the growing shape,
+// which stays 1 while its origin holds still. On screen it stays open: drag the right circle, and
 // switch the blend with 0 to 3.
 Window {
     id: root
@@ -20,18 +21,21 @@ Window {
     property real peakSpeed: 0
     property real widest: 1
     property real growingStretch: 0
+    property real stray: 0
+    property real followerWidest: 1
     property int reported: 0
 
     visible: true
     width: 600
-    height: 440
+    height: 450
     color: "#202020"
 
     function report() {
-        if (++root.reported < 2)
+        if (++root.reported < 3)
             return;
         const asked = 1 + Math.min(root.peakSpeed / traveller.width * Motion.stretch[Motion.Regular], Motion.maxStretch);
         console.log(`travel: overshoot ${(root.peakX - 340).toFixed(2)} px, widest ${root.widest.toFixed(4)} (top speed asks ${asked.toFixed(4)}), rest at ${Date.now() - root.started} ms`);
+        console.log(`springless: strays ${root.stray.toFixed(4)} px from its value, widest ${root.followerWidest.toFixed(4)}`);
         console.log(`growth: largest stretch off 1: ${root.growingStretch.toFixed(4)}, drawn on its own: ${grower.children[0].visible}`);
         if (!root.onScreen)
             Qt.quit();
@@ -105,6 +109,31 @@ Window {
         }
     }
 
+    Animatable {
+        id: lead
+
+        to: 40
+        spring: Motion.quick
+    }
+
+    Morph {
+        id: follower
+
+        to: Qt.rect(lead.value, 410, 40, 20)
+        spring: null
+        radius: 10
+        color: "#e0e0e0"
+
+        onXChanged: {
+            root.stray = Math.max(root.stray, Math.abs(x - lead.value));
+            root.followerWidest = Math.max(root.followerWidest, follower._matrix[0]);
+        }
+        onSettledChanged: {
+            if (settled && root.started > 0)
+                root.report();
+        }
+    }
+
     MouseArea {
         property point grip: Qt.point(-1, -1)
 
@@ -136,6 +165,7 @@ Window {
         onTriggered: {
             root.started = Date.now();
             traveller.to = Qt.rect(340, 360, 40, 40);
+            lead.to = 340;
             grower.to = Qt.rect(230, 60, 60, 60);
         }
     }
