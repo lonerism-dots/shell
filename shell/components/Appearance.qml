@@ -45,27 +45,45 @@ QtObject {
 
     // --- SPACING ---
 
-    readonly property Spacing spacing: Spacing {}
+    readonly property Spacing spacing: Spacing {
+        scale: root.scale
+    }
 
     component Spacing: QtObject {
-        readonly property int inside: root.scaled(4)
-        readonly property int between: root.scaled(8)
+        id: spacing
+
+        required property real scale
+
+        readonly property int inside: Math.round(4 * spacing.scale)
+        readonly property int between: Math.round(8 * spacing.scale)
     }
 
     // --- TYPE ---
 
     // Sizes in pixels, weights on the 100 to 900 scale.
-    readonly property Type type: Type {}
+    readonly property Type type: Type {
+        scale: root.scale
+    }
 
     component Type: QtObject {
+        id: type
+
+        required property real scale
+
         readonly property string family: Config.values.font?.family ?? ""
-        readonly property TypeSizes size: TypeSizes {}
+        readonly property TypeSizes size: TypeSizes {
+            scale: type.scale
+        }
         readonly property TypeWeights weight: TypeWeights {}
     }
 
     component TypeSizes: QtObject {
-        readonly property int regular: root.scaled(14)
-        readonly property int large: root.scaled(16)
+        id: sizes
+
+        required property real scale
+
+        readonly property int regular: Math.round(14 * sizes.scale)
+        readonly property int large: Math.round(16 * sizes.scale)
     }
 
     component TypeWeights: QtObject {
