@@ -1,8 +1,8 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import qs.components.motion
 import qs.components
-import qs.components.motion.presets
 
 Item {
     id: root
@@ -19,6 +19,9 @@ Item {
     property int stacking: Zone.FromTop
     property int spacing: Appearance.spacing.between
     default property list<BarItem> items
+
+    // None until the zone is given its bar.
+    readonly property real _absentShare: root.bar?.absentShare ?? 0
 
     // Less the spacing after the last place, by how far a place is there.
     readonly property real length: Math.max(0, root._start(places.count, false) - root.spacing * root._most())
@@ -40,53 +43,6 @@ Item {
         return start;
     }
 
-    function _side(index) {
-        if (root.stacking === Zone.FromTop)
-            return 1;
-        if (root.stacking === Zone.FromBottom)
-            return -1;
-        const place = places.itemAt(index);
-        const extent = place?.extent ?? 0;
-        const middle = root._start(index, true) + extent / 2;
-        const length = place?.present ? root.implicitHeight : root.implicitHeight + extent + (root.implicitHeight > 0 ? root.spacing : 0);
-        return middle < length / 2 - 0.5 ? -1 : middle > length / 2 + 0.5 ? 1 : 0;
-    }
-
-    function _nearest(index, step, wanted) {
-        for (let other = index + step; other >= 0 && other < places.count; other += step) {
-            const place = places.itemAt(other);
-            if (place && wanted(place))
-                return place;
-        }
-        return null;
-    }
-
-    // A coming place follows the nearest one toward where the zone stacks from,
-    // a going one the nearest going one away from it.
-    function _target(index) {
-        const place = places.itemAt(index);
-        if (!place)
-            return 0;
-        // Written order runs from where the zone stacks from, except above a
-        // center.
-        const side = root._side(index);
-        const outward = root.stacking === Zone.AroundCenter ? side : 1;
-        if (place.present) {
-            if (outward === 0 || place.presence >= 1)
-                return 1;
-            // Only one on its own side of a center: the two nearest an even
-            // center would wait on each other.
-            const inner = root._nearest(index, -outward, other => other.present && (root.stacking !== Zone.AroundCenter || root._side(other.index) === side));
-            return inner?.presence ?? 1;
-        }
-        if (place.presence <= 0)
-            return 0;
-        const outer = outward === 0
-            ? [root._nearest(index, -1, other => !other.present), root._nearest(index, 1, other => !other.present)]
-            : [root._nearest(index, outward, other => !other.present)];
-        return Math.max(0, ...outer.map(other => other?.presence ?? 0));
-    }
-
     implicitWidth: root.available
     implicitHeight: Math.max(0, root._start(places.count, true) - root.spacing)
 
@@ -104,7 +60,14 @@ Item {
             readonly property bool present: place.item.implicitHeight > 0
             property real extent: 0
             property real _width: 0
-            readonly property real presence: shown.progress
+            // From 0 to 1; the places after it stand on it and move with it.
+            readonly property real presence: Math.max(0, Math.min(1, opening.value))
+
+            Animatable {
+                id: opening
+
+                to: place.present ? 1 : 0
+            }
 
             // Only a whole size is kept: a going item may give up its width and
             // its height one after the other.
@@ -135,18 +98,32 @@ Item {
             width: root.width
             height: place.extent
 
-            Presence {
-                id: shown
-
+            // Blur draws the content without its own scale and opacity, so they
+            // are set around both.
+            Item {
                 anchors.fill: parent
-                target: root._target(place.index)
-                from: Qt.point(0, -root._side(place.index) * (place.extent + root.spacing))
+                scale: Math.max(root._absentShare, place.presence)
+                opacity: Math.max(0, (place.presence - root._absentShare) / (1 - root._absentShare))
+
+                Item {
+                    id: content
+
+                    anchors.fill: parent
+                }
+
+                Blur {
+                    source: content
+                    mask: content
+                    shown: !place.present
+                    spring: Motion.quick
+                    strength: Motion.Subtle
+                }
             }
 
             Binding {
                 target: place.item
                 property: "parent"
-                value: shown.contentItem
+                value: content
             }
 
             Binding {
