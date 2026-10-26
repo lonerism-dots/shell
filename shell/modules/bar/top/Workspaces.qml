@@ -55,19 +55,86 @@ BarItem {
 
     Component.onCompleted: root._previous = root._active
 
-    function _top(index) {
-        return index * root._step + (index > root._active || (index === root._active && root._cameDown) ? root._extra : 0);
+    // The room the mark takes beyond a dot, before the dot at `index`.
+    function _extraBefore(index) {
+        return index > root._active || (index === root._active && root._cameDown) ? root._extra : 0;
     }
 
+    // The column the dots and the mark's room open.
+    readonly property real _length: dots.length + root._extra * dots.presence
+
     present: root.shown > 0 && root._ids.length > 0
-    container: true
     implicitWidth: root.shown > 0 ? root.available : 0
-    implicitHeight: Math.max(0, length.value)
+    implicitHeight: root._ids.length > 0 ? dots.implicitHeight + root._extra : 0
 
-    Animatable {
-        id: length
+    Zone {
+        id: dots
 
-        to: root._ids.length > 0 ? root._ids.length * root._step - root.gap + root._extra : 0
+        width: root.width
+        available: root.available
+        screenName: root.screenName
+        bar: root.bar
+        spacing: root.gap
+        // A place on the page, so a dot stays when the page changes.
+        model: Array.from({ length: root._ids.length }, (_, index) => index)
+        // Holds the dot's room; the dot itself is drawn in the shape, which
+        // joins only its own children.
+        delegate: BarItem {
+            id: slot
+
+            required property int modelData
+
+            implicitWidth: root.dot
+            implicitHeight: root.dot
+
+            Morph {
+                id: place
+
+                parent: shape
+
+                readonly property int index: slot.modelData
+                readonly property bool active: place.index === root._active
+                readonly property real _top: slot.offset + extra.value
+                // From 0 to 1; a covered place goes into the mark.
+                readonly property real _covered: mark.visible ? Math.max(0, Math.min(1, (Math.min(place._top + root._ring + root._inactive, mark._end) - Math.max(place._top + root._ring, mark._start)) / root._inactive)) : 0
+                readonly property real _share: (root.bar.absentShare + (1 - root.bar.absentShare) * slot.presence) * (1 - place._covered)
+                readonly property real _width: root._inactive + (root.dot - root._inactive) * growth.value
+                readonly property real _height: root._inactive + (root.pill - root._inactive) * growth.value
+                readonly property real _x: root._ring * (1 - growth.value)
+                // Grown, it starts where the mark's room does.
+                readonly property real _y: place._top + root._ring - (extra.value + root._ring) * growth.value
+
+                to: Qt.rect(
+                    place._x + place._width * (1 - place._share) / 2,
+                    place._y + place._height * (1 - place._share) / 2,
+                    place._width * place._share,
+                    place._height * place._share)
+                spring: null
+                color: root._expand && place.active ? Theme.content.primary : Theme.content.tertiary
+                opacity: slot.presence
+
+                Animatable {
+                    id: extra
+
+                    to: root._extraBefore(place.index)
+                }
+
+                Animatable {
+                    id: growth
+
+                    to: root._expand && place.active ? 1 : 0
+                }
+
+                MouseArea {
+                    anchors.centerIn: parent
+                    width: root.width
+                    height: parent.height + root.gap
+                    enabled: slot.enabled
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: Compositor.focusWorkspace(root._ids[place.index])
+                }
+            }
+        }
     }
 
     // The mark's ends for "caterpillar".
@@ -85,62 +152,10 @@ BarItem {
     }
 
     Morph {
+        id: shape
+
         to: Qt.rect(Math.round((root.width - root.dot) / 2), 0, 0, 0)
         spring: null
-
-        Repeater {
-            model: root.shown
-
-            delegate: Morph {
-                id: place
-
-                required property int index
-
-                readonly property bool present: place.index < root._ids.length
-                readonly property bool active: place.index === root._active
-                // How much of the place the column has opened, from 0 to 1; the
-                // place stands in the middle of that part, as zone items do.
-                readonly property real _fit: Math.max(0, Math.min(1, (length.value - slot.value - root._ring) / root._inactive))
-                readonly property real _dotTop: slot.value + root._ring
-                // From 0 to 1; a covered place goes into the mark.
-                readonly property real _covered: mark.visible ? Math.max(0, Math.min(1, (Math.min(place._dotTop + root._inactive, mark._end) - Math.max(place._dotTop, mark._start)) / root._inactive)) : 0
-                readonly property real _share: (root.bar.absentShare + (1 - root.bar.absentShare) * place._fit) * (1 - place._covered)
-                readonly property real _width: root._inactive + (root.dot - root._inactive) * growth.value
-                readonly property real _height: root._inactive + (root.pill - root._inactive) * growth.value
-                readonly property real _x: root._ring * (1 - growth.value)
-                readonly property real _y: slot.value + root._ring + (place.index * root._step - slot.value - root._ring) * growth.value
-
-                to: Qt.rect(
-                    place._x + place._width * (1 - place._share) / 2,
-                    place._y + place._height * (place._fit - place._share) / 2,
-                    place._width * place._share,
-                    place._height * place._share)
-                spring: null
-                color: root._expand && place.active ? Theme.content.primary : Theme.content.tertiary
-                opacity: place._fit
-
-                Animatable {
-                    id: slot
-
-                    to: root._top(place.index)
-                }
-
-                Animatable {
-                    id: growth
-
-                    to: root._expand && place.active ? 1 : 0
-                }
-
-                MouseArea {
-                    anchors.centerIn: parent
-                    width: root.width
-                    height: parent.height + root.gap
-                    enabled: place.present
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: Compositor.focusWorkspace(root._ids[place.index])
-                }
-            }
-        }
 
         Morph {
             id: mark
@@ -148,8 +163,8 @@ BarItem {
             z: 1
             visible: !root._expand && root._active >= 0
             // The front outruns the column's growth; both ends stay in it.
-            readonly property real _start: Math.min(Math.min(front.value, back.value), length.value - root.dot)
-            readonly property real _end: Math.min(Math.max(front.value, back.value), length.value)
+            readonly property real _start: Math.min(Math.min(front.value, back.value), root._length - root.dot)
+            readonly property real _end: Math.min(Math.max(front.value, back.value), root._length)
 
             to: Qt.rect(0, _start, root.dot, Math.max(root.dot, _end - _start))
             spring: null

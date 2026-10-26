@@ -9,6 +9,8 @@ Item {
     property bool present: implicitHeight > 0
     // How far its zone shows it, from 0 to 1.
     property real presence: 0
+    // Where its zone puts its place, from the zone's top.
+    property real offset: 0
     // Whether its content comes and goes on its own, so its zone only opens
     // and closes room for it instead of growing and fading it.
     property bool container: false

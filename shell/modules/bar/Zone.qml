@@ -273,6 +273,12 @@ Item {
 
             Binding {
                 target: place.item
+                property: "offset"
+                value: place.y
+            }
+
+            Binding {
+                target: place.item
                 property: "x"
                 value: Math.round((place.width - place._width) / 2)
             }
