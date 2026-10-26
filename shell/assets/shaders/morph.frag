@@ -86,6 +86,9 @@ void add(inout float blended, inout vec4 blendedColor, inout float reach, inout 
     vec2 joined = blend(blended, distance, min(origin.w, reach));
     blended = joined.x;
     blendedColor = mix(blendedColor, rows[3], joined.y);
+    // Inside the box it covers the boxes before it, as a later item covers an
+    // earlier one; the shares mix only where the boxes flow together.
+    blendedColor = mix(blendedColor, rows[3], clamp(0.5 - distance, 0.0, 1.0));
     reach = max(reach, origin.w);
 }
 
