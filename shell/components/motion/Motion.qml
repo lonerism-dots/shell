@@ -5,6 +5,8 @@ import QtQuick
 // A spring is a perceptual duration in seconds and a bounce, as SwiftUI's
 // Spring(duration:bounce:); see Spring.js.
 QtObject {
+    id: root
+
     // The steps of a Morph's stretch and blend.
     enum Strength {
         None,
@@ -21,6 +23,14 @@ QtObject {
     readonly property var snappy: ({ duration: 0.5, bounce: 0.15 })
     readonly property var bouncy: ({ duration: 0.5, bounce: 0.3 })
     readonly property var quick: ({ duration: 0.3, bounce: 0 }) // Not recommended.
+
+    // In seconds: how far a part of a motion ends behind another on the same
+    // spring.
+    readonly property real lag: 0.1
+
+    function behind(spring) {
+        return { duration: spring.duration + root.lag, bounce: spring.bounce };
+    }
 
     // --- STRETCH ---
 
