@@ -1,6 +1,6 @@
 #version 440
 
-// Up to five superellipse boxes drawn as one shape, flowing into each other
+// Up to twelve superellipse boxes drawn as one shape, flowing into each other
 // over the narrower of their blend bands. Each box is stretched about its
 // origin. In pixels of the item, from its top left.
 
@@ -15,23 +15,19 @@ layout(std140, binding = 0) uniform buf {
     vec4 color;
     // The exponent of the corner curve.
     float power;
-    // Per box: x, y, width and height; the stretch matrix's xx, xy and yy,
-    // inverted; the origin's x and y, the radius and the blend band's width.
-    vec4 rect0;
-    vec4 stretch0;
-    vec4 origin0;
-    vec4 rect1;
-    vec4 stretch1;
-    vec4 origin1;
-    vec4 rect2;
-    vec4 stretch2;
-    vec4 origin2;
-    vec4 rect3;
-    vec4 stretch3;
-    vec4 origin3;
-    vec4 rect4;
-    vec4 stretch4;
-    vec4 origin4;
+    // Per box, by row: rect; inverted stretch; origin, radius and blend band.
+    mat4 shape0;
+    mat4 shape1;
+    mat4 shape2;
+    mat4 shape3;
+    mat4 shape4;
+    mat4 shape5;
+    mat4 shape6;
+    mat4 shape7;
+    mat4 shape8;
+    mat4 shape9;
+    mat4 shape10;
+    mat4 shape11;
 };
 
 // Positive outside the box.
@@ -73,8 +69,11 @@ float blend(float a, float b, float band) {
 
 // Folds a box into the shapes that blend, `blended` with the widest band among
 // them in `reach`, or into those that do not, `solid`.
-void add(inout float blended, inout float reach, inout float solid, vec2 point, vec4 rect, vec4 stretch, vec4 origin) {
-    float distance = boxDistance(point, rect, stretch, origin);
+void add(inout float blended, inout float reach, inout float solid, vec2 point, mat4 shape) {
+    // A QML matrix arrives by column.
+    mat4 rows = transpose(shape);
+    vec4 origin = rows[2];
+    float distance = boxDistance(point, rows[0], rows[1], origin);
     if (origin.w <= 0.0) {
         solid = min(solid, distance);
         return;
@@ -89,11 +88,18 @@ void main() {
     float blended = 1e6;
     float reach = 0.0;
     float solid = 1e6;
-    add(blended, reach, solid, point, rect0, stretch0, origin0);
-    add(blended, reach, solid, point, rect1, stretch1, origin1);
-    add(blended, reach, solid, point, rect2, stretch2, origin2);
-    add(blended, reach, solid, point, rect3, stretch3, origin3);
-    add(blended, reach, solid, point, rect4, stretch4, origin4);
+    add(blended, reach, solid, point, shape0);
+    add(blended, reach, solid, point, shape1);
+    add(blended, reach, solid, point, shape2);
+    add(blended, reach, solid, point, shape3);
+    add(blended, reach, solid, point, shape4);
+    add(blended, reach, solid, point, shape5);
+    add(blended, reach, solid, point, shape6);
+    add(blended, reach, solid, point, shape7);
+    add(blended, reach, solid, point, shape8);
+    add(blended, reach, solid, point, shape9);
+    add(blended, reach, solid, point, shape10);
+    add(blended, reach, solid, point, shape11);
     float distance = min(blended, solid);
     // A blend or a stretch leaves the field no longer a distance in pixels, so
     // the edge is measured by how fast the field changes across a pixel.

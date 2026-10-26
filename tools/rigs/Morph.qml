@@ -4,12 +4,9 @@ import QtQuick
 import qs.components.motion
 import qs.components
 
-// Moves a shape 300 px, moves another one without a spring after a value, and
-// grows a third out of its parent's edge; prints the travel's overshoot and
-// widest stretch against the stretch its top speed asks for, how far the
-// springless one strays from its value, and the stretch of the growing shape,
-// which stays 1 while its origin holds still. On screen it stays open: drag the right circle, and
-// switch the blend with 0 to 3.
+// Prints a 300 px travel's overshoot and stretch, how far a springless shape
+// strays from its value, and the stretch of a shape growing from its edge. On
+// screen: drag the right circle, switch the blend with 0 to 3.
 Window {
     id: root
 

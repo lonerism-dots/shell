@@ -3,10 +3,8 @@ import qs.components
 import qs.components.motion
 import "motion/Spring.js" as Spring
 
-// Follows `to`, in the parent's coordinates, on `spring`, or at once without
-// one, and stretches along its motion as fast as `transformOrigin` moves. Up to four Morphs right inside
-// it are drawn with it as one shape and flow into each other as they near; its
-// other content does not stretch.
+// Follows `to` on `spring`, or at once without one, and stretches with the
+// speed of `transformOrigin`. Up to eleven Morphs inside it draw as one shape.
 Item {
     id: root
 
@@ -24,8 +22,8 @@ Item {
     readonly property bool settled: !root._moving
 
     readonly property bool _morph: true
-    readonly property bool _joinedToParent: root.parent?._morph === true
-    readonly property list<Item> _joined: Array.from(root.children).filter(child => child._morph === true).slice(0, 4)
+    readonly property bool _joinedToParent: root.parent?._joined?.includes(root) ?? false
+    readonly property list<Item> _joined: Array.from(root.children).filter(child => child._morph === true).slice(0, 11)
 
     // x, y, width and height, and their velocities.
     property var _at: [0, 0, 0, 0]
@@ -181,26 +179,24 @@ Item {
         }
     }
 
-    // The matrix inverted, for the shader to map a point back onto the box.
-    function _inverse(matrix) {
-        const determinant = matrix[0] * matrix[2] - matrix[1] * matrix[1];
-        return Qt.vector4d(matrix[2] / determinant, -matrix[1] / determinant, matrix[0] / determinant, 0);
-    }
-
     readonly property real _band: Motion.blend[root.blend] * Math.min(root.width, root.height)
 
     function _rect(item) {
         return item === root ? Qt.rect(0, 0, root.width, root.height) : Qt.rect(item.x, item.y, item.width, item.height);
     }
 
-    function _box(item) {
+    // By row: rect; inverted stretch; origin, radius and blend band.
+    function _pack(item) {
+        if (!item)
+            return Qt.matrix4x4(0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         const rect = root._rect(item);
-        return Qt.vector4d(rect.x - canvas.x, rect.y - canvas.y, rect.width, rect.height);
-    }
-
-    function _form(item) {
-        const rect = root._rect(item);
-        return Qt.vector4d(rect.x + item._origin.x * rect.width - canvas.x, rect.y + item._origin.y * rect.height - canvas.y, item.radius, item._band);
+        const matrix = item._matrix;
+        const determinant = matrix[0] * matrix[2] - matrix[1] * matrix[1];
+        return Qt.matrix4x4(
+            rect.x - canvas.x, rect.y - canvas.y, rect.width, rect.height,
+            matrix[2] / determinant, -matrix[1] / determinant, matrix[0] / determinant, 0,
+            rect.x + item._origin.x * rect.width - canvas.x, rect.y + item._origin.y * rect.height - canvas.y, item.radius, item._band,
+            0, 0, 0, 0);
     }
 
     ShaderEffect {
@@ -234,22 +230,18 @@ Item {
         readonly property vector2d size: Qt.vector2d(canvas.width, canvas.height)
         readonly property color color: root.color
         readonly property real power: root.power
-
-        readonly property vector4d rect0: root._box(root)
-        readonly property vector4d stretch0: root._inverse(root._matrix)
-        readonly property vector4d origin0: root._form(root)
-        readonly property vector4d rect1: root._joined.length > 0 ? root._box(root._joined[0]) : Qt.vector4d(0, 0, 0, 0)
-        readonly property vector4d stretch1: root._joined.length > 0 ? root._inverse(root._joined[0]._matrix) : Qt.vector4d(1, 0, 1, 0)
-        readonly property vector4d origin1: root._joined.length > 0 ? root._form(root._joined[0]) : Qt.vector4d(0, 0, 0, 0)
-        readonly property vector4d rect2: root._joined.length > 1 ? root._box(root._joined[1]) : Qt.vector4d(0, 0, 0, 0)
-        readonly property vector4d stretch2: root._joined.length > 1 ? root._inverse(root._joined[1]._matrix) : Qt.vector4d(1, 0, 1, 0)
-        readonly property vector4d origin2: root._joined.length > 1 ? root._form(root._joined[1]) : Qt.vector4d(0, 0, 0, 0)
-        readonly property vector4d rect3: root._joined.length > 2 ? root._box(root._joined[2]) : Qt.vector4d(0, 0, 0, 0)
-        readonly property vector4d stretch3: root._joined.length > 2 ? root._inverse(root._joined[2]._matrix) : Qt.vector4d(1, 0, 1, 0)
-        readonly property vector4d origin3: root._joined.length > 2 ? root._form(root._joined[2]) : Qt.vector4d(0, 0, 0, 0)
-        readonly property vector4d rect4: root._joined.length > 3 ? root._box(root._joined[3]) : Qt.vector4d(0, 0, 0, 0)
-        readonly property vector4d stretch4: root._joined.length > 3 ? root._inverse(root._joined[3]._matrix) : Qt.vector4d(1, 0, 1, 0)
-        readonly property vector4d origin4: root._joined.length > 3 ? root._form(root._joined[3]) : Qt.vector4d(0, 0, 0, 0)
+        readonly property matrix4x4 shape0: root._pack(canvas._shapes[0])
+        readonly property matrix4x4 shape1: root._pack(canvas._shapes[1])
+        readonly property matrix4x4 shape2: root._pack(canvas._shapes[2])
+        readonly property matrix4x4 shape3: root._pack(canvas._shapes[3])
+        readonly property matrix4x4 shape4: root._pack(canvas._shapes[4])
+        readonly property matrix4x4 shape5: root._pack(canvas._shapes[5])
+        readonly property matrix4x4 shape6: root._pack(canvas._shapes[6])
+        readonly property matrix4x4 shape7: root._pack(canvas._shapes[7])
+        readonly property matrix4x4 shape8: root._pack(canvas._shapes[8])
+        readonly property matrix4x4 shape9: root._pack(canvas._shapes[9])
+        readonly property matrix4x4 shape10: root._pack(canvas._shapes[10])
+        readonly property matrix4x4 shape11: root._pack(canvas._shapes[11])
 
         fragmentShader: Qt.resolvedUrl("../assets/shaders/morph.frag.qsb")
     }
