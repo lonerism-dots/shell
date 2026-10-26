@@ -12,6 +12,9 @@ BarItem {
     id: root
 
     readonly property int size: root.available
+    // The glyphs' live area at this size: Material Symbols draw within 20 of
+    // their 24. The margin rounds half down, so a tie gives the larger icon.
+    readonly property int _margin: Math.ceil(root.size * 2 / 24 - 0.5)
     readonly property int gap: Appearance.spacing.inside
     readonly property bool monochrome: Config.values.tray?.monochrome ?? false
 
@@ -104,31 +107,38 @@ BarItem {
             scale: Math.max(root.bar.absentShare, place.room)
             opacity: Math.max(0, (place.room - root.bar.absentShare) / (1 - root.bar.absentShare))
 
-            Image {
-                id: picture
+            Item {
+                x: root._margin
+                y: root._margin
+                width: root.size - 2 * root._margin
+                height: width
 
-                anchors.fill: parent
-                source: place.item.icon
-                sourceSize: Qt.size(root.size, root.size)
-                visible: !root.monochrome
-            }
+                Image {
+                    id: picture
 
-            Rectangle {
-                id: fill
+                    anchors.fill: parent
+                    source: place.item.icon
+                    sourceSize: Qt.size(parent.width, parent.height)
+                    visible: !root.monochrome
+                }
 
-                anchors.fill: parent
-                color: Theme.content.secondary
-                visible: false
-            }
+                Rectangle {
+                    id: fill
 
-            MultiEffect {
-                anchors.fill: parent
-                visible: root.monochrome
-                source: fill
-                maskEnabled: true
-                maskSource: picture
-                maskThresholdMin: 0.5
-                maskSpreadAtMin: 1
+                    anchors.fill: parent
+                    color: Theme.content.secondary
+                    visible: false
+                }
+
+                MultiEffect {
+                    anchors.fill: parent
+                    visible: root.monochrome
+                    source: fill
+                    maskEnabled: true
+                    maskSource: picture
+                    maskThresholdMin: 0.5
+                    maskSpreadAtMin: 1
+                }
             }
 
             MouseArea {
