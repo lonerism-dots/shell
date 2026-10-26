@@ -8,6 +8,8 @@ import Lonerism
 Singleton {
     id: root
 
+    // The person's lonerism directory, such as ~/.config/lonerism.
+    readonly property string directory: String(Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/lonerism"
     readonly property var values: backend.values
     // default/config.toml alone.
     readonly property var defaults: backend.defaults
@@ -24,7 +26,7 @@ Singleton {
             "corners.elements": 0.0,
             "surface.opacity": 0.0
         })
-        userPath: String(Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/lonerism/config.toml"
+        userPath: root.directory + "/config.toml"
 
         onProblemsChanged: {
             for (const problem of problems) {

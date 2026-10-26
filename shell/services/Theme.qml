@@ -65,7 +65,7 @@ Singleton {
         id: backend
 
         directories: [
-            String(Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/lonerism/themes",
+            Config.directory + "/themes",
             Quickshell.shellDir + "/../default/themes"
         ]
         name: Config.values.theme?.name ?? ""
