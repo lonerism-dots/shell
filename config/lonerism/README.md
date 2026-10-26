@@ -50,4 +50,4 @@ The clock in the panel writes the hours and the minutes, a line each, and below 
 
 ### `[workspaces.dots]`
 
-- `animation` — how the mark of the workspace in use moves to another: `"worm"` crawls from the old place to the new one, its leading end first; `"expand"` shrinks the old place back to a dot while the new one grows.
+- `animation` — how the mark of the workspace in use moves to another: `"caterpillar"` crawls from the old place to the new one, its leading end first, swallowing the places on its way and leaving them behind; `"expand"` shrinks the old place back to a dot while the new one grows.

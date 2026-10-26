@@ -74,8 +74,8 @@ BarItem {
         to: root._ids.length > 0 ? root._ids.length * root._step - root.gap + root._extra : 0
     }
 
-    // The mark's ends for "worm": the front leads to the far end of the new
-    // place, the back follows to the near one.
+    // The mark's ends for "caterpillar": the front leads to the far end of the
+    // new place, the back follows to the near one.
     Animatable {
         id: front
 
