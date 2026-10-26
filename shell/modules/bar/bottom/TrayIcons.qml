@@ -47,6 +47,7 @@ BarItem {
 
     property bool _ready: false
 
+    present: root._icons.some(icon => !icon.going)
     implicitWidth: root._icons.length > 0 ? root.size : 0
     implicitHeight: {
         let most = 0;

@@ -59,6 +59,7 @@ BarItem {
         return index * root._step + (index > root._active || (index === root._active && root._cameDown) ? root._extra : 0);
     }
 
+    present: root.shown > 0 && root._ids.length > 0
     implicitWidth: root.shown > 0 ? root.available : 0
     implicitHeight: Math.max(0, length.value)
 

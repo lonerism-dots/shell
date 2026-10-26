@@ -57,7 +57,7 @@ Item {
             required property int index
 
             readonly property BarItem item: root.items[place.index]
-            readonly property bool present: place.item.implicitHeight > 0
+            readonly property bool present: place.item.present
             property real extent: 0
             property real _width: 0
             // From 0 to 1; the places after it stand on it and move with it.
@@ -69,10 +69,11 @@ Item {
                 to: place.present ? 1 : 0
             }
 
-            // Only a whole size is kept: a going item may give up its width and
-            // its height one after the other.
+            // Only a whole size is kept, and only while the item means to show:
+            // a going one may give up its width and its height one after the
+            // other, or shrink on a spring of its own.
             function _keep() {
-                if (place.item.implicitHeight > 0 && place.item.implicitWidth > 0) {
+                if (place.present && place.item.implicitHeight > 0 && place.item.implicitWidth > 0) {
                     place.extent = place.item.implicitHeight;
                     place._width = place.item.implicitWidth;
                 }
