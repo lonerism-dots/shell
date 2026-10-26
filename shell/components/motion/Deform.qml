@@ -1,8 +1,6 @@
 import QtQuick
 import qs.components.motion
 
-// Stretches along `velocity` and shrinks across it about the center, by its
-// speed in its own length along the motion a second.
 Item {
     id: root
 

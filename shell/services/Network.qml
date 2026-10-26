@@ -4,8 +4,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Networking
 
-// The connection the shell shows: wired before wifi, the strength of the wifi
-// network in use and whether the connection reaches the internet.
 Singleton {
     id: root
 

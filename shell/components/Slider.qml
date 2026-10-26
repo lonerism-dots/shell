@@ -7,10 +7,6 @@ import qs.components.motion.presets
 import qs.services
 import qs.utils
 
-// A value from 0 at the bottom to 1 at the top: a dot on a bar filled below
-// it, in the colors of the active and the other workspaces. A press anywhere
-// takes the dot, which follows the pointer on a spring; let go, it glides on
-// and slows. `moved` gives every value it is taken or glides to.
 // #TODO (osd): turn the value with the wheel, together with the OSD.
 Item {
     id: root
@@ -110,7 +106,6 @@ Item {
             color: Theme.content.tertiary
         }
 
-        // The bar itself up to the value's share of its length.
         Item {
             clip: true
             y: (1 - root._clamp(root._shown)) * root.height

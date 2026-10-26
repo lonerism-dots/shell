@@ -4,7 +4,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Services.UPower
 
-// The power profile power-profiles-daemon keeps.
 // #Warning: Quickshell tells no absence of the daemon; without it `profile`
 // reads as "balanced".
 Singleton {

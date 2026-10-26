@@ -4,7 +4,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Bluetooth as Bluez
 
-// The default Bluetooth adapter and whether a device is connected through it.
 Singleton {
     id: root
 

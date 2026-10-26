@@ -5,31 +5,24 @@ import Quickshell
 import Lonerism
 import qs.services
 
-// The theme `[theme] name` in config.toml names, as color roles. A theme in
-// ~/.config/lonerism/themes hides a shipped one of the same id. Each problem
-// with a theme is logged once.
+// A theme of the person's hides a shipped one of the same id.
 Singleton {
     id: root
 
-    // The id of the theme in force.
     readonly property string current: backend.current
     // "light" or "dark".
     readonly property string scheme: backend.scheme
     // Each one { id, name, version, scheme }.
     readonly property var themes: backend.themes
 
-    // The fill of the shell's surface.
     readonly property color surface: backend.colors.surface ?? "transparent"
-    // Text and icons, by emphasis.
     readonly property Content content: Content {}
-    // Fills behind an element in each state.
     readonly property Backdrop backdrop: Backdrop {}
     // The rare color for the one thing that matters most in a place.
     readonly property Pair accent: Pair {
         fill: backend.colors.accent ?? "transparent"
         content: backend.colors.accentContent ?? "transparent"
     }
-    // Failures and warnings that need attention.
     readonly property Pair critical: Pair {
         fill: backend.colors.critical ?? "transparent"
         content: backend.colors.criticalContent ?? "transparent"
@@ -47,7 +40,6 @@ Singleton {
         readonly property color active: backend.colors.backdropActive ?? "transparent"
     }
 
-    // A fill and the text and icons drawn on it.
     component Pair: QtObject {
         required property color fill
         required property color content

@@ -3,13 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.components.motion
 
-// Shows `value` through `delegate`, which takes it as `required property var
-// value`. A new `key` brings the value in as a new copy, sharpening, fading in
-// and growing from Physics.changeScale, while the one before leaves the same
-// way back, each on a Physics.presence spring of its own; under the same
-// key the value changes in place. The value is its own key unless one is
-// given. As large as the newest copy, with every copy centered in it, or along
-// its start with `alignment` Qt.AlignLeft.
+// `delegate` takes the value as `required property var value`.
 Item {
     id: root
 

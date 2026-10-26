@@ -3,9 +3,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.components.motion
 
-// Moves at 2000 px/s to the right for 300 ms and stops at once; prints the
-// widest stretch while moving, the narrowest squash after the stop, and when
-// the shape comes to rest.
+// Moves at 2000 px/s for 300 ms and stops; prints the widest stretch, the
+// narrowest squash and when it rests.
 Window {
     id: root
 

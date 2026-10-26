@@ -2,9 +2,7 @@ pragma Singleton
 
 import QtQuick
 
-// The only place motion numbers are written. A spring is a stiffness for a
-// unit mass, in 1/s², and a damping ratio: 1 stops without overshoot, less
-// overshoots.
+// A spring is a stiffness for a unit mass, in 1/s², and a damping ratio.
 QtObject {
     id: root
 
@@ -37,8 +35,6 @@ QtObject {
 
     // --- GROWTH ---
 
-    // A shape that changes its length in place: defaultSpatial's pace, damped
-    // below 1 so it overshoots and settles with a wobble.
     readonly property var growth: ({ stiffness: root.defaultSpatial.stiffness, dampingRatio: 0.6 })
 
     // --- PRESENCE ---
@@ -52,7 +48,6 @@ QtObject {
 
     // --- GRAB ---
 
-    // Damped below 1, so what is let go of shrinks past its size and settles.
     readonly property var grab: ({ stiffness: root.defaultSpatial.stiffness, dampingRatio: 0.6 })
     readonly property real grabScale: 1.3
     readonly property real grabOpacity: 0.75
@@ -65,9 +60,8 @@ QtObject {
 
     // --- INERTIA ---
 
-    // How fast a thrown value loses its velocity, in 1/s, by Strength: the
-    // velocity falls by e^(-friction · t), and the value glides
-    // velocity / friction.
+    // In 1/s, by Strength: the velocity falls by e^(-friction · t), and a
+    // thrown value glides velocity / friction.
     readonly property list<real> friction: [24, 12, 6]
 
     // --- DEFORMATION ---

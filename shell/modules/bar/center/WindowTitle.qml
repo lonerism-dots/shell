@@ -7,10 +7,6 @@ import qs.components.motion.presets
 import qs.modules.bar
 import qs.services
 
-// The focused window's title, or user@host without a focused window, read from
-// the bottom up and cut short at maxLength. Another window comes in through
-// Change, while a window's own new title changes in place. Its place takes the
-// new length at once, and the line follows on a spring, centered in it.
 BarItem {
     id: root
 

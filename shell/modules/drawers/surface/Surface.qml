@@ -2,9 +2,7 @@ import QtQuick
 import qs.components
 import qs.services
 
-// The shape of the surface, drawn by assets/shaders/surface.frag. The corners
-// of its opening take their curve from the compositor's window corners and
-// gaps.
+// Drawn by assets/shaders/surface.frag.
 ShaderEffect {
     id: root
 
@@ -12,7 +10,6 @@ ShaderEffect {
     // left.
     required property vector4d edges
 
-    // The gap assumed while the compositor does not tell its own.
     readonly property int assumedGap: 8
 
     readonly property vector2d size: Qt.vector2d(root.width, root.height)

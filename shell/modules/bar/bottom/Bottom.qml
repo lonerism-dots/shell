@@ -1,7 +1,7 @@
 import QtQuick
 import qs.modules.bar
 
-// From the bottom edge up, in the order written: the first is the lowest.
+// The first written is the lowest.
 Zone {
     origin: "bottom"
 

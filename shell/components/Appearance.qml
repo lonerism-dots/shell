@@ -3,15 +3,12 @@ pragma Singleton
 import QtQuick
 import qs.services
 
-// The design language's shared values. Lengths are logical pixels, times
-// `scale`.
+// Lengths are logical pixels, times `scale`.
 QtObject {
     id: root
 
     // --- SCALE ---
 
-    // `[shell] scale`: the size of the whole shell beside everything else on
-    // the screen. A value outside minScale to maxScale is reported and 1 holds.
     readonly property real minScale: 0.5
     readonly property real maxScale: 2
     readonly property var _scale: Config.values.shell?.scale
@@ -22,22 +19,17 @@ QtObject {
         return typeof value === "number" && value >= root.minScale && value <= root.maxScale;
     }
 
-    // `length` times `scale`, in whole pixels.
     function scaled(length) {
         return Math.round(length * root.scale);
     }
 
     // --- SHAPE ---
 
-    // The corners of the shell's elements: by `[corners] elements`, a share of
-    // the compositor's window corner, so square windows give a square shell.
     readonly property Corners corner: Corners {}
 
     component Corners: QtObject {
         id: corner
 
-        // The window corner and exponent assumed while the compositor does
-        // not tell its own.
         readonly property int assumedRadius: 20
         readonly property real assumedPower: 2
 
@@ -45,10 +37,9 @@ QtObject {
         // 2 draws a quarter circle, more draws a squarer corner.
         readonly property real power: Compositor.windowRoundingPower >= 0 ? Compositor.windowRoundingPower : corner.assumedPower
 
-        // An element's radius for `[corners] elements = "auto"`.
         readonly property real elementShare: 0.3
         readonly property var _element: Config.values.corners?.elements
-        // "round" rounds an element fully: Box draws at most half its side.
+        // Box draws at most half its side, so "round" rounds fully.
         readonly property int element: typeof corner._element === "number" ? Math.round(corner._element) : corner._element === "round" ? 1 << 30 : Math.round(corner.windowRadius * corner.elementShare)
     }
 
@@ -57,9 +48,7 @@ QtObject {
     readonly property Spacing spacing: Spacing {}
 
     component Spacing: QtObject {
-        // Inside an element, such as between its icon and its text.
         readonly property int inside: root.scaled(4)
-        // Between neighbouring elements.
         readonly property int between: root.scaled(8)
     }
 
@@ -83,7 +72,7 @@ QtObject {
         readonly property int regular: 400
     }
 
-    // One step of each scale; `color` is a role of Theme.content.
+    // `color` is a role of Theme.content.
     component TextStyle: QtObject {
         required property int size
         required property int weight
@@ -100,7 +89,7 @@ QtObject {
         readonly property int lightGrade: 0
     }
 
-    // One weight of Appearance.type.weight, so an icon's lines match the text
+    // `weight` is one of Appearance.type.weight, so its lines match the text
     // beside it; `color` is a role of Theme.content.
     component IconStyle: QtObject {
         required property int size

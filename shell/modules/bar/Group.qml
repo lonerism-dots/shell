@@ -2,18 +2,12 @@ import QtQuick
 import qs.components
 import qs.services
 
-// A zone on a backdrop, as wide as the width it is given: its items get that
-// width less a step on each side, and come and go from its center. The
-// backdrop is as long as the items are now. With no item that takes place, it
-// takes none.
 BarItem {
     id: root
 
     default property alias items: zone.items
 
-    // Between the backdrop's sides and the items.
     readonly property int inset: Appearance.spacing.inside
-    // Between the backdrop's ends and the first and last items.
     readonly property int padding: Appearance.spacing.between
     readonly property bool _empty: zone.implicitHeight === 0
 

@@ -3,9 +3,6 @@ import qs.components
 import qs.components.motion
 import qs.services
 
-// A Material Symbols Rounded glyph by its name, such as "wifi", in an
-// Appearance.IconStyle. `filled` moves the fill along Physics.defaultEffects;
-// the optical size follows the size.
 Text {
     id: root
 
@@ -13,10 +10,8 @@ Text {
     required property Appearance.IconStyle style
     property bool filled: false
 
-    // #HACK: Qt 6.12 breaks the outlines of a Material Symbols glyph from a
-    // fill of about 0.997 on, with every render type, where Pango draws it
-    // whole; up to 0.995 it draws it whole too. The fill stops short of 1
-    // until Qt draws the full fill.
+    // #HACK: Qt 6.12 breaks a Material Symbols glyph's outlines from a fill of
+    // about 0.997 on; goes once Qt draws the full fill.
     readonly property real _fullFill: 0.99
 
     visible: Appearance.iconsPresent

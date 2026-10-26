@@ -1,9 +1,6 @@
 import QtQuick
 
-// Turns one rectangle into another: at progress 0 the item has the position,
-// size and corner radius of `from`, at 1 those of `to`. Progress past 1 goes
-// beyond `to`. `from` and `to` are in the parent's coordinates; `radius` is for
-// whatever draws the shape.
+// `from` and `to` are in the parent's coordinates.
 Item {
     id: root
 

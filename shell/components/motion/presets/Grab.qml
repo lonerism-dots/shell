@@ -4,12 +4,6 @@ import QtQuick
 import QtQuick.Effects
 import qs.components.motion
 
-// What a person holds: while `held` it grows to Physics.grabScale and turns
-// translucent to Physics.grabOpacity over a blurred copy of `under`, on one
-// spring, and it stretches with `velocity`. Its content goes in
-// `contentItem`, which fills it, and its shape bounds the copy. While it is
-// held, `under` is drawn here with a hole of that shape, so only the copy
-// shows through it.
 Item {
     id: root
 
@@ -34,7 +28,6 @@ Item {
         return root.mapFromItem(root.under, 0, 0);
     }
 
-    // The part of `under` the grown item and its room cover, about its center.
     function _covered(x, y, width, height, scale) {
         const roomWidth = (width + 2 * root._room) * scale;
         const roomHeight = (height + 2 * root._room) * scale;
@@ -75,8 +68,6 @@ Item {
         }
     }
 
-    // The shape as the item draws it, grown and stretched, over the area of
-    // `under`.
     Item {
         id: holeShape
 

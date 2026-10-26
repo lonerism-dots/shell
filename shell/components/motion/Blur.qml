@@ -4,9 +4,6 @@ import QtQuick
 import QtQuick.Effects
 import qs.components.motion
 
-// Brings the item into focus: at progress 0 its edges fade over the share of
-// `extent` its `strength` gives, at 1 it is sharp. Progress beyond 0..1 is
-// ignored. A `mask` keeps the item only where the mask is opaque.
 Item {
     id: root
 

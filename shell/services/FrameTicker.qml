@@ -2,9 +2,8 @@ pragma Singleton
 
 import QtQuick
 
-// One frame step for every moving driver: a driver that sets off between two
-// frames takes its first step on the next one, together with the drivers
-// already moving. Runs only while at least one driver has joined.
+// One tick for every driver, so one that sets off between two frames steps
+// together with those already moving.
 QtObject {
     id: root
 

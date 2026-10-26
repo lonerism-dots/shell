@@ -2,7 +2,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 
-// Reserves `size` along one edge of its screen and draws nothing.
 PanelWindow {
     id: root
 

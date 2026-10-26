@@ -5,8 +5,6 @@ import qs.modules.bar
 import qs.modules.drawers.surface
 import qs.services
 
-// The whole screen, see-through, taking input only where the surface is, and
-// none under a fullscreen window, which keeps every click.
 PanelWindow {
     id: root
 
@@ -15,9 +13,8 @@ PanelWindow {
     required property int frame
 
     readonly property string layerNamespace: "lonerism-drawers"
-    // Below the surface's alpha, so the compositor blurs under the pixels the
-    // surface covers whole and not under those along its smoothed edges,
-    // which it covers only in part.
+    // Below the surface's alpha, so the compositor does not blur under its
+    // antialiased edge.
     readonly property real blurMargin: 0.03
     readonly property bool _blur: Config.values.surface?.blur ?? true
     readonly property real _blurAlpha: Math.max(0, surface.color.a - root.blurMargin)

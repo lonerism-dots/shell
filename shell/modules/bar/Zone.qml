@@ -4,14 +4,6 @@ import QtQuick
 import qs.components
 import qs.components.motion.presets
 
-// Lays its items out in a column from `origin`, in the order they are written:
-// "top" from its top edge down, "bottom" from its bottom edge up, "center" top
-// down, for whatever centers the zone. Each item is centered across it and
-// gets the same `available` and `screenName`. An item with no height takes no
-// place: it comes and goes through Presence, out of the place a step toward
-// the origin, one after another outward from the origin. A going item keeps
-// drawing until it is gone. `implicitHeight` is the length with every item in
-// its place, `length` the length now.
 Item {
     id: root
 
@@ -22,7 +14,7 @@ Item {
     property int spacing: Appearance.spacing.between
     default property list<BarItem> items
 
-    // Less the spacing after the last place, as far as any place is there.
+    // Less the spacing after the last place, by how far a place is there.
     readonly property real length: Math.max(0, root._start(places.count, false) - root.spacing * root._most())
 
     function _most() {
@@ -32,9 +24,6 @@ Item {
         return most;
     }
 
-    // Where place `index` starts, counted from the origin's end for "bottom":
-    // each place before it as long as it is now and as far as it is there, or,
-    // with `settled`, as it will stand.
     function _start(index, settled) {
         let start = 0;
         for (let other = 0; other < index; other++) {
@@ -45,8 +34,6 @@ Item {
         return start;
     }
 
-    // -1 for a place that settles above the center of a "center" zone, 1 below
-    // it, 0 on it; -1 for "bottom", 1 for "top": the way from the origin to it.
     function _side(index) {
         if (root.origin === "top")
             return 1;
@@ -59,7 +46,6 @@ Item {
         return middle < length / 2 - 0.5 ? -1 : middle > length / 2 + 0.5 ? 1 : 0;
     }
 
-    // The nearest place from `index` along `step` that `wanted` picks, or null.
     function _nearest(index, step, wanted) {
         for (let other = index + step; other >= 0 && other < places.count; other += step) {
             const place = places.itemAt(other);
@@ -69,9 +55,8 @@ Item {
         return null;
     }
 
-    // A coming place follows the nearest one toward the origin that is there or
-    // coming; a going one follows the nearest one away from it that is going.
-    // A place already there or already gone follows none.
+    // A coming place follows the nearest one toward the origin, a going one
+    // the nearest going one away from it.
     function _target(index) {
         const place = places.itemAt(index);
         if (!place)
@@ -114,8 +99,8 @@ Item {
             property real _width: 0
             readonly property real presence: shown.progress
 
-            // Only a whole size is kept: an item that goes may give up its width
-            // and its height one after the other.
+            // Only a whole size is kept: a going item may give up its width and
+            // its height one after the other.
             function _keep() {
                 if (place.item.implicitHeight > 0 && place.item.implicitWidth > 0) {
                     place.extent = place.item.implicitHeight;

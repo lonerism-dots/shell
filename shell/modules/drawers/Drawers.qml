@@ -5,14 +5,10 @@ import Quickshell
 import qs.components
 import qs.services
 
-// One surface on every screen, and the panel and frame it keeps windows out
-// of.
 Variants {
     id: root
 
     readonly property int panelWidth: Appearance.scaled(40)
-    // `[surface] frameWidth`, from 0 to the panel's width; another value is
-    // reported and the default holds.
     readonly property var _frameWidth: Config.values.surface?.frameWidth
     readonly property int frame: Appearance.scaled(root._isFrameWidth(root._frameWidth) ? root._frameWidth : Config.defaults.surface?.frameWidth ?? 0)
 

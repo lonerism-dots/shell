@@ -3,9 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// The time and the date as the clock shows them, a line each, by the keys of
-// `[clock]` in config.toml. Names of days and months follow the system's
-// language.
+// Names of days and months follow the system's language.
 Singleton {
     id: root
 
@@ -13,11 +11,8 @@ Singleton {
     readonly property bool _seconds: Config.values.clock?.seconds ?? false
     readonly property bool _twelveHour: Config.values.clock?.twelveHour ?? false
 
-    // Hours, minutes, then the seconds, am or pm and the day of the month when
-    // the keys ask for them.
     // #Error: after a reload the log may have "Unable to assign [undefined]"
-    // here, as at every binding on Config.values; what leaves Config.values
-    // undefined then is not known.
+    // here, as at every binding on Config.values; the cause is not known.
     readonly property list<string> lines: [
         Qt.formatDateTime(clock.date, root._twelveHour ? "h" : "HH"),
         Qt.formatDateTime(clock.date, "mm"),

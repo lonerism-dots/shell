@@ -4,7 +4,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Services.SystemTray
 
-// The applications in the system tray, and what a click on one asks of it.
 Singleton {
     id: root
 

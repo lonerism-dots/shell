@@ -4,9 +4,7 @@ import QtQuick
 import Quickshell
 import Lonerism
 
-// The person's ~/.config/lonerism/config.toml over default/config.toml, as one
-// tree of values that follows both files. Each problem with the person's file
-// is logged once.
+// The person's config.toml over default/config.toml.
 Singleton {
     id: root
 

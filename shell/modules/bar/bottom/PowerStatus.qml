@@ -3,8 +3,6 @@ import qs.components
 import qs.modules.bar
 import qs.services
 
-// The power profile as an icon as wide as it is given: a leaf for saving
-// power, scales for balance, a gauge for performance.
 BarItem {
     id: root
 

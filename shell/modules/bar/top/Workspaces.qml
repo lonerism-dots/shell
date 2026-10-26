@@ -8,37 +8,20 @@ import qs.modules.bar
 import qs.services
 import qs.utils
 
-// A screen's workspaces in groups of `[workspaces] shown`: 1 to shown, then
-// shown + 1 to 2 shown and on, up to `total` when it is above 0, showing the
-// group that holds the active one. Every workspace is a muted dot, one under
-// another, sized by the width it is given; the active one is a pill as long as
-// two dots, which pushes the others aside. A dot comes and goes through
-// Presence, out of and into the place of the one before it; the column's
-// length follows. A click on a dot focuses its workspace.
-// `[workspaces.dots] animation` picks how the pill moves: "worm" crawls to the
-// new place, its leading end first; "expand" shrinks the old place back to a
-// dot as the new one grows into the pill, on one spring each, so the column
-// keeps its length.
 BarItem {
     id: root
 
-    // The place of a dot, as a share of the width given; an inactive one is
-    // drawn smaller inside it.
+    // Of the width given.
     readonly property real dotShare: 10 / 16
     readonly property int dot: Pixels.fit(root.available * root.dotShare, root.available)
-    // The ring between an inactive dot and its place, as a share of the place,
-    // in whole pixels and at least one; the same on every side, so the dot
-    // keeps the place's parity and stays centered and round.
+    // Of the place; whole and equal on every side, so the dot stays centered.
     readonly property real ringShare: 0.1
     readonly property int _ring: Math.max(1, Math.round(root.dot * root.ringShare))
     readonly property int _inactive: root.dot - 2 * root._ring
-    // Between neighbouring places.
     readonly property int gap: Appearance.spacing.inside
-    // Two dots and the gap between them.
     readonly property int pill: 2 * root.dot + root.gap
     readonly property int _step: root.dot + root.gap
 
-    // Nothing for any other `[workspaces] style`.
     readonly property int shown: Config.values.workspaces?.style === "dots" ? Math.max(0, Config.values.workspaces?.shown ?? 0) : 0
     // 0 for no limit.
     readonly property int total: Config.values.workspaces?.total ?? 0
@@ -48,11 +31,9 @@ BarItem {
     readonly property int _first: root.shown > 0 ? Math.floor((root._activeId - 1) / root.shown) * root.shown : 0
     // The active one stays in view beyond `total`.
     readonly property int _last: root.total > 0 ? Math.min(root._first + root.shown, Math.max(root.total, root._activeId)) : root._first + root.shown
-    // The workspaces in view, top to bottom.
     readonly property var _ids: Array.from({ length: root._last - root._first }, (_, index) => root._first + index + 1)
     readonly property int _active: root._ids.indexOf(root._activeId)
 
-    // Where place `index` starts while the pill stands at `active`.
     function _top(index, active) {
         return index * root._step + (index > active ? root.pill - root.dot : 0);
     }
@@ -137,10 +118,8 @@ BarItem {
                     growth.jump();
                 }
 
-                // A place that comes after the active one follows the one before
-                // it, and one that goes follows the one after it, so they come
-                // top down and go bottom up, one after another. The active
-                // place and those before it come at once, with the pill.
+                // Past the active place, each comes after the one above it and
+                // goes after the one below it.
                 Presence {
                     id: arrival
 
@@ -188,8 +167,6 @@ BarItem {
         }
     }
 
-    // Where place `index` starts, each place before it as long as it is now and
-    // as far as it is there.
     function _placeTop(index) {
         let top = 0;
         for (let other = 0; other < index; other++) {

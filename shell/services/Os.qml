@@ -5,8 +5,7 @@ import Quickshell
 import Quickshell.Io
 import Lonerism
 
-// The operating system, as /etc/os-release names it, the machine's host name
-// as the kernel has it when the shell starts, and the user.
+// The host name is read once, when the shell starts.
 Singleton {
     id: root
 

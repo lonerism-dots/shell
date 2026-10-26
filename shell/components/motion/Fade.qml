@@ -1,8 +1,5 @@
 import QtQuick
 
-// Fades the item in: at progress 0 its opacity is `from`, at 1 it is fully
-// visible. Progress beyond 0..1 is ignored, because an item cannot be more than
-// fully visible.
 Item {
     id: root
 

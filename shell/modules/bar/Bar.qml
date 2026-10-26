@@ -4,20 +4,13 @@ import qs.modules.bar.top
 import qs.modules.bar.center
 import qs.modules.bar.bottom
 
-// The panel's three zones: one from its top, one in its middle, one from its
-// bottom, each a step from the panel's sides. The middle and bottom zones
-// stand by the length they have now.
 Item {
     id: root
 
-    // The frame along the screen's top and bottom edges.
     required property int frame
     required property string screenName
 
-    // Between the screen's ends and the zones that start at them: the frame,
-    // then a step inside it.
     readonly property int padding: root.frame + Appearance.spacing.between
-    // The width every zone gives its items.
     readonly property int available: root.width - 2 * Appearance.spacing.between
 
     Top {

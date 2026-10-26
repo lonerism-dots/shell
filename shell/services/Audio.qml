@@ -4,7 +4,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Services.Pipewire
 
-// The volume of PipeWire's default output.
 Singleton {
     id: root
 

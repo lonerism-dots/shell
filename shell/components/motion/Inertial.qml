@@ -2,10 +2,6 @@ import QtQuick
 import qs.components.motion
 import qs.services
 
-// Carries `value` at the velocity it was thrown with and slows it by the
-// Physics.friction of `strength`. A value that reaches `minimum` or
-// `maximum`, or is thrown from beyond one, goes on along `stopSpec` toward
-// that stop, with the velocity it has there.
 QtObject {
     id: root
 
@@ -33,7 +29,6 @@ QtObject {
             root._hitStop();
     }
 
-    // At once, without motion; also where a dragged value stands.
     function jump(to) {
         root._stopped = false;
         root._value = to;

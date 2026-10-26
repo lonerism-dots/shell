@@ -8,12 +8,6 @@ import qs.components.motion.presets
 import qs.modules.bar
 import qs.services
 
-// The tray's applications as icons in a column, each as wide as it is given,
-// in their own colors or, with `[tray] monochrome`, in the color of the status
-// icons. An icon comes and goes through Presence, out of and into the place of
-// the one before it. A left click activates the application, or opens its menu
-// when it has only a menu; a right click opens its menu, a middle click asks
-// for its second action, the wheel scrolls it.
 BarItem {
     id: root
 
@@ -21,7 +15,7 @@ BarItem {
     readonly property int gap: Appearance.spacing.inside
     readonly property bool monochrome: Config.values.tray?.monochrome ?? false
 
-    // Every icon on screen in order, the going ones included.
+    // Going icons included.
     property list<Item> _icons: []
 
     function _top(index) {
@@ -156,8 +150,8 @@ BarItem {
             function _openMenu() {
                 if (!place.item.hasMenu)
                     return;
-                // #TODO (popups): the application's menu as the shell's own popup;
-                // Qt draws this one as a window of its own.
+                // #TODO (popups): the application's menu as the shell's own
+                // popup; Qt draws this one as a window of its own.
                 const at = place.mapToItem(null, place.width, 0);
                 Tray.openMenu(place.item, place.QsWindow.window, at.x, at.y);
             }

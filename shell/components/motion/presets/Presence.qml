@@ -1,10 +1,6 @@
 import QtQuick
 import qs.components.motion
 
-// What comes into its place and goes out of it: it fades in, grows from
-// Physics.presenceScale and slides in from `from`, on one spring toward
-// `target`, from 0 where it is not there to 1 where it is. Its content goes in
-// `contentItem`, which fills it.
 Item {
     id: root
 

@@ -3,9 +3,6 @@ import qs.components
 import qs.modules.bar
 import qs.services
 
-// The connection as an icon as wide as it is given: a cable for wired, for wifi
-// a fan filled as far as the signal reaches, a fan with a cross without the
-// internet, and a crossed fan without a connection.
 BarItem {
     id: root
 

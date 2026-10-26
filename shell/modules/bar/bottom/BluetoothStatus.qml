@@ -3,8 +3,6 @@ import qs.components
 import qs.modules.bar
 import qs.services
 
-// Bluetooth as an icon as wide as it is given: off, on, or with a device
-// connected; nothing without an adapter.
 BarItem {
     id: root
 

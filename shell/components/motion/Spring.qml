@@ -2,9 +2,8 @@ import QtQuick
 import qs.components.motion
 import qs.services
 
-// Moves `value` toward `target` along the spring `spec`. Each frame solves the
-// spring exactly from where the value stands, so the path does not depend on
-// the frame rate, and a new target keeps the current velocity.
+// Solved exactly each frame, so the path does not depend on the frame rate; a
+// new target keeps the velocity.
 QtObject {
     id: root
 
@@ -20,13 +19,11 @@ QtObject {
     property real _value: 0
     property real _velocity: 0
 
-    // Sets off from `from` at `speed` toward the current target.
     function launch(from, speed) {
         root._value = from;
         root._velocity = speed;
     }
 
-    // At the target at once, without motion; the target keeps its binding.
     function jump() {
         root._value = root.target;
         root._velocity = 0;

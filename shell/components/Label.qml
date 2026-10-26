@@ -14,6 +14,5 @@ Text {
     // Empty, so a style name in the application font, such as qt6ct sets,
     // does not override the weight.
     font.styleName: ""
-    // The optical size follows the size, so small text is drawn sturdier.
     font.variableAxes: ({ "wght": root.style.weight, "opsz": root.style.size })
 }

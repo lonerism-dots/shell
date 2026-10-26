@@ -1,8 +1,7 @@
 import QtQuick
 import qs.components
 
-// A filled box with the compositor's corner curve: each corner is a
-// superellipse of `radius` and the exponent `power`, drawn by
+// Each corner is a superellipse of `radius` and `power`, drawn by
 // assets/shaders/box.frag.
 ShaderEffect {
     id: root

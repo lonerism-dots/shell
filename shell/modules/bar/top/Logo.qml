@@ -3,8 +3,6 @@ import QtQuick.Effects
 import qs.modules.bar
 import qs.services
 
-// The system's logo, in the color of text, as wide as it is given; nothing
-// without one.
 // #TODO (commandpalette): open the command palette on a click.
 BarItem {
     id: root
@@ -36,8 +34,7 @@ BarItem {
         source: fill
         maskEnabled: true
         maskSource: shape
-        // The mask follows the logo's alpha from 0 to 1, keeping its antialiased
-        // edge.
+        // The mask follows the logo's alpha, keeping its antialiased edge.
         maskThresholdMin: 0.5
         maskSpreadAtMin: 1
     }
