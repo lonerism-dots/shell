@@ -10,7 +10,7 @@ BarItem {
     implicitHeight: root.available
 
     Icon {
-        name: Power.profile === "saver" ? "eco" : Power.profile === "performance" ? "speed" : "balance"
+        name: Power.profile === Power.Saver ? "eco" : Power.profile === Power.Performance ? "speed" : "balance"
         style: Appearance.IconStyle {
             size: root.available
             weight: Appearance.type.weight.regular

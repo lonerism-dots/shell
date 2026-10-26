@@ -5,10 +5,15 @@ import Quickshell
 import Quickshell.Services.UPower
 
 // #Warning: Quickshell tells no absence of the daemon; without it `profile`
-// reads as "balanced".
+// reads as Balanced.
 Singleton {
     id: root
 
-    // "saver", "balanced" or "performance".
-    readonly property string profile: PowerProfiles.profile === PowerProfile.PowerSaver ? "saver" : PowerProfiles.profile === PowerProfile.Performance ? "performance" : "balanced"
+    enum Profile {
+        Saver,
+        Balanced,
+        Performance
+    }
+
+    readonly property int profile: PowerProfiles.profile === PowerProfile.PowerSaver ? Power.Saver : PowerProfiles.profile === PowerProfile.Performance ? Power.Performance : Power.Balanced
 }
