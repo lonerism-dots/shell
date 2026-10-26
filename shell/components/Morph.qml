@@ -12,7 +12,7 @@ Item {
     property var spring: Motion.smooth
     property int stretch: Motion.Regular
     property int blend: Motion.Regular
-    property color color
+    property color color: root.parent?._morph === true ? root.parent.color : "transparent"
     property real radius: Appearance.corner.element
     property real power: Appearance.corner.power
     property real restDistance: Motion.restDistance
@@ -30,6 +30,9 @@ Item {
     property var _speed: [0, 0, 0, 0]
     // Without a spring, x, y, width and height at the previous frame.
     property var _previous: [0, 0, 0, 0]
+    // The color drawn, as red, green, blue and alpha, and their velocities.
+    property var _paint: [0, 0, 0, 0]
+    property var _paintSpeed: [0, 0, 0, 0]
     // The stretch matrix's xx, xy and yy, and their velocities.
     property var _matrix: [1, 0, 1]
     property var _matrixSpeed: [0, 0, 0]
@@ -68,6 +71,8 @@ Item {
     function snap() {
         root._at = root._target();
         root._previous = root._at;
+        root._paint = root._paintTarget();
+        root._paintSpeed = [0, 0, 0, 0];
         root._speed = [0, 0, 0, 0];
         root._matrix = [1, 0, 1];
         root._matrixSpeed = [0, 0, 0];
@@ -85,6 +90,10 @@ Item {
 
     function _target() {
         return [root.to.x, root.to.y, root.to.width, root.to.height];
+    }
+
+    function _paintTarget() {
+        return [root.color.r, root.color.g, root.color.b, root.color.a];
     }
 
     // The symmetric matrix that stretches by `along` in the direction of the
@@ -114,8 +123,7 @@ Item {
         return next;
     }
 
-    // Without a spring the geometry is `to` at once, and the velocity is its
-    // change since the previous frame.
+    // The velocity is the change since the previous frame.
     function _follow(seconds) {
         const speeds = root._at.map((value, index) => seconds > 0 ? (value - root._previous[index]) / seconds : 0);
         root._previous = root._at;
@@ -127,12 +135,16 @@ Item {
         root._at = geometry.values;
         root._speed = geometry.speeds;
 
+        const paint = root._step(root._paint, root._paintSpeed, root._paintTarget(), root.spring ?? Motion.smooth, seconds);
+        root._paint = paint.values;
+        root._paintSpeed = paint.speeds;
+
         const velocity = root.velocity;
         const matrix = root._step(root._matrix, root._matrixSpeed, root._stretchTarget(velocity.x, velocity.y, root.width, root.height), Motion.bouncy, seconds);
         root._matrix = matrix.values;
         root._matrixSpeed = matrix.speeds;
 
-        root._moving = !geometry.resting || !matrix.resting;
+        root._moving = !geometry.resting || !paint.resting || !matrix.resting;
     }
 
     onToChanged: {
@@ -141,6 +153,11 @@ Item {
         if (!root.spring)
             root._at = root._target();
         root._moving = true;
+    }
+
+    onColorChanged: {
+        if (root._ready)
+            root._moving = true;
     }
 
     property bool _joinedTicker: false
@@ -185,10 +202,13 @@ Item {
         return item === root ? Qt.rect(0, 0, root.width, root.height) : Qt.rect(item.x, item.y, item.width, item.height);
     }
 
-    // By row: rect; inverted stretch; origin, radius and blend band.
+    // By row: rect; inverted stretch; origin, radius and blend band; color,
+    // premultiplied.
     function _pack(item) {
         if (!item)
             return Qt.matrix4x4(0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        // The canvas takes the root's opacity itself.
+        const alpha = item._paint[3] * (item === root ? 1 : item.opacity);
         const rect = root._rect(item);
         const matrix = item._matrix;
         const determinant = matrix[0] * matrix[2] - matrix[1] * matrix[1];
@@ -196,7 +216,7 @@ Item {
             rect.x - canvas.x, rect.y - canvas.y, rect.width, rect.height,
             matrix[2] / determinant, -matrix[1] / determinant, matrix[0] / determinant, 0,
             rect.x + item._origin.x * rect.width - canvas.x, rect.y + item._origin.y * rect.height - canvas.y, item.radius, item._band,
-            0, 0, 0, 0);
+            item._paint[0] * alpha, item._paint[1] * alpha, item._paint[2] * alpha, alpha);
     }
 
     ShaderEffect {
@@ -228,7 +248,6 @@ Item {
         visible: !root._joinedToParent
 
         readonly property vector2d size: Qt.vector2d(canvas.width, canvas.height)
-        readonly property color color: root.color
         readonly property real power: root.power
         readonly property matrix4x4 shape0: root._pack(canvas._shapes[0])
         readonly property matrix4x4 shape1: root._pack(canvas._shapes[1])

@@ -11,11 +11,10 @@ layout(std140, binding = 0) uniform buf {
     mat4 qt_Matrix;
     float qt_Opacity;
     vec2 size;
-    // Premultiplied.
-    vec4 color;
     // The exponent of the corner curve.
     float power;
-    // Per box, by row: rect; inverted stretch; origin, radius and blend band.
+    // Per box, by row: rect; inverted stretch; origin, radius and blend band;
+    // color, premultiplied.
     mat4 shape0;
     mat4 shape1;
     mat4 shape2;
@@ -59,26 +58,34 @@ float boxDistance(vec2 point, vec4 rect, vec4 stretch, vec4 origin) {
 }
 
 // A smooth union whose blend runs over a band `band` wide, as Inigo Quilez's
-// quadratic smooth minimum; a hard union without a band.
-float blend(float a, float b, float band) {
+// quadratic smooth minimum, and the share of `b` in it; a hard union without a
+// band.
+vec2 blend(float a, float b, float band) {
     if (band <= 0.0)
-        return min(a, b);
+        return a < b ? vec2(a, 0.0) : vec2(b, 1.0);
     float h = max(band - abs(a - b), 0.0) / band;
-    return min(a, b) - h * h * band * 0.25;
+    float share = h * h * 0.5;
+    float inset = share * band * 0.5;
+    return a < b ? vec2(a - inset, share) : vec2(b - inset, 1.0 - share);
 }
 
 // Folds a box into the shapes that blend, `blended` with the widest band among
-// them in `reach`, or into those that do not, `solid`.
-void add(inout float blended, inout float reach, inout float solid, vec2 point, mat4 shape) {
+// them in `reach`, or into those that do not, `solid`; each with its color.
+void add(inout float blended, inout vec4 blendedColor, inout float reach, inout float solid, inout vec4 solidColor, vec2 point, mat4 shape) {
     // A QML matrix arrives by column.
     mat4 rows = transpose(shape);
     vec4 origin = rows[2];
     float distance = boxDistance(point, rows[0], rows[1], origin);
     if (origin.w <= 0.0) {
-        solid = min(solid, distance);
+        if (distance < solid) {
+            solid = distance;
+            solidColor = rows[3];
+        }
         return;
     }
-    blended = blend(blended, distance, min(origin.w, reach));
+    vec2 joined = blend(blended, distance, min(origin.w, reach));
+    blended = joined.x;
+    blendedColor = mix(blendedColor, rows[3], joined.y);
     reach = max(reach, origin.w);
 }
 
@@ -86,24 +93,28 @@ void main() {
     vec2 point = qt_TexCoord0 * size;
 
     float blended = 1e6;
+    vec4 blendedColor = vec4(0.0);
     float reach = 0.0;
     float solid = 1e6;
-    add(blended, reach, solid, point, shape0);
-    add(blended, reach, solid, point, shape1);
-    add(blended, reach, solid, point, shape2);
-    add(blended, reach, solid, point, shape3);
-    add(blended, reach, solid, point, shape4);
-    add(blended, reach, solid, point, shape5);
-    add(blended, reach, solid, point, shape6);
-    add(blended, reach, solid, point, shape7);
-    add(blended, reach, solid, point, shape8);
-    add(blended, reach, solid, point, shape9);
-    add(blended, reach, solid, point, shape10);
-    add(blended, reach, solid, point, shape11);
+    vec4 solidColor = vec4(0.0);
+    add(blended, blendedColor, reach, solid, solidColor, point, shape0);
+    add(blended, blendedColor, reach, solid, solidColor, point, shape1);
+    add(blended, blendedColor, reach, solid, solidColor, point, shape2);
+    add(blended, blendedColor, reach, solid, solidColor, point, shape3);
+    add(blended, blendedColor, reach, solid, solidColor, point, shape4);
+    add(blended, blendedColor, reach, solid, solidColor, point, shape5);
+    add(blended, blendedColor, reach, solid, solidColor, point, shape6);
+    add(blended, blendedColor, reach, solid, solidColor, point, shape7);
+    add(blended, blendedColor, reach, solid, solidColor, point, shape8);
+    add(blended, blendedColor, reach, solid, solidColor, point, shape9);
+    add(blended, blendedColor, reach, solid, solidColor, point, shape10);
+    add(blended, blendedColor, reach, solid, solidColor, point, shape11);
     float distance = min(blended, solid);
     // A blend or a stretch leaves the field no longer a distance in pixels, so
     // the edge is measured by how fast the field changes across a pixel.
     float pixel = max(length(vec2(dFdx(distance), dFdy(distance))), 1e-4);
+
+    vec4 color = blended < solid ? blendedColor : solidColor;
 
     fragColor = color * clamp(0.5 - distance / pixel, 0.0, 1.0) * qt_Opacity;
 }

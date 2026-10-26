@@ -4,9 +4,9 @@ import QtQuick
 import qs.components.motion
 import qs.components
 
-// Prints a 300 px travel's overshoot and stretch, how far a springless shape
-// strays from its value, and the stretch of a shape growing from its edge. On
-// screen: drag the right circle, switch the blend with 0 to 3.
+// Prints a 300 px travel's overshoot, stretch and frames between its colors,
+// how far a springless shape strays from its value, and the stretch of a shape
+// growing from its edge. On screen: drag the right circle, 0 to 3 for blend.
 Window {
     id: root
 
@@ -19,6 +19,7 @@ Window {
     property real widest: 1
     property real growingStretch: 0
     property real stray: 0
+    property int colorSteps: 0
     property real followerWidest: 1
     property int reported: 0
 
@@ -31,7 +32,7 @@ Window {
         if (++root.reported < 3)
             return;
         const asked = 1 + Math.min(root.peakSpeed / traveller.width * Motion.stretch[Motion.Regular], Motion.maxStretch);
-        console.log(`travel: overshoot ${(root.peakX - 340).toFixed(2)} px, widest ${root.widest.toFixed(4)} (top speed asks ${asked.toFixed(4)}), rest at ${Date.now() - root.started} ms`);
+        console.log(`travel: overshoot ${(root.peakX - 340).toFixed(2)} px, widest ${root.widest.toFixed(4)} (top speed asks ${asked.toFixed(4)}), ${root.colorSteps} frames between the colors, rest at ${Date.now() - root.started} ms`);
         console.log(`springless: strays ${root.stray.toFixed(4)} px from its value, widest ${root.followerWidest.toFixed(4)}`);
         console.log(`growth: largest stretch off 1: ${root.growingStretch.toFixed(4)}, drawn on its own: ${grower.children[0].visible}`);
         if (!root.onScreen)
@@ -99,6 +100,8 @@ Window {
             root.peakX = Math.max(root.peakX, x);
             root.peakSpeed = Math.max(root.peakSpeed, Math.abs(velocity.x));
             root.widest = Math.max(root.widest, traveller._matrix[0]);
+            if (traveller._paint[0] > 0.2 && traveller._paint[0] < 0.85)
+                root.colorSteps++;
         }
         onSettledChanged: {
             if (settled && root.started > 0)
@@ -162,6 +165,7 @@ Window {
         onTriggered: {
             root.started = Date.now();
             traveller.to = Qt.rect(340, 360, 40, 40);
+            traveller.color = "#3070e0";
             lead.to = 340;
             grower.to = Qt.rect(230, 60, 60, 60);
         }
