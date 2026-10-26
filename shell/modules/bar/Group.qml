@@ -12,13 +12,15 @@ BarItem {
     readonly property int padding: Appearance.spacing.between
     readonly property bool _empty: zone.implicitHeight === 0
 
+    container: true
     spring: Motion.behind(Motion.bouncy)
-    implicitWidth: root._empty ? 0 : root.available
+    implicitWidth: root._empty && zone.length === 0 ? 0 : root.available
     implicitHeight: root._empty ? 0 : zone.implicitHeight + 2 * root.padding
 
     Box {
         width: root.width
-        height: zone.length + 2 * root.padding
+        // Closes around what it holds, its padding too.
+        height: zone.length + 2 * root.padding * zone.presence
         color: Theme.backdrop.hover
     }
 

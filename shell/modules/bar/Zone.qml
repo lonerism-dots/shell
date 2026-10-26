@@ -23,6 +23,9 @@ Item {
     // None until the zone is given its bar.
     readonly property real _absentShare: root.bar?.absentShare ?? 0
 
+    // How far its most present place is there, from 0 to 1.
+    readonly property real presence: root._most()
+
     // Less the spacing after the last place, by how far a place is there.
     readonly property real length: Math.max(0, root._start(places.count, false) - root.spacing * root._most())
 
@@ -106,8 +109,8 @@ Item {
                 anchors.fill: parent
                 // Unclamped, so a bouncing spring overshoots the item's size
                 // but not the room the others stand on.
-                scale: root._absentShare + (1 - root._absentShare) * opening.value
-                opacity: place.presence
+                scale: place.item.container ? 1 : root._absentShare + (1 - root._absentShare) * opening.value
+                opacity: place.item.container ? 1 : place.presence
 
                 Item {
                     id: content
@@ -118,7 +121,7 @@ Item {
                 Blur {
                     source: content
                     mask: content
-                    shown: !place.present
+                    shown: !place.present && !place.item.container
                     spring: Motion.quick
                     strength: Motion.Subtle
                 }

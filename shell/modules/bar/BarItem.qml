@@ -7,6 +7,9 @@ Item {
     property Bar bar: null
     // Whether it means to show, which its height may follow on a spring.
     property bool present: implicitHeight > 0
+    // Whether its content comes and goes on its own, so its zone only opens
+    // and closes room for it instead of growing and fading it.
+    property bool container: false
     // The spring its zone brings it in and out on.
     property var spring: Motion.bouncy
 }
