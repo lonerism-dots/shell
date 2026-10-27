@@ -33,7 +33,7 @@ qs log -p <repo>/shell -t 250 --no-color
 
 A shader or backend change needs a restart; hot reload does not pick up a `.qsb` or the backend plugin.
 
-`tools/rig.sh <Name>` runs a rig from `tools/rigs/` outside the shell and prints what it measures; `tools/rig.sh --screen <Name>` shows it in a window, such as `Motion` for the motion effects.
+`tools/rig.sh <Name>` runs a rig from `tools/rigs/` outside the shell and prints what it measures; `tools/rig.sh --screen <Name>` shows it in a window, such as `Morph` for a shape's motion.
 
 ## 2. Design
 
@@ -64,7 +64,7 @@ A module never talks to the system itself: no process, file, socket or D-Bus cal
 
 **Drawers.** `modules/drawers/` is the one surface: one layer window per screen, its shape, its input mask, its exclusive zone, hover, clicks and hot corners. It alone owns the surface's state, such as which popup is open. A module never creates a window of its own; it gives the drawers its `Wrapper.qml`, which places and moves it on the surface, and its `Content.qml`, which draws what is inside. One popup is open at a time. Notifications and the OSD are overlays: a popup neither closes nor moves them.
 
-**Motion.** `components/motion/` holds the whole motion system. `Physics.qml` is the only place motion numbers are written and the only place they are converted. `Spring.qml` and `Inertial.qml` are drivers: they give a value and its velocity over time. Each effect changes one thing about an item. `Movement.qml`, `Morph.qml`, `Fade.qml` and `Blur.qml` follow a driver's progress, from 0 at the start to 1 at the end; `Deform.qml` follows how fast the item moves and settles on a spring of its own. An animation is a driver and effects, so nothing animates with a number of its own. An animation the shell repeats, such as a hover or a popup's entrance, is a preset in `components/motion/presets/`: drivers and effects with their settings, from one effect up. A module uses the preset instead of building the animation again.
+**Motion.** Everything moves on springs. `components/motion/Motion.qml` names the springs, each a perceptual duration and a bounce as SwiftUI's `Spring(duration:bounce:)`, and the strengths of a shape's stretch and blend. `Spring.js` solves a spring exactly, so a path does not depend on the frame rate. `Animatable.qml` moves one value on a spring and keeps its velocity when its target changes; `FrameTicker.qml` steps every moving value on the same frame. `components/Morph.qml` moves a shape on a spring, stretches it with its speed and draws up to eleven shapes inside it as one; `components/Blur.qml` draws an item blurred under a mask while it is shown. A spring is always one of `Motion`'s: nothing moves on numbers of its own.
 
 **Backend.** The backend knows nothing about the shell: it reads no shell path, setting or environment variable on its own and receives what it needs through properties from its service. It builds, and its tests run, without Quickshell. Its directories are named for the kind of thing they hold, such as `network/` or `formats/`. A type is named for what it is; a type a service stands on is named `<Name>Backend`. A kind that can have several implementations has one contract its service calls and one type per implementation, named `<Kind><Implementation>`.
 
@@ -84,7 +84,7 @@ A module never talks to the system itself: no process, file, socket or D-Bus cal
 
 - Every length, duration, opacity, color and count that shapes the interface has a name. Literal numbers in QML are kept to structural arithmetic such as `0`, `1` or halving.
 - A value is named by its owner: `components/` for values shared across the interface, a module for its own. A module's value that several of its files use lives in the module's main file, such as `Bar.qml`; one only a single file uses sits at the top of that file.
-- Motion numbers are named only in `components/motion/Physics.qml`.
+- Springs are named only in `components/motion/Motion.qml`.
 - Two values share a name only when they must change together; being equal is not enough.
 - A value of one unit is derived from a value of another unit only when the relation is physical, and the relation is stated where it is written.
 - Colors come only from the theme's roles; no color is written, lightened, darkened or introduced where it is used.
@@ -188,7 +188,7 @@ Please run the checks for the area you changed:
 
 | Changed area | Checks |
 |---|---|
-| Motion (`shell/components/motion/`) | `tools/rig.sh Springs`; `tools/rig.sh Inertia`; `tools/rig.sh Deform`: the printed numbers match the spring, friction and stretch they come from |
+| Motion (`shell/components/motion/`, `shell/components/Morph.qml`, `shell/components/Blur.qml`) | `tools/rig.sh Springs`; `tools/rig.sh Morph`; `tools/rig.sh Blur`: the printed numbers match the springs and stretch they come from, and a hidden blur draws nothing |
 | Backend | `cmake --preset default`; `cmake --build --preset default`; `ctest --preset default` |
 | Shader | `tools/build-shaders.sh`; the rebuilt `.qsb` goes in the same commit as its `.frag` |
 | Shell script | `bash -n <changed.sh> [...]`; `shellcheck <changed.sh> [...]` |
