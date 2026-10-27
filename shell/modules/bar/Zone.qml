@@ -140,7 +140,10 @@ Item {
             // The item's whole size, kept while it means to show.
             property real size: 0
             property bool _sized: false
-            readonly property real extent: resize.value
+            // The extent it set off from, which gives the way it goes. It stops
+            // at its size that way, so the places after it do not overshoot.
+            property real _from: 0
+            readonly property real extent: place.size >= place._from ? Math.min(resize.value, place.size) : Math.max(resize.value, place.size)
             property real _width: 0
             // From 0 to 1; the places after it stand on it and move with it.
             readonly property real presence: Math.max(0, Math.min(1, opening.value))
@@ -159,12 +162,11 @@ Item {
                 }
             }
 
-            // It moves the places after it, so it does not overshoot.
             Animatable {
                 id: resize
 
                 to: place.size
-                spring: Motion.smooth
+                spring: place.item.spring
             }
 
             onGoingChanged: place._leave()
@@ -191,10 +193,13 @@ Item {
             // an open one grows to it.
             function _keep() {
                 if (place.present && place.item.implicitHeight > 0 && place.item.implicitWidth > 0) {
+                    place._from = place.extent;
                     place.size = place.item.implicitHeight;
                     place._width = place.item.implicitWidth;
-                    if (place.presence === 0 || !place._sized)
+                    if (place.presence === 0 || !place._sized) {
                         resize.snap();
+                        place._from = place.size;
+                    }
                     place._sized = true;
                 }
             }
