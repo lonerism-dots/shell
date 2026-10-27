@@ -1,23 +1,26 @@
 import QtQuick
 import qs.components
+import qs.modules.core.surface
 import qs.modules.bar.top
 import qs.modules.bar.center
 import qs.modules.bar.bottom
 
-Item {
+Panel {
     id: root
 
-    required property int frame
+    required property Surface surface
     required property string screenName
 
-    readonly property int padding: root.frame + Appearance.spacing.between
     readonly property int available: root.width - 2 * Appearance.spacing.between
     // The size an item's part grows from and shrinks to, around its center.
     readonly property real absentShare: 0.4
 
+    insets: Qt.vector4d(0, 0, 0, BarTokens.thickness)
+    implicitWidth: BarTokens.thickness
+
     Top {
         x: Appearance.spacing.between
-        y: root.padding
+        y: root.surface.insets.x + Appearance.spacing.between
         available: root.available
         screenName: root.screenName
         bar: root
@@ -39,7 +42,7 @@ Item {
         id: bottomZone
 
         x: Appearance.spacing.between
-        y: root.height - root.padding - bottomZone.length
+        y: root.height - root.surface.insets.z - Appearance.spacing.between - bottomZone.length
         available: root.available
         screenName: root.screenName
         bar: root

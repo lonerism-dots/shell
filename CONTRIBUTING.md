@@ -46,7 +46,7 @@ A public contract is anything another part of the shell or a user file relies on
 ```text
 lonerism/
 ├── shell/            — what Quickshell runs: qs -p shell/
-│   ├── shell.qml     — only composes: the drawers, background modules, shortcuts
+│   ├── shell.qml     — only composes: the core, background modules, shortcuts
 │   ├── modules/      — what is on screen, one directory per module
 │   ├── components/   — interface pieces several modules use, and the motion system
 │   ├── services/     — QML singletons over Quickshell or the backend: the API of modules and packages
@@ -58,11 +58,13 @@ lonerism/
 └── build/            — what the build makes, untracked
 ```
 
-Dependencies run one way: `modules` → `components`, `services`; `services` → the backend module, Quickshell; `components` → `services`. A module reaches another module only through `modules/drawers`, nothing below `modules` imports a module, and only `services` import the backend module.
+Dependencies run one way: `modules` → `components`, `services`; `services` → the backend module, Quickshell; `components` → `services`. Modules are joined by hierarchy: `modules/core` holds the surface, and the surface's `SurfaceZone.qml` is the only file that names the parts on it. A part imports the surface's contracts and reads another module's `Tokens` only to stay in sync with it. Nothing outside `modules` imports a module, and only `services` import the backend module.
 
 A module never talks to the system itself: no process, file, socket or D-Bus call is made from `modules/` or `components/`. When a module needs something the services do not give yet, the ability is added to the backend (or taken from a Quickshell module) and exposed through a service, so every module and package uses the same API.
 
-**Drawers.** `modules/drawers/` is the one surface: one layer window per screen, its shape, its input mask, its exclusive zone, hover, clicks and hot corners. It alone owns the surface's state, such as which popup is open. A module never creates a window of its own; it gives the drawers its `Wrapper.qml`, which places and moves it on the surface, and its `Content.qml`, which draws what is inside. One popup is open at a time. Notifications and the OSD are overlays: a popup neither closes nor moves them.
+**Core.** `modules/core/` holds one layer window per screen: its layer, its input mask, its exclusive zones and the blur the compositor draws under it. A module never creates a window of its own.
+
+**Surface.** `modules/core/surface/` is the one surface on a screen. What stands on it is a panel or a popup: a panel stays and takes room along an edge, so the windows keep clear of it; a popup comes and goes and grows into the opening without moving them. Each panel, such as the frame or the bar, gives the surface its insets, how far it reaches in from each edge; the surface takes the thickest panel on each edge, leaves the opening inside for the windows and draws everything as one shape. `Surface.qml` and `SurfaceController.qml`, which holds the surface's state, name no part; `SurfaceZone.qml` lists the parts and places each on its edge. One popup is open at a time. Notifications and the OSD are overlays: a popup neither closes nor moves them.
 
 **Motion.** Everything moves on springs. `components/motion/Motion.qml` names the springs, each a perceptual duration and a bounce as SwiftUI's `Spring(duration:bounce:)`, and the strengths of a shape's stretch and blend. `Spring.js` solves a spring exactly, so a path does not depend on the frame rate. `Animatable.qml` moves one value on a spring and keeps its velocity when its target changes; `FrameTicker.qml` steps every moving value on the same frame. `components/Morph.qml` moves a shape on a spring, stretches it with its speed and draws up to eleven shapes inside it as one; `components/Blur.qml` draws an item blurred under a mask while it is shown. A spring is always one of `Motion`'s: nothing moves on numbers of its own.
 

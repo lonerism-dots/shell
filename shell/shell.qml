@@ -4,8 +4,8 @@
 // popup; Qt's platform menus need it.
 import QtQuick
 import Quickshell
-import qs.modules.drawers
+import qs.modules.core
 
 ShellRoot {
-    Drawers {}
+    Core {}
 }
