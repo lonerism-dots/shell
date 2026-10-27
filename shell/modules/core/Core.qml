@@ -29,7 +29,7 @@ Variants {
         PanelWindow {
             id: window
 
-            readonly property string layerNamespace: "lonerism-drawers"
+            readonly property string layerNamespace: "lonerism"
             // Below the surface's alpha, so the compositor does not blur under its
             // antialiased edge.
             readonly property real blurMargin: 0.03
