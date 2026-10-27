@@ -15,11 +15,23 @@ BarItem {
         color: Theme.content.primary
     }
 
-    implicitWidth: lines.implicitWidth
-    implicitHeight: lines.implicitHeight
+    readonly property bool _vertical: root.orientation === Qt.Vertical
+
+    implicitWidth: root._vertical ? lines.implicitWidth : line.implicitWidth
+    implicitHeight: root._vertical ? lines.implicitHeight : line.implicitHeight
+
+    Label {
+        id: line
+
+        visible: !root._vertical
+        style: root.style
+        text: Time.line
+    }
 
     Column {
         id: lines
+
+        visible: root._vertical
 
         Repeater {
             model: Time.lines

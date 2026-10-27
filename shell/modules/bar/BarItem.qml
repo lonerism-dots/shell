@@ -2,18 +2,24 @@ import QtQuick
 import qs.components.motion
 
 Item {
-    property int available: 0
-    property string screenName: ""
-    property Bar bar: null
-    // Whether it means to show, which its height may follow on a spring.
-    property bool present: implicitHeight > 0
-    // How far its zone shows it, from 0 to 1.
-    property real presence: 0
-    // Where its zone puts its place, from the zone's top.
-    property real offset: 0
-    // Whether its content comes and goes on its own, so its zone only opens
-    // and closes room for it instead of growing and fading it.
-    property bool container: false
-    // The spring its zone brings it in and out on.
+    // Told by the item.
+
+    // Whether it means to show; its place opens and closes after it.
+    property bool present: implicitWidth > 0 && implicitHeight > 0
+    // The spring its place brings it in and out and resizes it on.
     property var spring: Motion.bouncy
+
+    // Given by its place.
+
+    // Across the bar, the room it is given.
+    property int available: 0
+    property int orientation: Qt.Vertical
+    property string screenName: ""
+    // How far its place is open, from 0 to 1.
+    property real presence: 0
+    // The scale its place draws it at, past 1 on a bouncing spring; for an
+    // item that draws itself elsewhere, as its place cannot.
+    property real presenceScale: 1
+    // Where its place starts along its stack.
+    property real offset: 0
 }

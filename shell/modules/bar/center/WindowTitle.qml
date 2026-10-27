@@ -14,25 +14,29 @@ BarItem {
     }
     readonly property string text: Compositor.activeWindow ? Compositor.activeWindowTitle : [Os.user, Os.host].filter(part => part).join("@")
 
-    // Whole pixels, so the turned line keeps them.
-    implicitWidth: Math.ceil(label.implicitHeight)
-    implicitHeight: Math.ceil(Math.min(label.implicitWidth, root.maxLength))
+    readonly property bool _vertical: root.orientation === Qt.Vertical
+    // Whole pixels, so a turned line keeps them.
+    readonly property int _length: Math.ceil(Math.min(label.implicitWidth, root.maxLength))
+    readonly property int _thickness: Math.ceil(label.implicitHeight)
+
+    implicitWidth: root._vertical ? root._thickness : root._length
+    implicitHeight: root._vertical ? root._length : root._thickness
 
     Label {
         id: label
 
-        width: root.implicitHeight
+        width: root._length
         style: root.style
         text: root.text
         elide: Text.ElideRight
-        // A quarter turn back about the top left corner, then down by its
-        // length: it runs up from the bottom left.
+        // In a vertical bar, a quarter turn back about the top left corner,
+        // then down by its length: it runs up from the bottom left.
         transform: [
             Rotation {
-                angle: -90
+                angle: root._vertical ? -90 : 0
             },
             Translate {
-                y: root.implicitHeight
+                y: root._vertical ? root._length : 0
             }
         ]
     }

@@ -1,9 +1,9 @@
 import QtQuick
-import qs.components
 import qs.modules.core.surface
-import qs.modules.bar.top
+import qs.modules.bar.start
 import qs.modules.bar.center
-import qs.modules.bar.bottom
+import qs.modules.bar.end
+import qs.services
 
 Panel {
     id: root
@@ -11,40 +11,38 @@ Panel {
     required property Surface surface
     required property string screenName
 
-    readonly property int available: root.width - 2 * Appearance.spacing.between
-    // The size an item's part grows from and shrinks to, around its center.
-    readonly property real absentShare: 0.4
+    readonly property bool _vertical: BarTokens.orientation === Qt.Vertical
 
-    insets: Qt.vector4d(0, 0, 0, BarTokens.thickness)
-    implicitWidth: BarTokens.thickness
+    insets: Qt.vector4d(BarTokens.edge === Qt.TopEdge ? BarTokens.thickness : 0, BarTokens.edge === Qt.RightEdge ? BarTokens.thickness : 0, BarTokens.edge === Qt.BottomEdge ? BarTokens.thickness : 0, BarTokens.edge === Qt.LeftEdge ? BarTokens.thickness : 0)
+    implicitWidth: root._vertical ? BarTokens.thickness : 0
+    implicitHeight: root._vertical ? 0 : BarTokens.thickness
 
-    Top {
-        x: Appearance.spacing.between
-        y: root.surface.insets.x + Appearance.spacing.between
-        available: root.available
+    Zone {
+        anchors.fill: parent
+        orientation: BarTokens.orientation
         screenName: root.screenName
-        bar: root
-    }
-
-    Center {
-        id: centerZone
-
-        x: Appearance.spacing.between
-        // Settled on a whole pixel, and off it by half of what the length still
-        // has to change.
-        y: Math.round((root.height - centerZone.implicitHeight) / 2) + (centerZone.implicitHeight - centerZone.length) / 2
-        available: root.available
-        screenName: root.screenName
-        bar: root
-    }
-
-    Bottom {
-        id: bottomZone
-
-        x: Appearance.spacing.between
-        y: root.height - root.surface.insets.z - Appearance.spacing.between - bottomZone.length
-        available: root.available
-        screenName: root.screenName
-        bar: root
+        startInset: root._vertical ? root.surface.insets.x : root.surface.insets.w
+        endInset: root._vertical ? root.surface.insets.z : root.surface.insets.y
+        start: [
+            Logo {},
+            Group {
+                Workspaces {}
+            }
+        ]
+        center: [
+            WindowTitle {}
+        ]
+        end: [
+            Clock {},
+            Group {
+                model: Tray.items
+                delegate: TrayIcon {}
+            },
+            Group {
+                NetworkStatus {}
+                BluetoothStatus {}
+                PowerStatus {}
+            }
+        ]
     }
 }

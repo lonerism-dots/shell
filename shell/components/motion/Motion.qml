@@ -28,14 +28,6 @@ QtObject {
     // spring.
     readonly property real lag: 0.1
 
-    function behind(spring) {
-        return { duration: spring.duration + root.lag, bounce: spring.bounce };
-    }
-
-    function ahead(spring) {
-        return { duration: spring.duration - root.lag, bounce: spring.bounce };
-    }
-
     // --- STRETCH ---
 
     // The stretch along the motion per length of the shape a second, by

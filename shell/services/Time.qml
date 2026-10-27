@@ -20,6 +20,12 @@ Singleton {
         ...(root._twelveHour ? [Qt.formatDateTime(clock.date, "ap")] : []),
         ...(root._date ? [Qt.formatDateTime(clock.date, "d")] : [])
     ]
+    // The lines in one: the hours, the minutes and the seconds joined by
+    // colons, the rest after them.
+    readonly property string line: [
+        root.lines.slice(0, root._seconds ? 3 : 2).join(":"),
+        ...root.lines.slice(root._seconds ? 3 : 2)
+    ].join(" ")
 
     SystemClock {
         id: clock
