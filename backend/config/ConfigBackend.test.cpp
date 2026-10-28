@@ -65,9 +65,9 @@ private slots:
         QVERIFY(config.problems().isEmpty());
     }
 
-    void reportsAndSkipsAnUnknownKey()
+    void reportsAnUnknownKeyAndStartsOnTheDefaults()
     {
-        write(m_user, "[bar]\nheigth = 40\n");
+        write(m_user, "[bar]\nheigth = 40\nheight = 48\n");
         ConfigBackend config;
         start(config);
 
@@ -75,20 +75,21 @@ private slots:
         const QVariantMap problem = config.problems().first().toMap();
         QCOMPARE(problem.value(QStringLiteral("key")).toString(), QStringLiteral("bar.heigth"));
         QCOMPARE(problem.value(QStringLiteral("line")).toInt(), 2);
-        QVERIFY(!at(config.values(), QStringLiteral("bar")).toMap().contains(QStringLiteral("heigth")));
+        QCOMPARE(at(config.values(), QStringLiteral("bar.height")).toLongLong(), 32);
     }
 
-    void keepsTheLastGoodValueOfAWrongType()
+    void keepsTheLastGoodFileOnAWrongType()
     {
         write(m_user, "[bar]\nheight = 40\n");
         ConfigBackend config;
         start(config);
         QSignalSpy problems(&config, &ConfigBackend::problemsChanged);
 
-        write(m_user, "[bar]\nheight = \"tall\"\n");
+        write(m_user, "[bar]\nheight = \"tall\"\nopacity = 0.5\n");
         QTRY_VERIFY(problems.count() > 0);
 
         QCOMPARE(at(config.values(), QStringLiteral("bar.height")).toLongLong(), 40);
+        QCOMPARE(at(config.values(), QStringLiteral("bar.opacity")).toDouble(), 0.9);
         QCOMPARE(config.problems().first().toMap().value(QStringLiteral("key")).toString(),
                  QStringLiteral("bar.height"));
     }

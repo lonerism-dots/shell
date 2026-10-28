@@ -11,9 +11,7 @@ QtObject {
 
     readonly property real minScale: 0.5
     readonly property real maxScale: 2
-    readonly property var _scale: Config.values.shell?.scale
-    readonly property bool _scaleValid: root._isScale(root._scale)
-    readonly property real scale: root._scaleValid ? root._scale : 1
+    readonly property real scale: Config.values.shell?.scale ?? 1
 
     function _isScale(value) {
         return typeof value === "number" && value >= root.minScale && value <= root.maxScale;
@@ -132,18 +130,8 @@ QtObject {
     readonly property string _textFamily: root.type.family
     on_TextFamilyChanged: root._report(root._textFamily, "text falls back to another")
 
-    on_ScaleChanged: root._reportScale()
-
-    function _reportScale() {
-        if (root._scale === undefined || root._isScale(root._scale) || root._logged["scale " + root._scale])
-            return;
-        root._logged["scale " + root._scale] = true;
-        // #TODO (logs): report as a notification, once there are any.
-        console.warn(`appearance: [shell] scale ${root._scale} is not from ${root.minScale} to ${root.maxScale}; 1 holds`);
-    }
-
     Component.onCompleted: {
-        root._reportScale();
+        Config.addCheck(values => root._isScale(values.shell?.scale) ? [] : [`[shell] scale ${values.shell?.scale} is not from ${root.minScale} to ${root.maxScale}`]);
         root._report(root.type.family, "text falls back to another");
         root._report(root.icons.family, "icons are not drawn");
     }

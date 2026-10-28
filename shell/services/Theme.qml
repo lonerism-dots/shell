@@ -61,6 +61,13 @@ Singleton {
 
     property var _logged: ({})
 
+    function _problems(values) {
+        const name = values.theme?.name;
+        return root.themes.some(theme => theme.id === name) ? [] : [`[theme] name ${name} is no theme`];
+    }
+
+    Component.onCompleted: Config.addCheck(root._problems)
+
     readonly property ThemeBackend _backend: ThemeBackend {
         id: backend
 
@@ -71,6 +78,8 @@ Singleton {
         name: Config.values.theme?.name ?? ""
         fallbackName: Config.defaults.theme?.name ?? ""
         requiredRoles: root._roles
+
+        onThemesChanged: Config.review()
 
         onProblemsChanged: {
             for (const problem of problems) {

@@ -10,9 +10,9 @@
 
 // The defaults file with the person's file laid over it. The defaults are the
 // schema: a key the person writes must exist there and have its type, or the
-// kind `alternatives` gives it. A key that fails keeps its last good value,
-// and a file that does not parse keeps every last good value. The person's
-// file is never written.
+// kind `alternatives` gives it. Any problem in the person's file keeps every
+// last good value, and the defaults before there is one. The person's file is
+// never written.
 class ConfigBackend : public QObject, public QQmlParserStatus {
     Q_OBJECT
     Q_INTERFACES(QQmlParserStatus)
@@ -58,8 +58,7 @@ private:
     void watch();
     void addProblem(const QString &file, int line, const QString &key, const QString &reason);
     QVariantMap overlay(const QVariantMap &defaults, const QVariantMap &user,
-                        const QVariantMap &lastGood, const QHash<QString, int> &lines,
-                        const QString &path);
+                        const QHash<QString, int> &lines, const QString &path);
 
     QString m_defaultsPath;
     QString m_userPath;

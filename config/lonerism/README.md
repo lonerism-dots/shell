@@ -2,7 +2,7 @@
 
 `~/.config/lonerism/config.toml` holds only what you change. Every key you leave out keeps its default from `default/config.toml` in the shell, and the shell never writes this file.
 
-The shell reads the file again whenever it changes. A key it does not know, or a value of the wrong type, is reported in the shell's log with its line and keeps the value it had before; a file that does not parse keeps every value it had before.
+The shell reads the file again whenever it changes. Any error in it — a file that does not parse, a key the shell does not know, a value of the wrong type or outside what its key allows — is reported in the shell's log, and the whole file is not taken: every key keeps the value it had before. At the first start there is none, and the defaults hold.
 
 ## Keys
 
@@ -32,11 +32,11 @@ The clock in the panel writes the hours and the minutes, a line each, and below 
 
 - `opacity` — how opaque the shell's surface is: `"theme"` follows the theme, a number from 0 to 1 sets it. Below 1 the windows and the wallpaper show through it; a compositor that blurs the shell's layer blurs them.
 - `blur` — `true` has the compositor blur the windows and the wallpaper behind the surface, `false` leaves them sharp. The shell sets this for its own layer, together with the opacity it blurs from, so the compositor's configuration needs no rule for it.
-- `frameWidth` — how wide the frame along the top, right and bottom edges is, in pixels, from 0 to the panel's width. At 0 there is no frame. Another value is reported in the log, and the default holds.
+- `frameWidth` — how wide the frame along the top, right and bottom edges is, in pixels, from 0 to the panel's width. At 0 there is no frame.
 
 ### `[theme]`
 
-- `name` — the id of the theme in force: the name of its directory in `~/.config/lonerism/themes/` or among the shell's own themes, `flexoki-dark` and `flexoki-light`. A theme of your own with the id of a shell's theme takes its place. A theme that is missing or invalid is reported in the log, and the theme in force stays.
+- `name` — the id of the theme in force: the name of its directory in `~/.config/lonerism/themes/` or among the shell's own themes, `flexoki-dark` and `flexoki-light`. A theme of your own with the id of a shell's theme takes its place. A theme whose files are invalid is reported in the log, and the theme in force stays.
 
 ### `[tray]`
 

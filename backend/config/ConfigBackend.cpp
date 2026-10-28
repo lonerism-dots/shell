@@ -2,6 +2,8 @@
 
 #include "Toml.h"
 
+#include <algorithm>
+
 #include <QFile>
 #include <QFileInfo>
 
@@ -156,7 +158,6 @@ void ConfigBackend::addProblem(const QString &file, int line, const QString &key
 }
 
 QVariantMap ConfigBackend::overlay(const QVariantMap &defaults, const QVariantMap &user,
-                                   const QVariantMap &lastGood,
                                    const QHash<QString, int> &lines, const QString &path)
 {
     QVariantMap result = defaults;
@@ -170,8 +171,6 @@ QVariantMap ConfigBackend::overlay(const QVariantMap &defaults, const QVariantMa
             continue;
         }
 
-        const QVariant kept = lastGood.contains(entry.key()) ? lastGood.value(entry.key())
-                                                             : defaults.value(entry.key());
         QVariant reference = defaults.value(entry.key());
 
         if (!fits(entry.value(), reference)) {
@@ -181,15 +180,13 @@ QVariantMap ConfigBackend::overlay(const QVariantMap &defaults, const QVariantMa
                     ? nameOf(kindOf(reference)) + QStringLiteral(" or ") + nameOf(kindOf(alternative))
                     : nameOf(kindOf(reference));
                 addProblem(m_userPath, line, key, QStringLiteral("expected %1").arg(expected));
-                result.insert(entry.key(), kept);
                 continue;
             }
             reference = alternative;
         }
 
         if (kindOf(reference) == Kind::Table) {
-            result.insert(entry.key(), overlay(reference.toMap(), entry.value().toMap(),
-                                               kept.toMap(), lines, key));
+            result.insert(entry.key(), overlay(reference.toMap(), entry.value().toMap(), lines, key));
         } else if (kindOf(reference) == Kind::Number) {
             result.insert(entry.key(), entry.value().toDouble());
         } else {
@@ -227,16 +224,20 @@ void ConfigBackend::load()
     if (!m_userPath.isEmpty() && QFileInfo::exists(m_userPath)) {
         if (!readText(m_userPath, text)) {
             addProblem(m_userPath, 0, QString(), QStringLiteral("cannot be read"));
-            values = m_values;
         } else {
             const Toml::Document document = Toml::parse(text);
-            if (document.ok) {
-                values = overlay(defaults, document.value, m_values, document.lines, QString());
-            } else {
+            if (document.ok)
+                values = overlay(defaults, document.value, document.lines, QString());
+            else
                 addProblem(m_userPath, document.errorLine, QString(), document.reason);
-                values = m_values.isEmpty() ? defaults : m_values;
-            }
         }
+        const bool broken = std::any_of(m_problems.cbegin(), m_problems.cend(),
+                                        [this](const QVariant &problem) {
+                                            return problem.toMap().value(QStringLiteral("file"))
+                                                       .toString() == m_userPath;
+                                        });
+        if (broken)
+            values = m_values.isEmpty() ? defaults : m_values;
     }
 
     if (m_problems != previousProblems)
