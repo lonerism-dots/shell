@@ -19,9 +19,10 @@ Item {
     Bar {
         id: bar
 
-        anchors.top: parent.top
-        anchors.bottom: parent.bottom
-        anchors.left: parent.left
+        x: SurfaceTokens.side === Qt.RightEdge ? root.width - BarTokens.thickness : 0
+        y: SurfaceTokens.side === Qt.BottomEdge ? root.height - BarTokens.thickness : 0
+        width: SurfaceTokens.axis === Qt.Vertical ? BarTokens.thickness : root.width
+        height: SurfaceTokens.axis === Qt.Vertical ? root.height : BarTokens.thickness
         surface: root.surface
         screenName: root.surface.screenName
     }

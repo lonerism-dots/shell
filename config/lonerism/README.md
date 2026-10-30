@@ -6,13 +6,17 @@ The shell reads the file again whenever it changes. Any error in it — a file t
 
 ## Keys
 
+### `[bar]`
+
+- `enabled` — whether there is a panel.
+
 ### `[clock]`
 
-The clock in the panel writes the hours and the minutes, a line each, and below them:
+The clock in the panel writes the hours and the minutes, and after them what is turned on below. On the left or right edge each part takes a line of its own; on the top or bottom edge they stand in one line, the time as `12:34:56`.
 
 - `date` — the day of the month.
-- `seconds` — the seconds, under the minutes.
-- `twelveHour` — the hours from 1 to 12, with a line for am or pm.
+- `seconds` — the seconds, after the minutes.
+- `twelveHour` — the hours from 1 to 12, with am or pm after the time.
 
 ### `[corners]`
 
@@ -24,6 +28,10 @@ The clock in the panel writes the hours and the minutes, a line each, and below 
 
 - `family` — the family of the shell's text, as fontconfig names it, such as `Google Sans Flex`. A family that is not installed is reported in the log, and the text falls back to another.
 
+### `[layout]`
+
+- `orientation` — the side of the screen the shell is laid out from: `"left"`, `"right"`, `"top"` or `"bottom"`. The panel stands on it, and whatever else the shell shows at that side moves to the opposite one.
+
 ### `[shell]`
 
 - `scale` — how large the whole shell is beside everything else on the screen, from `0.5` to `2`: its panel, frame, text, icons and spacing grow and shrink together. Each screen's own scale in Hyprland applies on top of it.
@@ -32,7 +40,7 @@ The clock in the panel writes the hours and the minutes, a line each, and below 
 
 - `opacity` — how opaque the shell's surface is: `"theme"` follows the theme, a number from 0 to 1 sets it. Below 1 the windows and the wallpaper show through it; a compositor that blurs the shell's layer blurs them.
 - `blur` — `true` has the compositor blur the windows and the wallpaper behind the surface, `false` leaves them sharp. The shell sets this for its own layer, together with the opacity it blurs from, so the compositor's configuration needs no rule for it.
-- `frameWidth` — how wide the frame along the top, right and bottom edges is, in pixels, from 0 to the panel's width. At 0 there is no frame.
+- `frameWidth` — how wide the frame along the edges without the panel is, in pixels, from 0 to the panel's width. At 0 there is no frame.
 
 ### `[theme]`
 

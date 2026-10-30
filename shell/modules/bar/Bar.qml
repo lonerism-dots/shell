@@ -11,15 +11,15 @@ Panel {
     required property Surface surface
     required property string screenName
 
-    readonly property bool _vertical: BarTokens.orientation === Qt.Vertical
+    readonly property bool _vertical: SurfaceTokens.axis === Qt.Vertical
+    readonly property int _thickness: BarTokens.enabled ? BarTokens.thickness : 0
 
-    insets: Qt.vector4d(BarTokens.edge === Qt.TopEdge ? BarTokens.thickness : 0, BarTokens.edge === Qt.RightEdge ? BarTokens.thickness : 0, BarTokens.edge === Qt.BottomEdge ? BarTokens.thickness : 0, BarTokens.edge === Qt.LeftEdge ? BarTokens.thickness : 0)
-    implicitWidth: root._vertical ? BarTokens.thickness : 0
-    implicitHeight: root._vertical ? 0 : BarTokens.thickness
+    insets: Qt.vector4d(SurfaceTokens.side === Qt.TopEdge ? root._thickness : 0, SurfaceTokens.side === Qt.RightEdge ? root._thickness : 0, SurfaceTokens.side === Qt.BottomEdge ? root._thickness : 0, SurfaceTokens.side === Qt.LeftEdge ? root._thickness : 0)
+    visible: BarTokens.enabled
 
     Zone {
         anchors.fill: parent
-        orientation: BarTokens.orientation
+        orientation: SurfaceTokens.axis
         screenName: root.screenName
         startInset: root._vertical ? root.surface.insets.x : root.surface.insets.w
         endInset: root._vertical ? root.surface.insets.z : root.surface.insets.y

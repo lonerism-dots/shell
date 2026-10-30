@@ -1,3 +1,6 @@
+[bar]
+enabled = true
+
 [clock]
 date = false
 seconds = false
@@ -10,6 +13,9 @@ elements = "auto"
 
 [font]
 family = "Google Sans Flex"
+
+[layout]
+orientation = "left"
 
 [shell]
 scale = 1.0
