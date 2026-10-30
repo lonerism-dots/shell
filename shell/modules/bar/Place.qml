@@ -150,17 +150,16 @@ Item {
         value: content
     }
 
-    // Centered by its kept size, so it stays in place while it goes.
     Binding {
         target: root.item
         property: "x"
-        value: Math.round((root.width - (root.vertical ? root._across : root.size)) / 2)
+        value: root.vertical ? Math.round((root.width - root._across) / 2) : (root.width - root.size) / 2
     }
 
     Binding {
         target: root.item
         property: "y"
-        value: Math.round((root.height - (root.vertical ? root.size : root._across)) / 2)
+        value: root.vertical ? (root.height - root.size) / 2 : Math.round((root.height - root._across) / 2)
     }
 
     Binding {
