@@ -56,7 +56,7 @@ The clock in the panel writes the hours and the minutes, and after them what is 
 ### `[workspaces]`
 
 - `style` — how the panel shows the workspaces: `"dots"`.
-- `shown` — how many workspaces the panel shows at a time: 1 to `shown`, then the next `shown`, and so on, whichever group holds the one in use.
+- `shown` — how many workspaces the panel shows at a time: 1 to `shown`, then the next `shown`, and so on, whichever group holds the one in use. From 0, which hides them, to 20.
 - `total` — how many workspaces there are, so the last group ends there; `0` for no limit. A workspace in use beyond it is still shown.
 
 ### `[workspaces.dots]`
