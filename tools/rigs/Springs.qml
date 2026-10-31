@@ -9,7 +9,7 @@ import qs.components.motion
 Window {
     id: root
 
-    readonly property var springs: ["interactive", "smooth", "snappy", "bouncy"]
+    readonly property var springs: ["interactive", "quick", "smooth", "snappy", "bouncy"]
     property int done: 0
 
     visible: true
