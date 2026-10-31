@@ -17,7 +17,7 @@ Item {
 
     readonly property bool _vertical: root.orientation === Qt.Vertical
     readonly property real _length: root._vertical ? root.height : root.width
-    readonly property int _margin: Appearance.spacing.between
+    readonly property int _margin: Appearance.spacing.regular
     readonly property int _available: (root._vertical ? root.width : root.height) - 2 * root._margin
 
     Stack {

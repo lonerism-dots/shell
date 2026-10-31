@@ -9,8 +9,8 @@ BarItem {
     property alias model: stack.model
     property alias delegate: stack.delegate
 
-    readonly property int inset: Appearance.spacing.inside
-    readonly property int padding: Appearance.spacing.between
+    readonly property int inset: Appearance.spacing.small
+    readonly property int padding: Appearance.spacing.regular
 
     readonly property bool _vertical: root.orientation === Qt.Vertical
     readonly property bool _empty: stack.settledLength === 0
@@ -41,7 +41,7 @@ BarItem {
         x: root._vertical ? root.inset : stack.along
         y: root._vertical ? stack.along : root.inset
         orientation: root.orientation
-        spacing: Appearance.spacing.inside
+        spacing: Appearance.spacing.small
         available: root.available - 2 * root.inset
         screenName: root.screenName
         holder: root

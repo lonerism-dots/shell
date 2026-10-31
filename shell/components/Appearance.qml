@@ -48,8 +48,8 @@ QtObject {
     readonly property Spacing spacing: Spacing {}
 
     component Spacing: QtObject {
-        readonly property int inside: Appearance.scaled(4)
-        readonly property int between: Appearance.scaled(8)
+        readonly property int small: Appearance.scaled(4)
+        readonly property int regular: Appearance.scaled(8)
     }
 
     // --- TYPE ---

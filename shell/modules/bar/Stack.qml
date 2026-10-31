@@ -7,7 +7,7 @@ Item {
     id: root
 
     property int orientation: Qt.Vertical
-    property int spacing: Appearance.spacing.between
+    property int spacing: Appearance.spacing.regular
     // Across the stack, the room each item is given.
     property int available: 0
     property string screenName: ""

@@ -17,7 +17,7 @@ BarItem {
     readonly property real ringShare: 0.1
     readonly property int _ring: Math.max(1, Math.round(root.dot * root.ringShare))
     readonly property int _inactive: root.dot - 2 * root._ring
-    readonly property int gap: Appearance.spacing.inside
+    readonly property int gap: Appearance.spacing.small
     readonly property int pill: 2 * root.dot + root.gap
     readonly property int _step: root.dot + root.gap
     readonly property int _extra: root.pill - root.dot
