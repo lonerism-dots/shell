@@ -206,17 +206,22 @@ void ConfigBackend::load()
     const QVariantList previousProblems = m_problems;
     m_problems.clear();
 
-    QVariantMap defaults;
+    QVariantMap defaults = m_defaults;
     QString text;
     if (!m_defaultsPath.isEmpty()) {
         if (!readText(m_defaultsPath, text)) {
             addProblem(m_defaultsPath, 0, QString(), QStringLiteral("cannot be read"));
         } else {
             const Toml::Document document = Toml::parse(text);
-            if (document.ok)
-                defaults = document.value;
-            else
+            if (!document.ok) {
                 addProblem(m_defaultsPath, document.errorLine, QString(), document.reason);
+            } else if (!document.value.isEmpty()) {
+                defaults = document.value;
+            } else if (m_defaults.isEmpty()) {
+                addProblem(m_defaultsPath, 0, QString(), QStringLiteral("is empty"));
+            }
+            // Otherwise it is being saved: an editor empties the file first,
+            // and the watch reads it again once it is written.
         }
     }
 

@@ -133,6 +133,32 @@ private slots:
         QCOMPARE(config.problems().first().toMap().value(QStringLiteral("line")).toInt(), 2);
     }
 
+    void keepsTheDefaultsWhileTheirFileIsSaved()
+    {
+        write(m_user, "[bar]\nheight = 40\n");
+        ConfigBackend config;
+        start(config);
+
+        write(m_defaults, "");
+        QTest::qWait(100);
+        QCOMPARE(at(config.defaults(), QStringLiteral("bar.height")).toLongLong(), 32);
+        QCOMPARE(at(config.values(), QStringLiteral("bar.height")).toLongLong(), 40);
+        QVERIFY(config.problems().isEmpty());
+
+        write(m_defaults, defaults + "mode = \"auto\"\n");
+        QTRY_COMPARE(at(config.defaults(), QStringLiteral("bar.mode")).toString(), QStringLiteral("auto"));
+    }
+
+    void reportsEmptyDefaultsAtTheStart()
+    {
+        write(m_defaults, "");
+        ConfigBackend config;
+        start(config);
+
+        QCOMPARE(config.problems().first().toMap().value(QStringLiteral("reason")).toString(),
+                 QStringLiteral("is empty"));
+    }
+
     void followsAFileThatAppearsAndIsReplaced()
     {
         ConfigBackend config;
