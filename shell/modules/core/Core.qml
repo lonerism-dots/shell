@@ -46,7 +46,9 @@ Variants {
 
             screen: scope.modelData
             WlrLayershell.namespace: window.layerNamespace
-            WlrLayershell.layer: WlrLayer.Top
+            // Above a fullscreen window while the panels leave it; a surface left
+            // on Overlay would stop the compositor's direct scanout.
+            WlrLayershell.layer: surface.controller.fullscreen && surface.shown > 0 ? WlrLayer.Overlay : WlrLayer.Top
             WlrLayershell.exclusionMode: ExclusionMode.Ignore
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
             anchors.top: true
