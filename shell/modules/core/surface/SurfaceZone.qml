@@ -14,11 +14,14 @@ Item {
 
     Frame {
         id: frame
+
+        shown: root.surface.shown
     }
 
     Bar {
         id: bar
 
+        shown: root.surface.shown
         x: SurfaceTokens.side === Qt.RightEdge ? root.width - BarTokens.thickness : 0
         y: SurfaceTokens.side === Qt.BottomEdge ? root.height - BarTokens.thickness : 0
         width: SurfaceTokens.axis === Qt.Vertical ? BarTokens.thickness : root.width

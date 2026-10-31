@@ -1,4 +1,5 @@
 import QtQuick
+import qs.components.motion
 
 Item {
     id: root
@@ -8,6 +9,11 @@ Item {
     readonly property SurfaceController controller: controller
     // The thickest panel on each edge: top, right, bottom, left.
     readonly property vector4d insets: root._thickest(zone.panels)
+    // From 0 to 1; a fullscreen window takes the panels off the screen.
+    readonly property real shown: Math.max(0, Math.min(1, showing.value))
+    // The insets as drawn now. The exclusive zones keep `insets`, so the
+    // windows do not move on every frame.
+    readonly property vector4d drawnInsets: root.insets.times(root.shown)
     // Where the windows sit, inside the insets.
     readonly property rect opening: Qt.rect(root.insets.w, root.insets.x, root.width - root.insets.w - root.insets.y, root.height - root.insets.x - root.insets.z)
     readonly property color color: SurfaceTokens.color
@@ -40,6 +46,12 @@ Item {
         return Qt.vector4d(top, right, bottom, left);
     }
 
+    Animatable {
+        id: showing
+
+        to: controller.fullscreen ? 0 : 1
+    }
+
     SurfaceController {
         id: controller
 
@@ -49,7 +61,7 @@ Item {
     // Drawn by assets/shaders/surface.frag.
     ShaderEffect {
         readonly property vector2d size: Qt.vector2d(width, height)
-        readonly property vector4d edges: root.insets
+        readonly property vector4d edges: root.drawnInsets
         readonly property real radius: SurfaceTokens.radius
         readonly property real power: SurfaceTokens.power
         readonly property vector4d gaps: SurfaceTokens.gaps
