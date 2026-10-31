@@ -50,6 +50,8 @@ QtObject {
     component Spacing: QtObject {
         readonly property int small: Appearance.scaled(4)
         readonly property int regular: Appearance.scaled(8)
+        readonly property int large: Appearance.scaled(12)
+        readonly property int larger: Appearance.scaled(16)
     }
 
     // --- TYPE ---
@@ -64,12 +66,15 @@ QtObject {
     }
 
     component TypeSizes: QtObject {
+        readonly property int small: Appearance.scaled(12)
         readonly property int regular: Appearance.scaled(14)
         readonly property int large: Appearance.scaled(16)
     }
 
     component TypeWeights: QtObject {
+        readonly property int light: 200
         readonly property int regular: 400
+        readonly property int heavy: 600
     }
 
     // `color` is a role of Theme.content.
