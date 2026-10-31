@@ -1,7 +1,6 @@
 import QtQuick
 import qs.components
 import qs.components.motion
-import "motion/Spring.js" as Spring
 
 // Follows `to` on `spring`, or at once without one, and stretches with the
 // speed of `transformOrigin`. Up to eleven Morphs inside it draw as one shape.
@@ -15,11 +14,10 @@ Item {
     property color color: root.parent?._morph === true ? root.parent.color : "transparent"
     property real radius: Appearance.corner.element
     property real power: Appearance.corner.power
-    property real restDistance: Motion.restDistance
 
     // In px/s, at transformOrigin.
-    readonly property point velocity: Qt.point(root._speed[0] + root._origin.x * root._speed[2], root._speed[1] + root._origin.y * root._speed[3])
-    readonly property bool settled: !root._moving
+    readonly property point velocity: Qt.point(atX.velocity + root._origin.x * atWidth.velocity, atY.velocity + root._origin.y * atHeight.velocity)
+    readonly property bool settled: root._values.every(value => value.settled)
 
     readonly property bool _morph: true
     readonly property bool _joinedToParent: root.parent?._joined?.includes(root) ?? false
@@ -32,20 +30,13 @@ Item {
         .map(entry => entry.child)
         .slice(0, 11)
 
-    // x, y, width and height, and their velocities.
-    property var _at: [0, 0, 0, 0]
-    property var _speed: [0, 0, 0, 0]
-    // Without a spring, x, y, width and height at the previous frame.
-    property var _previous: [0, 0, 0, 0]
-    // The color drawn, as red, green, blue and alpha, and their velocities.
-    property var _paint: [0, 0, 0, 0]
-    property var _paintSpeed: [0, 0, 0, 0]
-    // The stretch matrix's xx, xy and yy, and their velocities.
-    property var _matrix: [1, 0, 1]
-    property var _matrixSpeed: [0, 0, 0]
-    property bool _moving: false
-    property bool _launched: false
-    property bool _ready: false
+    readonly property list<QtObject> _values: [atX, atY, atWidth, atHeight, red, green, blue, alpha, stretchXX, stretchXY, stretchYY]
+    // The color drawn, as red, green, blue and alpha.
+    readonly property var _paint: [red.value, green.value, blue.value, alpha.value]
+    // The stretch matrix's xx, xy and yy.
+    readonly property var _matrix: [stretchXX.value, stretchXY.value, stretchYY.value]
+    readonly property var _stretchTarget: root._stretchFor(root.velocity.x, root.velocity.y, root.width, root.height)
+    readonly property var _paintSpring: root.spring ?? Motion.smooth
 
     readonly property point _origin: {
         switch (root.transformOrigin) {
@@ -70,42 +61,14 @@ Item {
         }
     }
 
-    x: root._at[0]
-    y: root._at[1]
-    width: Math.max(0, root._at[2])
-    height: Math.max(0, root._at[3])
-
-    function snap() {
-        root._at = root._target();
-        root._previous = root._at;
-        root._paint = root._paintTarget();
-        root._paintSpeed = [0, 0, 0, 0];
-        root._speed = [0, 0, 0, 0];
-        root._matrix = [1, 0, 1];
-        root._matrixSpeed = [0, 0, 0];
-        root._moving = false;
-    }
-
-    // `velocity` is the speed of x, y, width and height in px/s.
-    function launch(from, velocity) {
-        const speed = velocity ?? Qt.rect(0, 0, 0, 0);
-        root._launched = true;
-        root._at = [from.x, from.y, from.width, from.height];
-        root._speed = [speed.x, speed.y, speed.width, speed.height];
-        root._moving = true;
-    }
-
-    function _target() {
-        return [root.to.x, root.to.y, root.to.width, root.to.height];
-    }
-
-    function _paintTarget() {
-        return [root.color.r, root.color.g, root.color.b, root.color.a];
-    }
+    x: atX.value
+    y: atY.value
+    width: Math.max(0, atWidth.value)
+    height: Math.max(0, atHeight.value)
 
     // The symmetric matrix that stretches by `along` in the direction of the
     // motion and squashes across it, keeping the area.
-    function _stretchTarget(speedX, speedY, width, height) {
+    function _stretchFor(speedX, speedY, width, height) {
         const speed = Math.hypot(speedX, speedY);
         const cos = speed > 0 ? speedX / speed : 1;
         const sin = speed > 0 ? speedY / speed : 0;
@@ -114,93 +77,81 @@ Item {
         return [along * cos * cos + sin * sin / along, (along - 1 / along) * cos * sin, along * sin * sin + cos * cos / along];
     }
 
-    function _step(values, speeds, targets, spring, seconds) {
-        const next = { values: [], speeds: [], resting: true };
-        for (let i = 0; i < values.length; i++) {
-            const stepped = Spring.step(values[i], speeds[i], targets[i], spring, seconds);
-            if (Spring.resting(stepped.value, stepped.velocity, targets[i], spring, root.restDistance)) {
-                next.values.push(targets[i]);
-                next.speeds.push(0);
-            } else {
-                next.values.push(stepped.value);
-                next.speeds.push(stepped.velocity);
-                next.resting = false;
-            }
-        }
-        return next;
+    Animatable {
+        id: atX
+
+        to: root.to.x
+        spring: root.spring
     }
 
-    // The velocity is the change since the previous frame.
-    function _follow(seconds) {
-        const speeds = root._at.map((value, index) => seconds > 0 ? (value - root._previous[index]) / seconds : 0);
-        root._previous = root._at;
-        return { values: root._at, speeds: speeds, resting: speeds.every(speed => speed === 0) };
+    Animatable {
+        id: atY
+
+        to: root.to.y
+        spring: root.spring
     }
 
-    function _advance(seconds) {
-        const geometry = root.spring ? root._step(root._at, root._speed, root._target(), root.spring, seconds) : root._follow(seconds);
-        root._at = geometry.values;
-        root._speed = geometry.speeds;
+    Animatable {
+        id: atWidth
 
-        const paint = root._step(root._paint, root._paintSpeed, root._paintTarget(), root.spring ?? Motion.smooth, seconds);
-        root._paint = paint.values;
-        root._paintSpeed = paint.speeds;
-
-        const velocity = root.velocity;
-        const matrix = root._step(root._matrix, root._matrixSpeed, root._stretchTarget(velocity.x, velocity.y, root.width, root.height), Motion.bouncy, seconds);
-        root._matrix = matrix.values;
-        root._matrixSpeed = matrix.speeds;
-
-        root._moving = !geometry.resting || !paint.resting || !matrix.resting;
+        to: root.to.width
+        spring: root.spring
     }
 
-    onToChanged: {
-        if (!root._ready)
-            return;
-        if (!root.spring)
-            root._at = root._target();
-        root._moving = true;
+    Animatable {
+        id: atHeight
+
+        to: root.to.height
+        spring: root.spring
     }
 
-    onColorChanged: {
-        if (root._ready)
-            root._moving = true;
+    Animatable {
+        id: red
+
+        to: root.color.r
+        spring: root._paintSpring
     }
 
-    property bool _joinedTicker: false
+    Animatable {
+        id: green
 
-    on_MovingChanged: root._tick()
-
-    function _tick() {
-        if (root._joinedTicker === root._moving)
-            return;
-        root._joinedTicker = root._moving;
-        if (root._joinedTicker)
-            FrameTicker.join();
-        else
-            FrameTicker.leave();
+        to: root.color.g
+        spring: root._paintSpring
     }
 
-    // The order of onCompleted handlers is undefined, so a launch from the
-    // owner's may come first.
-    Component.onCompleted: {
-        root._ready = true;
-        if (!root._launched)
-            root.snap();
-        root._tick();
-    }
-    Component.onDestruction: {
-        if (root._joinedTicker)
-            FrameTicker.leave();
+    Animatable {
+        id: blue
+
+        to: root.color.b
+        spring: root._paintSpring
     }
 
-    readonly property Connections _frames: Connections {
-        target: FrameTicker
-        enabled: root._joinedTicker
+    Animatable {
+        id: alpha
 
-        function onTicked(seconds) {
-            root._advance(seconds);
-        }
+        to: root.color.a
+        spring: root._paintSpring
+    }
+
+    Animatable {
+        id: stretchXX
+
+        to: root._stretchTarget[0]
+        spring: Motion.bouncy
+    }
+
+    Animatable {
+        id: stretchXY
+
+        to: root._stretchTarget[1]
+        spring: Motion.bouncy
+    }
+
+    Animatable {
+        id: stretchYY
+
+        to: root._stretchTarget[2]
+        spring: Motion.bouncy
     }
 
     readonly property real _band: Motion.blend[root.blend] * Math.min(root.width, root.height)

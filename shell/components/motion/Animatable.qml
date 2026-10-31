@@ -10,11 +10,12 @@ QtObject {
     property var spring: Motion.smooth
     property real restDistance: Motion.restDistance
 
-    readonly property real value: root._value
+    readonly property real value: root.spring ? root._value : root.to
     // Units of the value per second.
     readonly property real velocity: root._velocity
     readonly property bool settled: root._value === root.to && root._velocity === 0
 
+    // Without a spring, the value at the previous frame.
     property real _value: 0
     property real _velocity: 0
     property bool _launched: false
@@ -31,6 +32,11 @@ QtObject {
     }
 
     function _advance(seconds) {
+        if (!root.spring) {
+            root._velocity = seconds > 0 ? (root.to - root._value) / seconds : 0;
+            root._value = root.to;
+            return;
+        }
         const next = Spring.step(root._value, root._velocity, root.to, root.spring, seconds);
         if (Spring.resting(next.value, next.velocity, root.to, root.spring, root.restDistance)) {
             root.snap();
