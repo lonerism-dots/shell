@@ -1,6 +1,7 @@
 pragma Singleton
 
 import QtQuick
+import qs.components
 import qs.services
 
 // Lengths are logical pixels, times `scale`.
@@ -37,51 +38,34 @@ QtObject {
 
         readonly property real elementShare: 0.3
         readonly property var _element: Config.values.corners?.elements
-        // Box draws at most half its side, so "round" rounds fully.
-        readonly property int element: typeof corner._element === "number" ? Math.round(corner._element) : corner._element === "round" ? 1 << 30 : Math.round(corner.windowRadius * corner.elementShare)
+        // Box draws at most half its side, so this rounds fully.
+        readonly property int _roundRadius: 1 << 30
+        readonly property int element: typeof corner._element === "number" ? Math.round(corner._element) : corner._element === "round" ? corner._roundRadius : Math.round(corner.windowRadius * corner.elementShare)
     }
 
     // --- SPACING ---
 
-    readonly property Spacing spacing: Spacing {
-        scale: root.scale
-    }
+    readonly property Spacing spacing: Spacing {}
 
     component Spacing: QtObject {
-        id: spacing
-
-        required property real scale
-
-        readonly property int inside: Math.round(4 * spacing.scale)
-        readonly property int between: Math.round(8 * spacing.scale)
+        readonly property int inside: Appearance.scaled(4)
+        readonly property int between: Appearance.scaled(8)
     }
 
     // --- TYPE ---
 
     // Sizes in pixels, weights on the 100 to 900 scale.
-    readonly property Type type: Type {
-        scale: root.scale
-    }
+    readonly property Type type: Type {}
 
     component Type: QtObject {
-        id: type
-
-        required property real scale
-
         readonly property string family: Config.values.font?.family ?? ""
-        readonly property TypeSizes size: TypeSizes {
-            scale: type.scale
-        }
+        readonly property TypeSizes size: TypeSizes {}
         readonly property TypeWeights weight: TypeWeights {}
     }
 
     component TypeSizes: QtObject {
-        id: sizes
-
-        required property real scale
-
-        readonly property int regular: Math.round(14 * sizes.scale)
-        readonly property int large: Math.round(16 * sizes.scale)
+        readonly property int regular: Appearance.scaled(14)
+        readonly property int large: Appearance.scaled(16)
     }
 
     component TypeWeights: QtObject {
