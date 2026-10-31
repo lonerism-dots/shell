@@ -37,6 +37,8 @@ Singleton {
         return problems;
     }
 
+    // #FIXME: one invalid value rejects the whole file, so the other keys do not
+    // take effect; only the invalid key should keep its last good value.
     // Runs the checks again, for one that reads more than the values.
     function review() {
         const problems = root._problemsIn(root.proposed);
