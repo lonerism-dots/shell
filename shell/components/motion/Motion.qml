@@ -24,10 +24,6 @@ QtObject {
     readonly property var bouncy: ({ duration: 0.5, bounce: 0.3 })
     readonly property var quick: ({ duration: 0.3, bounce: 0 }) // Not recommended.
 
-    // In seconds: how far a part of a motion ends behind another on the same
-    // spring.
-    readonly property real lag: 0.1
-
     // --- STRETCH ---
 
     // The stretch along the motion per length of the shape a second, by
