@@ -20,13 +20,16 @@ The clock in the panel writes the hours and the minutes, and after them what is 
 
 ### `[corners]`
 
-- `frame` — the radius of the opening's corners in pixels, or `"auto"` to keep them concentric with the windows' corners.
-- `framePower` — how square the opening's corners are, as Hyprland's `rounding_power`: 2 is a quarter circle, more is squarer; `"auto"` takes Hyprland's own.
 - `elements` — the corners of the shell's own elements: `"auto"` follows the windows' corners, `"round"` rounds them fully, a number is a radius in pixels.
 
 ### `[font]`
 
 - `family` — the family of the shell's text, as fontconfig names it, such as `Google Sans Flex`. A family that is not installed is reported in the log, and the text falls back to another.
+
+### `[frame]`
+
+- `enabled` — whether there is a frame. Without it the edges without the panel are bare.
+- `width` — how wide the frame is, in pixels, from 0 to the panel's width.
 
 ### `[layout]`
 
@@ -39,8 +42,8 @@ The clock in the panel writes the hours and the minutes, and after them what is 
 ### `[surface]`
 
 - `opacity` — how opaque the shell's surface is: `"theme"` follows the theme, a number from 0 to 1 sets it. Below 1 the windows and the wallpaper show through it; a compositor that blurs the shell's layer blurs them.
+- `panelCorners` — `true` rounds the opening's corners where a panel meets a bare edge, as the windows' corners are rounded; `false` leaves the panel straight there.
 - `blur` — `true` has the compositor blur the windows and the wallpaper behind the surface, `false` leaves them sharp. The shell sets this for its own layer, together with the opacity it blurs from, so the compositor's configuration needs no rule for it.
-- `frameWidth` — how wide the frame along the edges without the panel is, in pixels, from 0 to the panel's width. At 0 there is no frame.
 
 ### `[theme]`
 

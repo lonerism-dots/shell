@@ -8,12 +8,12 @@ import qs.services
 QtObject {
     id: root
 
-    readonly property int width: Appearance.scaled(Config.values.surface?.frameWidth ?? 0)
+    readonly property int width: Config.values.frame?.enabled ? Appearance.scaled(Config.values.frame.width) : 0
 
     // No thicker than the bar, so the bar's edge stays the bar's.
     function _problems(values) {
-        const width = values.surface?.frameWidth;
-        return width >= 0 && Appearance.scaled(width) <= BarTokens.thickness ? [] : [`[surface] frameWidth ${width} is not from 0 to the bar's thickness`];
+        const width = values.frame?.width;
+        return width >= 0 && Appearance.scaled(width) <= BarTokens.thickness ? [] : [`[frame] width ${width} is not from 0 to the bar's thickness`];
     }
 
     Component.onCompleted: Config.addCheck(root._problems)

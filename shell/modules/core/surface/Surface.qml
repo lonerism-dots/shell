@@ -54,6 +54,7 @@ Item {
         readonly property real power: SurfaceTokens.power
         readonly property vector4d gaps: SurfaceTokens.gaps
         readonly property color color: root.color
+        readonly property real panelCorners: SurfaceTokens.panelCorners ? 1 : 0
 
         anchors.fill: parent
         fragmentShader: Qt.resolvedUrl("../../../assets/shaders/surface.frag.qsb")

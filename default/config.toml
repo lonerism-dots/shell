@@ -7,12 +7,14 @@ seconds = false
 twelveHour = false
 
 [corners]
-frame = "auto"
-framePower = "auto"
 elements = "auto"
 
 [font]
 family = "Google Sans Flex"
+
+[frame]
+enabled = true
+width = 6
 
 [layout]
 orientation = "left"
@@ -23,7 +25,7 @@ scale = 1.0
 [surface]
 opacity = "theme"
 blur = true
-frameWidth = 6
+panelCorners = false
 
 [theme]
 name = "flexoki-dark"

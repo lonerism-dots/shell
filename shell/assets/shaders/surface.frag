@@ -22,6 +22,8 @@ layout(std140, binding = 0) uniform buf {
     vec4 gaps;
     // Premultiplied.
     vec4 color;
+    // Above 0, a band beside a bare edge has a corner too.
+    float panelCorners;
 };
 
 // The width of the antialiased edge, as Hyprland's rounding.glsl.
@@ -86,8 +88,12 @@ void main() {
         bool beyondX = point.x < size.x / 2.0 ? point.x < center.x : point.x > center.x;
         bool beyondY = point.y < size.y / 2.0 ? point.y < center.y : point.y > center.y;
         // The opening's corner keeps the gap from the window's corner along
-        // the whole curve.
-        if (beyondX && beyondY) {
+        // the whole curve. It exists between two edges with a band, and with
+        // `panelCorners` where only one of them has one.
+        float edgeX = point.x < size.x / 2.0 ? edges.w : edges.y;
+        float edgeY = point.y < size.y / 2.0 ? edges.x : edges.z;
+        bool cornered = panelCorners > 0.0 ? edgeX > 0.0 || edgeY > 0.0 : edgeX > 0.0 && edgeY > 0.0;
+        if (cornered && beyondX && beyondY) {
             float distance = cornerDistance(offset) - min(gap.x, gap.y);
             cover = smoothstep(0.0, 1.0, (distance + SMOOTHING) / (SMOOTHING * 2.0));
         }
