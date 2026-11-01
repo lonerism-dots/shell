@@ -186,6 +186,9 @@ pid=$!
 sleep 1
 expect_state 'state flexoki-dark dark' "a broken theme at the start"
 expect_log 'No tone named nothing in the palette.' "a broken theme at the start"
+expect_no_log 'inding loop' "a broken theme at the start"
+count="$(grep -c 'qml: theme: .*No tone named nothing' "$log" || true)"
+[[ "$count" -eq 1 ]] || fail "a broken theme at the start: $count reports of its one role without a tone"
 
 if [[ "$failures" -gt 0 ]]; then
     echo "--- log" >&2

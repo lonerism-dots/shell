@@ -72,6 +72,7 @@ Singleton {
     }) ?? ""
     readonly property string _fallbackName: Config.defaults.theme?.name ?? ""
 
+    property string _loadedName: ""
     property var _themes: []
     // The ids of every directory with a manifest, valid or not.
     property var _known: []
@@ -231,6 +232,7 @@ Singleton {
             root._known = known;
 
         const name = root._name;
+        root._loadedName = name;
         const fallback = root._fallbackName;
         const paths = [...root._directories];
         for (const id of known)
@@ -276,7 +278,16 @@ Singleton {
         }
     }
 
-    on_NameChanged: root._load()
+    // The name also signals as the singleton is created, before the load that
+    // already reads it.
+    function _followName() {
+        if (root._name !== root._loadedName)
+            root._load();
+    }
+
+    // Not at once: the load changes what the binding on the name reads, while
+    // that binding is still being written.
+    on_NameChanged: Qt.callLater(root._followName)
     Component.onCompleted: root._load()
 
     readonly property FileWatcher _watcher: FileWatcher {
