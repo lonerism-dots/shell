@@ -91,7 +91,6 @@ Singleton {
 
     Component.onCompleted: {
         if (!backend.name)
-            // #TODO (logs): report as a notification, once there are any.
-            console.warn("compositor: no supported compositor; window options are unknown");
+            Reporter.report("other", "noCompositor");
     }
 }

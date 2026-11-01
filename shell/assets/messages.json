@@ -1,0 +1,17 @@
+{
+    "config": {
+        "title": "Config error",
+        "grouped": true,
+        "invalidValue": "Your config has an error on line {line}: {key}. You can write only {allowed}. The last valid value stays.",
+        "unknownKey": "Your config has an unknown key on line {line}: {key}.",
+        "invalidFile": "Your config cannot be used: {reason}. The last valid values stay.",
+        "unknownRule": "{key} is read with an unknown rule: {rule}."
+    },
+    "other": {
+        "title": "Problem",
+        "missingTextFont": "The font {family} is missing: text falls back to another.",
+        "missingIconFont": "The font {family} is missing: icons are not drawn.",
+        "noCompositor": "No supported compositor: window options are unknown.",
+        "noNotifier": "notify-send is missing: problems and errors go only to the log."
+    }
+}

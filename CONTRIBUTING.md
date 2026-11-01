@@ -50,7 +50,7 @@ lonerism/
 │   ├── modules/      — what is on screen, one directory per module
 │   ├── components/   — interface pieces several modules use, and the motion system
 │   ├── services/     — QML singletons over Quickshell or the backend: the API of modules and packages
-│   └── assets/       — shaders with their .qsb, images
+│   └── assets/       — shaders with their .qsb, images, the words of messages to the person
 ├── backend/          — the C++ QML module the services stand on, with its tests
 ├── default/          — the defaults the shell reads from shellDir/../default: config, themes
 ├── config/           — examples of the person's own files in ~/.config/lonerism, under config/lonerism/
@@ -156,6 +156,7 @@ Comments are rare. Each one states a fact about the code that the code cannot sh
 - The shell never writes over a file a person may have edited, except to carry out what they did in the interface, and then changes only the keys that action concerns. It creates a file only when it is missing and a feature needs to write it.
 - User directories are not created just because a default setting mentions them.
 - Every external file is validated before it replaces the last known good state; an invalid value is reported and does not take effect.
+- A problem the person should know of goes through `Reporter`, in the words of `assets/messages.json`, not straight to `console.warn`. A kind of problem with several messages has its own category; a single message goes in `other`.
 
 ### Code Markers
 

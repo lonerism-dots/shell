@@ -106,22 +106,19 @@ QtObject {
 
     readonly property bool iconsPresent: Qt.fontFamilies().includes(root.icons.family)
 
-    property var _logged: ({})
-
-    function _report(family, consequence) {
-        if (!family || Qt.fontFamilies().includes(family) || root._logged[family])
-            return;
-        root._logged[family] = true;
-        // #TODO (logs): report as a notification, once there are any.
-        console.warn(`appearance: the font ${family} is missing; ${consequence}`);
+    function _reportMissing(family, kind) {
+        if (family && !Qt.fontFamilies().includes(family))
+            Reporter.report("other", kind, {
+                family
+            });
     }
 
     readonly property string _textFamily: root.type.family
-    on_TextFamilyChanged: root._report(root._textFamily, "text falls back to another")
+    on_TextFamilyChanged: root._reportMissing(root._textFamily, "missingTextFont")
 
     Component.onCompleted: {
         Config.addCheck(values => root._isScale(values.shell?.scale) ? [] : [`[shell] scale ${values.shell?.scale} is not from ${root.minScale} to ${root.maxScale}`]);
-        root._report(root.type.family, "text falls back to another");
-        root._report(root.icons.family, "icons are not drawn");
+        root._reportMissing(root.type.family, "missingTextFont");
+        root._reportMissing(root.icons.family, "missingIconFont");
     }
 }
