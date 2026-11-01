@@ -3,11 +3,12 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Lonerism
 
 Singleton {
     id: root
 
-    readonly property var _messages: JSON.parse(messages.text())
+    readonly property var _messages: Json.read(messages.text()).value ?? ({})
     // Reported texts in the order they came, by category.
     readonly property var _reported: ({})
     readonly property var _queue: []

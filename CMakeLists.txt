@@ -31,6 +31,8 @@ qt_add_qml_module(Lonerism
         backend/compositors/CompositorBackend.cpp
         backend/compositors/CompositorHyprland.h
         backend/compositors/CompositorHyprland.cpp
+        backend/formats/Json.h
+        backend/formats/Json.cpp
         backend/formats/Toml.h
         backend/formats/Toml.cpp
         backend/system/FileWatcher.h
@@ -74,6 +76,7 @@ function(lonerism_add_test path)
 endfunction()
 
 lonerism_add_test(backend/compositors/CompositorHyprland LIBRARIES Qt6::Network)
+lonerism_add_test(backend/formats/Json)
 lonerism_add_test(backend/formats/Toml LIBRARIES tomlplusplus::tomlplusplus)
 lonerism_add_test(backend/system/FileWatcher)
 lonerism_add_test(backend/system/OsRelease)
