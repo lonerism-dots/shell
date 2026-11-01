@@ -33,7 +33,7 @@ shell_only() {
 
 is_excluded() {
     case "$1" in
-        .*|build) return 0 ;;
+        .*|bin) return 0 ;;
         *) return 1 ;;
     esac
 }

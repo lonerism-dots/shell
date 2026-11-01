@@ -86,7 +86,7 @@ expect_count() {
     [[ "$count" -eq "$2" ]] || fail "$3: '$1' is in the log $count times, expected $2"
 }
 
-XDG_CONFIG_HOME="$scratch/xdg" QML2_IMPORT_PATH="$repo/build/qml" QT_QPA_PLATFORM=offscreen \
+XDG_CONFIG_HOME="$scratch/xdg" QML2_IMPORT_PATH="$repo/bin/qml" QT_QPA_PLATFORM=offscreen \
     qs -p "$shell/shell.qml" --no-color >"$log" 2>&1 &
 pid=$!
 sleep 1

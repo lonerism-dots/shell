@@ -1,6 +1,9 @@
 cmake_minimum_required(VERSION 3.21)
 
-project(lonerism VERSION 0.1.0 LANGUAGES CXX)
+file(STRINGS VERSION lonerism_version LIMIT_COUNT 1)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS VERSION)
+
+project(lonerism VERSION ${lonerism_version} LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -13,7 +16,7 @@ qt_standard_project_setup(REQUIRES 6.5)
 # --- BACKEND MODULE ---
 
 # The C++ types the services import with `import Lonerism`, built as one plugin
-# into build/qml/Lonerism and found through QML2_IMPORT_PATH=<repo>/build/qml.
+# into bin/qml/Lonerism and found through QML2_IMPORT_PATH=<repo>/bin/qml.
 set(lonerism_backend_dirs
     ${CMAKE_CURRENT_SOURCE_DIR}/backend/compositors
     ${CMAKE_CURRENT_SOURCE_DIR}/backend/formats

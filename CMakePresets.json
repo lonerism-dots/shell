@@ -4,9 +4,17 @@
         {
             "name": "default",
             "generator": "Ninja",
-            "binaryDir": "${sourceDir}/build",
+            "binaryDir": "${sourceDir}/bin",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Debug"
+            }
+        },
+        {
+            "name": "release",
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/bin",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release"
             }
         }
     ],
@@ -14,6 +22,11 @@
         {
             "name": "default",
             "configurePreset": "default"
+        },
+        {
+            "name": "release",
+            "configurePreset": "release",
+            "targets": "Lonerism"
         }
     ],
     "testPresets": [

@@ -22,7 +22,7 @@ Build the backend, then start the shell by path:
 ```sh
 cmake --preset default
 cmake --build --preset default
-QML2_IMPORT_PATH=$PWD/build/qml qs -p $PWD/shell
+QML2_IMPORT_PATH=$PWD/bin/qml qs -p $PWD/shell
 ```
 
 Every `qs` command takes the shell directory, including the log:
@@ -55,7 +55,7 @@ lonerism/
 ├── default/          — the defaults the shell reads from shellDir/../default: config, themes
 ├── config/           — the person's own files as they are first given, under config/lonerism/: the commented config
 ├── tools/            — the scripts the repository is checked and maintained with
-└── build/            — what the build makes, untracked
+└── bin/              — what the build makes, untracked
 ```
 
 Dependencies run one way: `modules` → `components`, `services`; `services` → the backend module, Quickshell; `components` → `services`. Modules are joined by hierarchy: `modules/core` holds the surface, and the surface's `SurfaceZone.qml` is the only file that names the parts on it. A part imports the surface's contracts and reads another module's `Tokens` only to stay in sync with it. Nothing outside `modules` imports a module, and only `services` import the backend module.
