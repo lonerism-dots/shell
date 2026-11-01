@@ -15,9 +15,9 @@
 # spacing grow together. Your screen's scale in Hyprland applies on top.
 scale = 1.0
 
-# The theme: flexoki-dark, flexoki-light or the name of a directory in
-# ~/.config/lonerism/themes/, which takes the place of a shipped theme of that
-# name.
+# The theme: the name of a directory in default/themes/ in the shell, such as
+# flexoki-dark or gruvbox-light, or in ~/.config/lonerism/themes/, which takes the
+# place of a shipped theme of that name.
 theme = "flexoki-dark"
 
 # The font of the shell's text, as fontconfig names it; `fc-list : family`

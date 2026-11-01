@@ -173,6 +173,14 @@ sleep 0.3
 expect_no_log 'inding loop' "binding loops"
 expect_log 'notification theme: Theme error' "a notification"
 
+# Every shipped theme applies without a report.
+for shipped in "$repo"/default/themes/*/; do
+    id="$(basename "$shipped")"
+    use "$id"
+    expect_state "state $id " "the shipped theme $id"
+done
+expect_no_log "$scratch/default/themes" "the shipped themes"
+
 kill "$pid"
 wait "$pid" 2>/dev/null || true
 pid=""
