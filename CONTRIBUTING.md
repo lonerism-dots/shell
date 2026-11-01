@@ -54,8 +54,10 @@ lonerism/
 │   ├── services/     — QML singletons over Quickshell or the backend: the API of modules and packages
 │   └── assets/       — shaders with their .qsb, images, the words of messages to the person
 ├── backend/          — the C++ QML module the services stand on, with its tests
-├── default/          — the defaults the shell reads from shellDir/../default: config, themes
-├── config/           — the person's own files as they are first given, under config/lonerism/: the commented config
+├── default/          — the defaults: the shell's config and themes, Hyprland's config
+├── config/           — the person's own files as they are first given, one directory per program, handed out to the config directory
+├── assets/           — files the repository uses as they are
+├── VERSION           — the version, which CMake reads
 ├── tools/            — the scripts the repository is checked and maintained with
 └── bin/              — what the build makes, untracked
 ```
@@ -181,7 +183,7 @@ We fix a defect at its cause, in the layer that causes it, rather than where its
 
 What reaches the screen passes through these layers, each owning its part:
 
-1. **Compositor configuration:** layer rules, blur, `ignore_alpha`, layer animations. This is the user's own configuration; the shell documents what it expects and never edits it, except the blur of its own layers, which follows the surface's opacity and `[surface] blur` and is set through the compositor's IPC while the shell runs.
+1. **Compositor configuration:** layer rules, blur, `ignore_alpha`, layer animations. This is the user's own configuration, which the shell itself never edits, except the blur of its own layers, which follows the surface's opacity and `[surface] blur` and is set through the compositor's IPC while the shell runs.
 2. **Window:** layer-shell layer, anchors, exclusive zone, input mask, namespace.
 3. **Surface:** shape, fill, clipping and geometry drawn in QML or a shader.
 4. **Content:** layout, text, icons and state.
