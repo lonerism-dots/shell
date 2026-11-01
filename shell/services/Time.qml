@@ -9,10 +9,12 @@ Singleton {
 
     readonly property bool _date: Config.value("bar.clockDate") ?? false
     readonly property bool _seconds: Config.value("bar.clockSeconds") ?? false
-    readonly property bool _twelveHour: Config.value("locale.twelveHour") ?? false
+    readonly property string _hourFormat: Config.value("locale.hourFormat", {
+        choices: ["auto", "12", "24"]
+    }) ?? "auto"
+    readonly property bool _localeTwelveHour: /a/i.test(Qt.locale().timeFormat(Locale.ShortFormat).replace(/'[^']*'/g, ""))
+    readonly property bool _twelveHour: root._hourFormat === "12" || root._hourFormat === "auto" && root._localeTwelveHour
 
-    // #Error: after a reload the log may have "Unable to assign [undefined]"
-    // here, as at every binding on Config.value; the cause is not known.
     readonly property list<string> lines: [
         root._twelveHour ? Qt.formatDateTime(clock.date, "hh AP").split(" ")[0] : Qt.formatDateTime(clock.date, "HH"),
         Qt.formatDateTime(clock.date, "mm"),

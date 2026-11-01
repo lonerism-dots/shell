@@ -5,7 +5,7 @@ font = "Google Sans Flex"
 elementCorners = "round"
 
 [locale]
-twelveHour = true
+hourFormat = "auto"
 
 [surface]
 orientation = "left"
