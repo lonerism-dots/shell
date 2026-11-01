@@ -20,7 +20,7 @@ QtObject {
         min: 0,
         max: 1
     })
-    readonly property color color: typeof root._opacity === "number" ? Qt.alpha(Theme.surface, root._opacity) : Theme.surface
+    readonly property color color: typeof root._opacity === "number" && Theme.contrast !== "most" ? Qt.alpha(Theme.surface, root._opacity) : Theme.surface
 
     readonly property var _sides: ({
         top: Qt.TopEdge,

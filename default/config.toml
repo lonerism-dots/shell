@@ -5,6 +5,9 @@ colorStyle = "neutral"
 font = "Google Sans Flex"
 elementCorners = "round"
 
+[accessibility]
+contrast = "auto"
+
 [locale]
 hourFormat = "auto"
 

@@ -36,6 +36,14 @@ font = "Google Sans Flex"
 #   a number - a radius in pixels, such as 8
 elementCorners = "round"
 
+[accessibility]
+# How strongly text and marks stand out from the surface:
+#   "auto"     - as the system asks
+#   "standard" - as the theme gives them
+#   "more"     - stronger text in the theme's colors
+#   "most"     - black or white text on an opaque surface
+contrast = "auto"
+
 [locale]
 # How hours are written:
 #   "auto" - as your system's LC_TIME writes them

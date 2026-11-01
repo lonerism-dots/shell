@@ -16,7 +16,10 @@ Singleton {
     // are empty when the manifest does not give them.
     readonly property var themes: root._themes
 
-    readonly property color surface: root._colors.surface ?? "transparent"
+    // The contrast in force: "standard", "more" or "most".
+    readonly property string contrast: root._contrastSetting !== "auto" ? root._contrastSetting : root._systemHighContrast ? "more" : "standard"
+
+    readonly property color surface: root._surface
     readonly property Content content: Content {}
     readonly property Backdrop backdrop: Backdrop {}
     // The rare color for the one thing that matters most in a place.
@@ -32,10 +35,10 @@ Singleton {
     component Content: QtObject {
         // For marks and icons, not text: an accent may contrast little with the
         // surface.
-        readonly property color active: root._colorStyle === "accent" ? (root._colors.accent ?? "transparent") : (root._colors.contentPrimary ?? "transparent")
-        readonly property color primary: root._colors.contentPrimary ?? "transparent"
-        readonly property color secondary: root._colors.contentSecondary ?? "transparent"
-        readonly property color tertiary: root._colors.contentTertiary ?? "transparent"
+        readonly property color active: root._colorStyle === "accent" && root.contrast !== "most" ? (root._colors.accent ?? "transparent") : root._primary
+        readonly property color primary: root._primary
+        readonly property color secondary: root.contrast === "standard" ? (root._colors.contentSecondary ?? "transparent") : root._primary
+        readonly property color tertiary: root.contrast === "standard" ? (root._colors.contentTertiary ?? "transparent") : Qt.alpha(root._primary, root._strongTertiaryAlpha)
     }
 
     component Backdrop: QtObject {
@@ -76,6 +79,19 @@ Singleton {
         check: name => root._known.length === 0 || root._known.includes(name),
         allowed: "the name of an installed theme"
     }) ?? ""
+    readonly property string _contrastSetting: Config.value("accessibility.contrast", {
+        choices: ["auto", "standard", "more", "most"]
+    }) ?? "auto"
+    // Qt tells this from version 6.10; before it the system asks for nothing.
+    readonly property bool _systemHighContrast: Application.styleHints.accessibility?.contrastPreference === Qt.HighContrast
+    readonly property real _moreSurfaceAlpha: 0.95
+    readonly property real _strongTertiaryAlpha: 0.7
+    // The one place colors are not the theme's: "most" puts readability first.
+    readonly property color _mostTextOnDark: "#ffffff"
+    readonly property color _mostTextOnLight: "#000000"
+    readonly property color _primary: root.contrast === "most" ? (root._scheme === "dark" ? root._mostTextOnDark : root._mostTextOnLight) : (root._colors.contentPrimary ?? "transparent")
+    readonly property color _themeSurface: root._colors.surface ?? "transparent"
+    readonly property color _surface: root.contrast === "most" ? Qt.alpha(root._themeSurface, 1) : root.contrast === "more" ? Qt.alpha(root._themeSurface, Math.max(root._themeSurface.a, root._moreSurfaceAlpha)) : root._themeSurface
     readonly property string _colorStyle: Config.value("appearance.colorStyle", {
         choices: ["neutral", "accent"]
     }) ?? "neutral"
@@ -205,7 +221,8 @@ Singleton {
         Reporter.forget("theme");
 
         // Each theme's directory, its scheme and why its manifest is not valid,
-        // by id; an earlier directory hides a theme of the same id in a later one.
+        // by id; an earlier directory hides a theme of the same id in a later
+        // one.
         const places = {};
         const themes = [];
         for (const directory of root._directories) {

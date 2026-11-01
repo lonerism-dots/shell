@@ -192,6 +192,23 @@ expect_log 'it needs a schemaVersion, a whole number' "a theme without a schema"
 manifest mine >"$themes/mine/manifest.json"
 sleep 0.3
 
+contrast() {
+    printf '[appearance]\ntheme = "flexoki-dark"\n[accessibility]\ncontrast = "%s"\n' "$1" >"$scratch/xdg/lonerism/config.toml"
+    sleep 0.3
+}
+
+contrast standard
+expect_state 'primary=#cecdc3 secondary=#878580' "standard contrast"
+expect_state 'surface=#f2100f0f' "standard contrast"
+contrast auto
+expect_state 'secondary=#878580' "auto contrast without a request of the system"
+contrast more
+expect_state 'primary=#cecdc3 secondary=#cecdc3 tertiary=#b3cecdc3' "more contrast"
+expect_state 'surface=#f2100f0f' "more contrast"
+contrast most
+expect_state 'active=#ffffff primary=#ffffff secondary=#ffffff tertiary=#b3ffffff' "most contrast"
+expect_state 'surface=#100f0f ' "most contrast"
+
 # Every shipped theme applies without a report.
 for shipped in "$repo"/default/themes/*/; do
     id="$(basename "$shipped")"
