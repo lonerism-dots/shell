@@ -23,7 +23,7 @@ theme = "flexoki-dark"
 # How much of the theme's color the shell shows:
 #   "neutral" - only its surface and text colors
 #   "accent"  - also its accent, on what is active
-colorStyle = "accent"
+colorStyle = "neutral"
 
 # The font of the shell's text, as fontconfig names it; `fc-list : family`
 # lists them. A font that is not installed is reported, and another takes its

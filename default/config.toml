@@ -1,7 +1,7 @@
 [appearance]
 scale = 1.0
 theme = "flexoki-dark"
-colorStyle = "accent"
+colorStyle = "neutral"
 font = "Google Sans Flex"
 elementCorners = "round"
 

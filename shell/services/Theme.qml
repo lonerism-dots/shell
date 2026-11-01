@@ -75,7 +75,7 @@ Singleton {
     }) ?? ""
     readonly property string _colorStyle: Config.value("appearance.colorStyle", {
         choices: ["neutral", "accent"]
-    }) ?? "accent"
+    }) ?? "neutral"
     readonly property string _fallbackName: Config.defaults.appearance?.theme ?? ""
 
     property string _loadedName: ""
