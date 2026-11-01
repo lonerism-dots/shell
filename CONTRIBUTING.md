@@ -195,6 +195,7 @@ Please run the checks for the area you changed:
 | Motion (`shell/components/motion/`, `shell/components/Morph.qml`, `shell/components/Blur.qml`) | `tools/rig.sh Springs`; `tools/rig.sh Morph`; `tools/rig.sh Blur`: the printed numbers match the springs and stretch they come from, and a hidden blur draws nothing |
 | Backend | `cmake --preset default`; `cmake --build --preset default`; `ctest --preset default` |
 | Config (`shell/services/Config.qml`, `shell/services/Reporter.qml`, `default/config.toml`, a `Config.value` call) | `tools/check-config.sh`, after the build |
+| Themes (`shell/services/Theme.qml`, `default/themes/`) | `tools/check-theme.sh`, after the build |
 | Shader | `tools/build-shaders.sh`; the rebuilt `.qsb` goes in the same commit as its `.frag` |
 | Shell script | `bash -n <changed.sh> [...]`; `shellcheck <changed.sh> [...]` |
 | Any text change | links, paths, examples and generated references still hold |

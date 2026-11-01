@@ -9,35 +9,35 @@ import qs.services
 Singleton {
     id: root
 
-    readonly property string current: backend.current
+    readonly property string current: root._current
     // "light" or "dark".
-    readonly property string scheme: backend.scheme
+    readonly property string scheme: root._scheme
     // Each one { id, name, version, scheme }.
-    readonly property var themes: backend.themes
+    readonly property var themes: root._themes
 
-    readonly property color surface: backend.colors.surface ?? "transparent"
+    readonly property color surface: root._colors.surface ?? "transparent"
     readonly property Content content: Content {}
     readonly property Backdrop backdrop: Backdrop {}
     // The rare color for the one thing that matters most in a place.
     readonly property Pair accent: Pair {
-        fill: backend.colors.accent ?? "transparent"
-        content: backend.colors.accentContent ?? "transparent"
+        fill: root._colors.accent ?? "transparent"
+        content: root._colors.accentContent ?? "transparent"
     }
     readonly property Pair critical: Pair {
-        fill: backend.colors.critical ?? "transparent"
-        content: backend.colors.criticalContent ?? "transparent"
+        fill: root._colors.critical ?? "transparent"
+        content: root._colors.criticalContent ?? "transparent"
     }
 
     component Content: QtObject {
-        readonly property color primary: backend.colors.contentPrimary ?? "transparent"
-        readonly property color secondary: backend.colors.contentSecondary ?? "transparent"
-        readonly property color tertiary: backend.colors.contentTertiary ?? "transparent"
+        readonly property color primary: root._colors.contentPrimary ?? "transparent"
+        readonly property color secondary: root._colors.contentSecondary ?? "transparent"
+        readonly property color tertiary: root._colors.contentTertiary ?? "transparent"
     }
 
     component Backdrop: QtObject {
-        readonly property color hover: backend.colors.backdropHover ?? "transparent"
-        readonly property color press: backend.colors.backdropPress ?? "transparent"
-        readonly property color active: backend.colors.backdropActive ?? "transparent"
+        readonly property color hover: root._colors.backdropHover ?? "transparent"
+        readonly property color press: root._colors.backdropPress ?? "transparent"
+        readonly property color active: root._colors.backdropActive ?? "transparent"
     }
 
     component Pair: QtObject {
@@ -59,34 +59,224 @@ Singleton {
         "criticalContent"
     ]
 
-    property var _logged: ({})
+    readonly property list<string> _directories: [
+        Config.directory + "/themes",
+        Quickshell.shellDir + "/../default/themes"
+    ]
+    // Any name passes until the themes are read. A theme with an invalid
+    // manifest is still known, so that it does not lose the theme in force.
+    readonly property string _name: Config.value("theme.name", {
+        check: name => root._known.length === 0 || root._known.includes(name),
+        allowed: "the name of an installed theme"
+    }) ?? ""
+    readonly property string _fallbackName: Config.defaults.theme?.name ?? ""
 
-    readonly property ThemeBackend _backend: ThemeBackend {
-        id: backend
+    property var _themes: []
+    // The ids of every directory with a manifest, valid or not.
+    property var _known: []
+    property string _current: ""
+    property string _scheme: ""
+    // Each role's tone as "#rrggbb" or "#aarrggbb", as Qt reads a color.
+    property var _colors: ({})
 
-        directories: [
-            Config.directory + "/themes",
-            Quickshell.shellDir + "/../default/themes"
-        ]
-        // Any name passes until the themes are read.
-        name: Config.value("theme.name", {
-            check: name => root.themes.length === 0 || root.themes.some(theme => theme.id === name),
-            allowed: "the name of an installed theme"
-        }) ?? ""
-        fallbackName: Config.defaults.theme?.name ?? ""
-        requiredRoles: root._roles
+    function _isTable(value) {
+        return typeof value === "object" && value !== null && value.constructor !== Array;
+    }
 
-        onProblemsChanged: {
-            for (const problem of problems) {
-                const place = problem.line > 0 ? `${problem.file}:${problem.line}` : problem.file;
-                const where = problem.key ? `${place}: ${problem.key}` : place;
-                const message = where ? `${where}: ${problem.reason}` : problem.reason;
-                if (root._logged[message])
-                    continue;
-                root._logged[message] = true;
-                // #TODO (logs): report as a notification, once there are any.
-                console.warn(`theme: ${message}`);
+    // { fields } of a valid manifest, otherwise { reason }.
+    function _manifest(text) {
+        const invalid = reason => ({
+                reason
+            });
+        const document = Json.read(text);
+        if (!document.ok)
+            return invalid(`line ${document.errorLine}: ${document.reason}`);
+        const manifest = document.value;
+        if (!root._isTable(manifest))
+            return invalid("it is not an object");
+        if (typeof manifest.name !== "string" || !manifest.name)
+            return invalid("it needs a name");
+        if (typeof manifest.version !== "string" || !manifest.version)
+            return invalid("it needs a version");
+        if (manifest.scheme !== "light" && manifest.scheme !== "dark")
+            return invalid("it needs a scheme, light or dark");
+        return {
+            fields: manifest
+        };
+    }
+
+    // Each role's color from the colors.toml at `path`, or null after reporting
+    // why they cannot be used.
+    // #TODO: Warn when a role and its on-role, such as primary and onPrimary,
+    // contrast less than 4.5:1.
+    function _roleColors(path) {
+        const file = Files.read(path);
+        if (!file.ok) {
+            Reporter.report("theme", "invalidColors", {
+                file: path,
+                reason: "it cannot be read"
+            });
+            return null;
+        }
+        const document = Toml.read(file.text);
+        if (!document.ok) {
+            Reporter.report("theme", "invalidColors", {
+                file: path,
+                reason: `line ${document.errorLine}: ${document.reason}`
+            });
+            return null;
+        }
+        const invalid = (key, reason) => Reporter.report("theme", "invalidRole", {
+                file: path,
+                line: document.lines[key],
+                key,
+                reason
+            });
+        const palette = root._isTable(document.value.palette) ? document.value.palette : {};
+        const roles = root._isTable(document.value.roles) ? document.value.roles : {};
+        let valid = true;
+
+        for (const tone of Object.keys(palette)) {
+            if (typeof palette[tone] !== "string" || !/^#[0-9a-fA-F]{6}$/.test(palette[tone])) {
+                invalid(`palette.${tone}`, "Expected a tone as #rrggbb.");
+                valid = false;
             }
         }
+
+        const colors = {};
+        for (const role of root._roles) {
+            const key = `roles.${role}`;
+            const given = roles[role];
+            if (given === undefined) {
+                Reporter.report("theme", "missingRole", {
+                    file: path,
+                    key
+                });
+                valid = false;
+                continue;
+            }
+            const tone = root._isTable(given) ? given.tone : given;
+            const alpha = root._isTable(given) ? given.alpha : 1;
+            if (typeof alpha !== "number" || !(alpha >= 0 && alpha <= 1)) {
+                invalid(key, "Expected an alpha from 0 to 1.");
+                valid = false;
+                continue;
+            }
+            if (typeof tone !== "string" || !Object.keys(palette).includes(tone)) {
+                invalid(key, `No tone named ${tone} in the palette.`);
+                valid = false;
+                continue;
+            }
+            const opacity = alpha < 1 ? Math.round(alpha * 255).toString(16).padStart(2, "0") : "";
+            colors[role] = `#${opacity}${String(palette[tone]).toLowerCase().slice(1)}`;
+        }
+
+        for (const role of Object.keys(roles)) {
+            if (!root._roles.includes(role))
+                Reporter.report("theme", "unknownRole", {
+                    file: path,
+                    line: document.lines[`roles.${role}`],
+                    key: `roles.${role}`
+                });
+        }
+        return valid ? colors : null;
+    }
+
+    function _load() {
+        Reporter.forget("theme");
+
+        // Each theme's directory, its scheme and why its manifest is not valid,
+        // by id; an earlier directory hides a theme of the same id in a later one.
+        const places = {};
+        const themes = [];
+        for (const directory of root._directories) {
+            for (const id of Files.directories(directory)) {
+                if (places[id])
+                    continue;
+                const place = `${directory}/${id}`;
+                const path = `${place}/manifest.json`;
+                const file = Files.read(path);
+                if (file.missing)
+                    continue;
+                const read = file.ok ? root._manifest(file.text) : {
+                    reason: "it cannot be read"
+                };
+                places[id] = {
+                    place,
+                    scheme: read.fields?.scheme ?? "",
+                    reason: read.reason ?? ""
+                };
+                if (!read.fields)
+                    continue;
+                const manifest = read.fields;
+                themes.push({
+                    id,
+                    name: manifest.name,
+                    version: manifest.version,
+                    scheme: manifest.scheme
+                });
+            }
+        }
+        if (JSON.stringify(themes) !== JSON.stringify(root._themes))
+            root._themes = themes;
+        const known = Object.keys(places);
+        if (JSON.stringify(known) !== JSON.stringify(root._known))
+            root._known = known;
+
+        const name = root._name;
+        const fallback = root._fallbackName;
+        const paths = [...root._directories];
+        for (const id of known)
+            paths.push(places[id].place);
+        for (const id of [name, fallback]) {
+            if (places[id])
+                paths.push(`${places[id].place}/manifest.json`, `${places[id].place}/colors.toml`);
+        }
+        watcher.paths = paths;
+
+        const asked = new Set();
+        const apply = id => {
+            if (!places[id])
+                return false;
+            asked.add(id);
+            if (places[id].reason) {
+                Reporter.report("theme", "invalidManifest", {
+                    file: `${places[id].place}/manifest.json`,
+                    reason: places[id].reason
+                });
+                return false;
+            }
+            const colors = root._roleColors(`${places[id].place}/colors.toml`);
+            if (!colors)
+                return false;
+            root._current = id;
+            root._scheme = places[id].scheme;
+            if (JSON.stringify(colors) !== JSON.stringify(root._colors))
+                root._colors = colors;
+            return true;
+        };
+        // A theme that breaks leaves the one in force, the fallback only at the
+        // start.
+        if (!apply(name) && !root._current && fallback !== name)
+            apply(fallback);
+        // A theme nobody asked for is only left out of the list.
+        for (const id of known) {
+            if (places[id].reason && !asked.has(id))
+                Reporter.log("theme", "skippedManifest", {
+                    file: `${places[id].place}/manifest.json`,
+                    reason: places[id].reason
+                });
+        }
+    }
+
+    on_NameChanged: root._load()
+    Component.onCompleted: root._load()
+
+    readonly property FileWatcher _watcher: FileWatcher {
+        id: watcher
+
+        compareContent: true
+
+        onChanged: root._load()
     }
 }

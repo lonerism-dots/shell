@@ -7,6 +7,16 @@
         "invalidFile": "Your config cannot be used: {reason}. The last valid values stay.",
         "unknownRule": "{key} is read with an unknown rule: {rule}."
     },
+    "theme": {
+        "title": "Theme error",
+        "grouped": true,
+        "invalidManifest": "The theme manifest {file} cannot be used: {reason}. The theme in force stays.",
+        "skippedManifest": "The theme manifest {file} cannot be used: {reason}. The theme is left out of the list.",
+        "invalidColors": "The theme colors {file} cannot be used: {reason}. The theme in force stays.",
+        "invalidRole": "The theme colors {file} have an error on line {line}: {key}. {reason} The theme in force stays.",
+        "missingRole": "The theme colors {file} do not give the role {key}. The theme in force stays.",
+        "unknownRole": "The theme colors {file} have an unknown role on line {line}: {key}."
+    },
     "other": {
         "title": "Problem",
         "missingTextFont": "The font {family} is missing: text falls back to another.",

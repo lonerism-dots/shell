@@ -49,7 +49,7 @@ The clock in the panel writes the hours and the minutes, and after them what is 
 
 ### `[theme]`
 
-- `name` — the id of the theme in force: the name of its directory in `~/.config/lonerism/themes/` or among the shell's own themes, `flexoki-dark` and `flexoki-light`. A theme of your own with the id of a shell's theme takes its place. A theme whose files are invalid is reported in the log, and the theme in force stays.
+- `name` — the id of the theme in force: the name of its directory in `~/.config/lonerism/themes/` or among the shell's own themes, `flexoki-dark` and `flexoki-light`. A theme of your own with the id of a shell's theme takes its place. A theme whose files are invalid is reported in the log and in a notification, and the theme in force stays.
 
 ### `[tray]`
 

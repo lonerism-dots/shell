@@ -18,7 +18,6 @@ set(lonerism_backend_dirs
     ${CMAKE_CURRENT_SOURCE_DIR}/backend/compositors
     ${CMAKE_CURRENT_SOURCE_DIR}/backend/formats
     ${CMAKE_CURRENT_SOURCE_DIR}/backend/system
-    ${CMAKE_CURRENT_SOURCE_DIR}/backend/themes
 )
 
 qt_add_qml_module(Lonerism
@@ -37,10 +36,10 @@ qt_add_qml_module(Lonerism
         backend/formats/Toml.cpp
         backend/system/FileWatcher.h
         backend/system/FileWatcher.cpp
+        backend/system/Files.h
+        backend/system/Files.cpp
         backend/system/OsRelease.h
         backend/system/OsRelease.cpp
-        backend/themes/ThemeBackend.h
-        backend/themes/ThemeBackend.cpp
 )
 
 target_include_directories(Lonerism PRIVATE ${lonerism_backend_dirs})
@@ -79,7 +78,5 @@ lonerism_add_test(backend/compositors/CompositorHyprland LIBRARIES Qt6::Network)
 lonerism_add_test(backend/formats/Json)
 lonerism_add_test(backend/formats/Toml LIBRARIES tomlplusplus::tomlplusplus)
 lonerism_add_test(backend/system/FileWatcher)
+lonerism_add_test(backend/system/Files)
 lonerism_add_test(backend/system/OsRelease)
-lonerism_add_test(backend/themes/ThemeBackend
-    LIBRARIES tomlplusplus::tomlplusplus
-    SOURCES backend/formats/Toml.h backend/formats/Toml.cpp)
