@@ -29,7 +29,7 @@ An error in the file is reported in the shell's log and in a notification, when 
 ### `[frame]`
 
 - `enabled` — whether there is a frame. Without it the edges without the panel are bare.
-- `width` — how wide the frame is, in pixels, from 0 to the panel's width.
+- `width` — how wide the frame is, in pixels, from 1 to the panel's width.
 
 ### `[bar]`
 

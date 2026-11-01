@@ -12,9 +12,9 @@ QtObject {
     // No thicker than the bar, so the bar's edge stays the bar's.
     readonly property real _width: Config.value("frame.width", {
         whole: true,
-        min: 0,
+        min: 1,
         check: width => Appearance.scaled(width) <= BarTokens.thickness,
-        allowed: "whole numbers from 0 to the bar's thickness"
+        allowed: "whole numbers from 1 to the bar's thickness"
     }) ?? 0
     readonly property int width: root._enabled ? Appearance.scaled(root._width) : 0
 }
