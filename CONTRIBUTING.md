@@ -25,6 +25,8 @@ cmake --build --preset default
 QML2_IMPORT_PATH=$PWD/bin/qml qs -p $PWD/shell
 ```
 
+`tools/build-backend.sh [preset]` builds only the QML module, without the tests, and `tools/build-shaders.sh` the shaders.
+
 Every `qs` command takes the shell directory, including the log:
 
 ```sh
