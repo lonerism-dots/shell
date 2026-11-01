@@ -12,7 +12,7 @@ QtObject {
 
     readonly property real minScale: 0.5
     readonly property real maxScale: 2
-    readonly property real scale: Config.value("shell.scale", {
+    readonly property real scale: Config.value("appearance.scale", {
         min: root.minScale,
         max: root.maxScale
     }) ?? 1
@@ -36,7 +36,7 @@ QtObject {
         readonly property real power: Compositor.windowRoundingPower >= 0 ? Compositor.windowRoundingPower : corner.assumedPower
 
         readonly property real elementShare: 0.3
-        readonly property var _element: Config.value("corners.elements", {
+        readonly property var _element: Config.value("appearance.elementCorners", {
             choices: ["auto", "round"],
             min: 0
         })
@@ -62,7 +62,7 @@ QtObject {
     readonly property Type type: Type {}
 
     component Type: QtObject {
-        readonly property string family: Config.value("font.family") ?? ""
+        readonly property string family: Config.value("appearance.font") ?? ""
         readonly property TypeSizes size: TypeSizes {}
         readonly property TypeWeights weight: TypeWeights {}
     }

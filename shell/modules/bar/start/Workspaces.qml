@@ -15,7 +15,7 @@ import qs.services
 // the start of the dots.
 // Open question: one special workspace, or one per regular workspace?
 
-// #TODO: add [workspaces] empty = "show" | "hide" | "dim":
+// #TODO: add [bar] workspacesEmpty = "show" | "hide" | "dim":
 // "show" - all workspaces, as now (default);
 // "hide" - only occupied workspaces and the active one;
 // "dim"  - all workspaces, empty ones dimmed.
@@ -37,21 +37,21 @@ BarItem {
     readonly property int _extra: root.pill - root.dot
 
     readonly property int _maxShown: 20
-    readonly property string _style: Config.value("workspaces.style", {
+    readonly property string _style: Config.value("bar.workspacesStyle", {
         choices: ["dots"]
     }) ?? ""
-    readonly property int _shownInStyle: Config.value("workspaces.shown", {
+    readonly property int _shownInStyle: Config.value("bar.workspacesShown", {
         whole: true,
         min: 0,
         max: root._maxShown
     }) ?? 0
     readonly property int shown: root._style === "dots" ? root._shownInStyle : 0
     // 0 for no limit.
-    readonly property int total: Config.value("workspaces.total", {
+    readonly property int total: Config.value("bar.workspacesTotal", {
         whole: true,
         min: 0
     }) ?? 0
-    readonly property bool _expand: Config.value("workspaces.dots.animation", {
+    readonly property bool _expand: Config.value("bar.workspacesDotsAnimation", {
         choices: ["caterpillar", "expand"]
     }) === "expand"
     readonly property var _activeWorkspace: Compositor.workspaces.find(workspace => workspace.monitor === root.screenName && workspace.active)

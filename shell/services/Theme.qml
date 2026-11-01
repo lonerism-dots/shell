@@ -66,11 +66,11 @@ Singleton {
     ]
     // Any name passes until the themes are read. A theme with an invalid
     // manifest is still known, so that it does not lose the theme in force.
-    readonly property string _name: Config.value("theme.name", {
+    readonly property string _name: Config.value("appearance.theme", {
         check: name => root._known.length === 0 || root._known.includes(name),
         allowed: "the name of an installed theme"
     }) ?? ""
-    readonly property string _fallbackName: Config.defaults.theme?.name ?? ""
+    readonly property string _fallbackName: Config.defaults.appearance?.theme ?? ""
 
     property string _loadedName: ""
     property var _themes: []

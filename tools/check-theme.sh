@@ -52,7 +52,7 @@ theme() {
 }
 
 use() {
-    printf '[theme]\nname = "%s"\n' "$1" >"$scratch/xdg/lonerism/config.toml"
+    printf '[appearance]\ntheme = "%s"\n' "$1" >"$scratch/xdg/lonerism/config.toml"
     sleep 0.3
 }
 
@@ -165,7 +165,7 @@ sleep 0.3
 expect_state 'state flexoki-light light' "a shipped theme coming back"
 
 use missing
-expect_log 'theme.name. You can write only the name of an installed theme' "a theme that does not exist"
+expect_log 'appearance.theme. You can write only the name of an installed theme' "a theme that does not exist"
 expect_state 'state flexoki-light light' "a theme that does not exist keeps the last valid one"
 
 touch "$themes/another"

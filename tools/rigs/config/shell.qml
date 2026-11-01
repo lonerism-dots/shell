@@ -15,8 +15,8 @@ ShellRoot {
         min: 0,
         check: width => width <= root.limit
     })
-    readonly property var seconds: Config.value("clock.seconds")
-    readonly property var date: Config.value("clock.date", root.typo ? {
+    readonly property var seconds: Config.value("bar.clockSeconds")
+    readonly property var date: Config.value("bar.clockDate", root.typo ? {
         mn: 0
     } : {})
     readonly property var opacity: Config.value("surface.opacity", {
@@ -26,14 +26,14 @@ ShellRoot {
     })
 
     onWidthChanged: console.warn(`value frame.width ${root.width}`)
-    onSecondsChanged: console.warn(`value clock.seconds ${root.seconds}`)
+    onSecondsChanged: console.warn(`value bar.clockSeconds ${root.seconds}`)
     onOpacityChanged: console.warn(`value surface.opacity ${root.opacity}`)
 
     Component.onCompleted: {
         console.warn(`value frame.width ${root.width}`);
-        console.warn(`value clock.seconds ${root.seconds}`);
+        console.warn(`value bar.clockSeconds ${root.seconds}`);
         console.warn(`value surface.opacity ${root.opacity}`);
-        console.warn(`value clock.date ${root.date}`);
+        console.warn(`value bar.clockDate ${root.date}`);
     }
 
     IpcHandler {

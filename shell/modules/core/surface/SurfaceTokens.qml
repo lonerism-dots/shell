@@ -28,8 +28,8 @@ QtObject {
         bottom: Qt.BottomEdge,
         left: Qt.LeftEdge
     })
-    // The Qt.Edge [layout] orientation names; the bar stands on it.
-    readonly property int side: root._sides[Config.value("layout.orientation", {
+    // The Qt.Edge [surface] orientation names; the bar stands on it.
+    readonly property int side: root._sides[Config.value("surface.orientation", {
         choices: Object.keys(root._sides)
     })] ?? Qt.LeftEdge
     // The direction along that side, a Qt.Orientation.

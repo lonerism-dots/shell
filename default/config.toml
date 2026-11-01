@@ -1,42 +1,31 @@
-[bar]
-enabled = true
+[appearance]
+scale = 1.0
+theme = "flexoki-dark"
+font = "Google Sans Flex"
+elementCorners = "round"
 
-[clock]
-date = false
-seconds = false
-twelveHour = false
+[locale]
+twelveHour = true
 
-[corners]
-elements = "auto"
-
-[font]
-family = "Google Sans Flex"
+[surface]
+orientation = "left"
+opacity = "theme"
+blur = true
+panelCorners = false
 
 [frame]
 enabled = true
 width = 6
 
-[layout]
-orientation = "left"
+[bar]
+enabled = true
 
-[shell]
-scale = 1.0
+clockDate = false
+clockSeconds = false
 
-[surface]
-opacity = "theme"
-blur = true
-panelCorners = false
+trayMonochrome = false
 
-[theme]
-name = "flexoki-dark"
-
-[tray]
-monochrome = false
-
-[workspaces]
-style = "dots"
-shown = 5
-total = 10
-
-[workspaces.dots]
-animation = "caterpillar"
+workspacesStyle = "dots"
+workspacesShown = 5
+workspacesTotal = 10
+workspacesDotsAnimation = "caterpillar"

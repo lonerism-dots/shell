@@ -104,10 +104,10 @@ expect_value frame.width 7 "a write after a replace"
 
 save '[frame]
 width = "wide"
-[clock]
-seconds = true'
+[bar]
+clockSeconds = true'
 expect_value frame.width 7 "an invalid key beside a valid one"
-expect_value clock.seconds true "an invalid key beside a valid one"
+expect_value bar.clockSeconds true "an invalid key beside a valid one"
 expect_log "error on line 2: frame.width" "an invalid key beside a valid one"
 
 touch "$person/another"
@@ -157,7 +157,7 @@ ipc setLimit 20
 expect_value frame.width 9 "a value the rules take again"
 
 ipc setTypo
-expect_log "clock.date is read with an unknown rule: mn" "an unknown rule"
+expect_log "bar.clockDate is read with an unknown rule: mn" "an unknown rule"
 
 rm "$person/config.toml"
 sleep 0.3

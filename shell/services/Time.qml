@@ -7,9 +7,9 @@ import Quickshell
 Singleton {
     id: root
 
-    readonly property bool _date: Config.value("clock.date") ?? false
-    readonly property bool _seconds: Config.value("clock.seconds") ?? false
-    readonly property bool _twelveHour: Config.value("clock.twelveHour") ?? false
+    readonly property bool _date: Config.value("bar.clockDate") ?? false
+    readonly property bool _seconds: Config.value("bar.clockSeconds") ?? false
+    readonly property bool _twelveHour: Config.value("locale.twelveHour") ?? false
 
     // #Error: after a reload the log may have "Unable to assign [undefined]"
     // here, as at every binding on Config.value; the cause is not known.
