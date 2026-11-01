@@ -1,0 +1,91 @@
+# Hi there! It's your lonerism settings.
+#
+# Change whatever you like: the shell picks up each save by itself, nothing
+# needs a restart. You can also delete any line or section, and it goes back to
+# its default. The shell never writes to this file, so your comments and order
+# stay.
+#
+# Made a mistake? You get a notification saying which line and what you can
+# write there. Only that setting keeps its last working value, and the rest
+# still apply. If the whole file cannot be read, everything stays as it was
+# until you fix it.
+
+[appearance]
+# The size of the whole shell, from 0.5 to 2: panel, frame, text, icons and
+# spacing grow together. Your screen's scale in Hyprland applies on top.
+scale = 1.0
+
+# The theme: flexoki-dark, flexoki-light or the name of a directory in
+# ~/.config/lonerism/themes/, which takes the place of a shipped theme of that
+# name.
+theme = "flexoki-dark"
+
+# The font of the shell's text, as fontconfig names it; `fc-list : family`
+# lists them. A font that is not installed is reported, and another takes its
+# place.
+font = "Google Sans Flex"
+
+# The corners of things inside the shell, such as buttons:
+#   "auto"  - follow your windows' corners
+#   "round" - fully round
+#   a number - a radius in pixels, such as 8
+elementCorners = "round"
+
+[locale]
+# How hours are written:
+#   "auto" - as your system's LC_TIME writes them
+#   "12"   - 01 to 12, with AM/PM
+#   "24"   - 00 to 23
+hourFormat = "auto"
+
+[surface]
+# The side of the screen the shell is laid out from: "left", "right", "top" or
+# "bottom". The panel stands on this side, and popups and everything else the
+# shell shows turn with it.
+orientation = "left"
+
+# How opaque the shell's surface is: "theme" follows the theme, a number goes
+# from 0 (transparent) to 1 (opaque).
+opacity = "theme"
+
+# Blur what is behind the shell. You don't need any rule in Hyprland for this.
+blur = true
+
+# Round the opening's corners where the panel meets a bare edge.
+panelCorners = false
+
+[frame]
+# Show the frame around the screen.
+enabled = true
+
+# The frame's width in pixels, from 1 to the panel's width. `enabled` above
+# hides the frame and keeps this value.
+width = 6
+
+[bar]
+# Show the panel.
+enabled = true
+
+# The clock always shows hours and minutes. These add the day of the month and
+# the seconds.
+clockDate = false
+clockSeconds = false
+
+# Draw tray icons in one color to match the status icons, not in their own.
+trayMonochrome = false
+
+# How workspaces look. "dots" is the only style for now.
+workspacesStyle = "dots"
+
+# How many workspaces to show at once, from 0 (hide them) to 20. The panel shows
+# the group that holds the one you are on: with 5, that is 1 to 5, then 6 to 10.
+workspacesShown = 5
+
+# How many workspaces there are in total; 0 for no limit. One you are using
+# beyond this still shows.
+workspacesTotal = 10
+
+# How the mark moves to another workspace:
+#   "caterpillar" - crawls to the new place, its leading end first
+#   "expand"      - the old place shrinks while the new one grows
+workspacesDotsAnimation = "caterpillar"

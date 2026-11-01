@@ -53,7 +53,7 @@ lonerism/
 │   └── assets/       — shaders with their .qsb, images, the words of messages to the person
 ├── backend/          — the C++ QML module the services stand on, with its tests
 ├── default/          — the defaults the shell reads from shellDir/../default: config, themes
-├── config/           — examples of the person's own files in ~/.config/lonerism, under config/lonerism/
+├── config/           — the person's own files as they are first given, under config/lonerism/: the commented config
 ├── tools/            — the scripts the repository is checked and maintained with
 └── build/            — what the build makes, untracked
 ```

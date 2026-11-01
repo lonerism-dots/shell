@@ -33,6 +33,12 @@ if grep -rnE 'Config\.value\([^"]' "$repo/shell" --include='*.qml' >&2; then
     fail "a key is not written out"
 fi
 
+# The commented config the person gets gives the same keys and values.
+if ! diff <(grep -vE '^(#|$)' "$repo/default/config.toml") \
+    <(grep -vE '^(#|$)' "$repo/config/lonerism/config.toml") >&2; then
+    fail "config/lonerism/config.toml differs from default/config.toml"
+fi
+
 # --- BEHAVIOUR ---
 
 scratch="$(mktemp -d)"
