@@ -14,10 +14,10 @@ Singleton {
     // #Error: after a reload the log may have "Unable to assign [undefined]"
     // here, as at every binding on Config.value; the cause is not known.
     readonly property list<string> lines: [
-        Qt.formatDateTime(clock.date, root._twelveHour ? "h" : "HH"),
+        root._twelveHour ? Qt.formatDateTime(clock.date, "h AP").split(" ")[0] : Qt.formatDateTime(clock.date, "HH"),
         Qt.formatDateTime(clock.date, "mm"),
         ...(root._seconds ? [Qt.formatDateTime(clock.date, "ss")] : []),
-        ...(root._twelveHour ? [Qt.formatDateTime(clock.date, "ap")] : []),
+        ...(root._twelveHour ? [Qt.formatDateTime(clock.date, "AP")] : []),
         ...(root._date ? [Qt.formatDateTime(clock.date, "d")] : [])
     ]
     // The lines in one: the hours, the minutes and the seconds joined by

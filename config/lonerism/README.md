@@ -17,7 +17,7 @@ An error in the file is reported in the shell's log and in a notification, when 
 
 ### `[locale]`
 
-- `twelveHour` — the hours from 1 to 12, with am or pm after the time.
+- `twelveHour` — the hours from 1 to 12, with AM or PM after the time.
 
 ### `[surface]`
 
