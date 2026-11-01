@@ -150,7 +150,7 @@ BarItem {
                     drawn._alongSize * drawn._share,
                     drawn._acrossSize * drawn._share)
                 spring: null
-                color: root._expand && drawn.active ? Theme.content.primary : Theme.content.tertiary
+                color: root._expand && drawn.active ? Theme.content.active : Theme.content.tertiary
                 opacity: slot.presence
 
                 Animatable {
@@ -208,7 +208,7 @@ BarItem {
 
             to: root._rect(mark._start, 0, Math.max(root.dot, mark._end - mark._start), root.dot)
             spring: null
-            color: Theme.content.primary
+            color: Theme.content.active
         }
     }
 }

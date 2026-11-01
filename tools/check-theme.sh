@@ -173,6 +173,13 @@ sleep 0.3
 expect_no_log 'inding loop' "binding loops"
 expect_log 'notification theme: Theme error' "a notification"
 
+printf '[appearance]\ntheme = "flexoki-dark"\ncolorStyle = "accent"\n' >"$scratch/xdg/lonerism/config.toml"
+sleep 0.3
+expect_state 'active=#da702c' "the accent color style"
+printf '[appearance]\ntheme = "flexoki-dark"\ncolorStyle = "neutral"\n' >"$scratch/xdg/lonerism/config.toml"
+sleep 0.3
+expect_state 'active=#cecdc3' "the neutral color style"
+
 # Every shipped theme applies without a report.
 for shipped in "$repo"/default/themes/*/; do
     id="$(basename "$shipped")"

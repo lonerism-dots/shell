@@ -30,6 +30,9 @@ Singleton {
     }
 
     component Content: QtObject {
+        // For marks and icons, not text: an accent may contrast little with the
+        // surface.
+        readonly property color active: root._colorStyle === "accent" ? (root._colors.accent ?? "transparent") : (root._colors.contentPrimary ?? "transparent")
         readonly property color primary: root._colors.contentPrimary ?? "transparent"
         readonly property color secondary: root._colors.contentSecondary ?? "transparent"
         readonly property color tertiary: root._colors.contentTertiary ?? "transparent"
@@ -70,6 +73,9 @@ Singleton {
         check: name => root._known.length === 0 || root._known.includes(name),
         allowed: "the name of an installed theme"
     }) ?? ""
+    readonly property string _colorStyle: Config.value("appearance.colorStyle", {
+        choices: ["neutral", "accent"]
+    }) ?? "accent"
     readonly property string _fallbackName: Config.defaults.appearance?.theme ?? ""
 
     property string _loadedName: ""

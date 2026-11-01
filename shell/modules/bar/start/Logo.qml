@@ -25,7 +25,7 @@ BarItem {
         id: fill
 
         anchors.fill: parent
-        color: Theme.content.primary
+        color: Theme.content.active
         visible: false
     }
 
