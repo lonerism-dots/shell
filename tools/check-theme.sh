@@ -81,6 +81,7 @@ sleep 1
 
 expect_state 'state flexoki-dark dark' "the default theme"
 expect_log '"id":"flexoki-light"' "the list of themes"
+expect_log '"author":"Steph Ango"' "the author of a shipped theme"
 expect_no_log 'qml: theme: ' "the default theme"
 expect_no_log 'qml: config: ' "the default theme"
 
@@ -133,6 +134,14 @@ printf '{ "name": "mine", "version": "1.0.0" }\n' >"$themes/mine/manifest.json"
 sleep 0.3
 expect_log 'it needs a scheme, light or dark' "a manifest without a scheme"
 expect_state 'state mine dark' "a manifest without a scheme"
+
+printf '{ "name": "mine", "version": "1.0.0", "scheme": "dark", "author": 1 }\n' >"$themes/mine/manifest.json"
+sleep 0.3
+expect_log 'its author must be text' "an author that is not text"
+
+printf '{ "name": "mine", "version": "1.0.0", "scheme": "dark", "author": "Someone" }\n' >"$themes/mine/manifest.json"
+sleep 0.3
+expect_log '"author":"Someone","description":""' "an author without a description"
 
 printf '{\n  "name": \n}\n' >"$themes/mine/manifest.json"
 sleep 0.3

@@ -12,7 +12,8 @@ Singleton {
     readonly property string current: root._current
     // "light" or "dark".
     readonly property string scheme: root._scheme
-    // Each one { id, name, version, scheme }.
+    // Each one { id, name, version, scheme, author, description }; the last two
+    // are empty when the manifest does not give them.
     readonly property var themes: root._themes
 
     readonly property color surface: root._colors.surface ?? "transparent"
@@ -100,6 +101,10 @@ Singleton {
             return invalid("it needs a version");
         if (manifest.scheme !== "light" && manifest.scheme !== "dark")
             return invalid("it needs a scheme, light or dark");
+        if (manifest.author !== undefined && typeof manifest.author !== "string")
+            return invalid("its author must be text");
+        if (manifest.description !== undefined && typeof manifest.description !== "string")
+            return invalid("its description must be text");
         return {
             fields: manifest
         };
@@ -213,7 +218,9 @@ Singleton {
                     id,
                     name: manifest.name,
                     version: manifest.version,
-                    scheme: manifest.scheme
+                    scheme: manifest.scheme,
+                    author: manifest.author ?? "",
+                    description: manifest.description ?? ""
                 });
             }
         }
