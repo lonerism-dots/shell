@@ -157,7 +157,7 @@ Comments are rare. Each one states a fact about the code that the code cannot sh
 - User directories are not created just because a default setting mentions them.
 - Every external file is validated before it replaces the last known good state; an invalid value is reported and does not take effect.
 - A config key is read through `Config.value("key", rules)`, with its name written out, in exactly one place, which also states what the key takes.
-- A problem the person should know of goes through `Reporter`, in the words of `assets/messages.json`, not straight to `console.warn`. A kind of problem with several messages has its own category; a single message goes in `other`.
+- A problem the person should know of goes through `Reporter`, in the words of `assets/messages.json`, not straight to `console.warn`. `report` is for what the person must see now, in a notification and the log; `log` is for what they must be able to find but need not see now, in the log alone. A kind of problem with several messages has its own category; a single message goes in `other`.
 
 ### Code Markers
 
