@@ -40,7 +40,7 @@ colors() {
 }
 
 manifest() {
-    printf '{ "name": "%s", "version": "1.0.0", "scheme": "dark" }\n' "$1"
+    printf '{ "name": "%s", "version": "1.0.0", "scheme": "dark", "schemaVersion": 1 }\n' "$1"
 }
 
 # A theme of the person's.
@@ -135,11 +135,11 @@ sleep 0.3
 expect_log 'it needs a scheme, light or dark' "a manifest without a scheme"
 expect_state 'state mine dark' "a manifest without a scheme"
 
-printf '{ "name": "mine", "version": "1.0.0", "scheme": "dark", "author": 1 }\n' >"$themes/mine/manifest.json"
+printf '{ "name": "mine", "version": "1.0.0", "scheme": "dark", "schemaVersion": 1, "author": 1 }\n' >"$themes/mine/manifest.json"
 sleep 0.3
 expect_log 'its author must be text' "an author that is not text"
 
-printf '{ "name": "mine", "version": "1.0.0", "scheme": "dark", "author": "Someone" }\n' >"$themes/mine/manifest.json"
+printf '{ "name": "mine", "version": "1.0.0", "scheme": "dark", "schemaVersion": 1, "author": "Someone" }\n' >"$themes/mine/manifest.json"
 sleep 0.3
 expect_log '"author":"Someone","description":""' "an author without a description"
 
@@ -179,6 +179,18 @@ expect_state 'active=#da702c' "the accent color style"
 printf '[appearance]\ntheme = "flexoki-dark"\ncolorStyle = "neutral"\n' >"$scratch/xdg/lonerism/config.toml"
 sleep 0.3
 expect_state 'active=#cecdc3' "the neutral color style"
+
+printf '{ "name": "mine", "version": "1.0.0", "scheme": "dark", "schemaVersion": 2 }\n' >"$themes/mine/manifest.json"
+use mine
+expect_log 'it needs a newer lonerism' "a theme of a newer schema"
+printf '{ "name": "mine", "version": "1.0.0", "scheme": "dark", "schemaVersion": "x" }\n' >"$themes/mine/manifest.json"
+sleep 0.3
+expect_log 'it needs a schemaVersion, a whole number' "a schema that is no number"
+printf '{ "name": "mine", "version": "1.0.0", "scheme": "dark" }\n' >"$themes/mine/manifest.json"
+sleep 0.3
+expect_log 'it needs a schemaVersion, a whole number' "a theme without a schema"
+manifest mine >"$themes/mine/manifest.json"
+sleep 0.3
 
 # Every shipped theme applies without a report.
 for shipped in "$repo"/default/themes/*/; do

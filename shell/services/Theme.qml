@@ -63,6 +63,9 @@ Singleton {
         "criticalContent"
     ]
 
+    // The newest schema of a theme's files this shell reads. It rises only with
+    // a change older shells cannot read; see CONTRIBUTING.md.
+    readonly property int _schemaVersion: 1
     readonly property list<string> _directories: [
         Config.directory + "/themes",
         Quickshell.shellDir + "/../default/themes"
@@ -108,6 +111,10 @@ Singleton {
             return invalid("it needs a version");
         if (manifest.scheme !== "light" && manifest.scheme !== "dark")
             return invalid("it needs a scheme, light or dark");
+        if (!Number.isInteger(manifest.schemaVersion))
+            return invalid("it needs a schemaVersion, a whole number");
+        if (manifest.schemaVersion > root._schemaVersion)
+            return invalid("it needs a newer Lonerism");
         if (manifest.author !== undefined && typeof manifest.author !== "string")
             return invalid("its author must be text");
         if (manifest.description !== undefined && typeof manifest.description !== "string")
