@@ -36,10 +36,24 @@ BarItem {
     readonly property int _step: root.dot + root.gap
     readonly property int _extra: root.pill - root.dot
 
-    readonly property int shown: Config.values.workspaces?.style === "dots" ? Math.max(0, Config.values.workspaces?.shown ?? 0) : 0
+    readonly property int _maxShown: 20
+    readonly property string _style: Config.value("workspaces.style", {
+        choices: ["dots"]
+    }) ?? ""
+    readonly property int _shownInStyle: Config.value("workspaces.shown", {
+        whole: true,
+        min: 0,
+        max: root._maxShown
+    }) ?? 0
+    readonly property int shown: root._style === "dots" ? root._shownInStyle : 0
     // 0 for no limit.
-    readonly property int total: Config.values.workspaces?.total ?? 0
-    readonly property bool _expand: Config.values.workspaces?.dots?.animation === "expand"
+    readonly property int total: Config.value("workspaces.total", {
+        whole: true,
+        min: 0
+    }) ?? 0
+    readonly property bool _expand: Config.value("workspaces.dots.animation", {
+        choices: ["caterpillar", "expand"]
+    }) === "expand"
     readonly property var _activeWorkspace: Compositor.workspaces.find(workspace => workspace.monitor === root.screenName && workspace.active)
     readonly property int _activeId: root._activeWorkspace?.id ?? 1
     readonly property int _first: root.shown > 0 ? Math.floor((root._activeId - 1) / root.shown) * root.shown : 0

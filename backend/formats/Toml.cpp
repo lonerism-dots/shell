@@ -80,6 +80,11 @@ void collectLines(QHash<QString, int> &lines, const toml::table &table, const QS
 
 }
 
+Toml::Toml(QObject *parent)
+    : QObject(parent)
+{
+}
+
 Toml::Document Toml::parse(const QString &text)
 {
     Document document;
@@ -97,4 +102,19 @@ Toml::Document Toml::parse(const QString &text)
     }
 
     return document;
+}
+
+QVariantMap Toml::read(const QString &text) const
+{
+    const Document document = parse(text);
+    QVariantMap lines;
+    for (auto line = document.lines.constBegin(); line != document.lines.constEnd(); ++line)
+        lines.insert(line.key(), line.value());
+    return {
+        { QStringLiteral("ok"), document.ok },
+        { QStringLiteral("value"), document.value },
+        { QStringLiteral("lines"), lines },
+        { QStringLiteral("errorLine"), document.errorLine },
+        { QStringLiteral("reason"), document.reason },
+    };
 }

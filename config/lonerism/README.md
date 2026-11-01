@@ -2,7 +2,9 @@
 
 `~/.config/lonerism/config.toml` holds only what you change. Every key you leave out keeps its default from `default/config.toml` in the shell, and the shell never writes this file.
 
-The shell reads the file again whenever it changes. Any error in it — a file that does not parse, a key the shell does not know, a value of the wrong type or outside what its key allows — is reported in the shell's log, and the whole file is not taken: every key keeps the value it had before. At the first start there is none, and the defaults hold.
+The shell reads the file again whenever it changes, and also notices it appearing when the directory did not exist. It never creates the directory.
+
+An error in the file is reported in the shell's log and in a notification, when `notify-send` is installed. A value of the wrong type or outside what its key allows affects only that key: it keeps its last valid value, or the default when there is none. A key the shell does not know is ignored. A file that cannot be parsed or read is not taken: every key keeps the value it had before.
 
 ## Keys
 

@@ -61,13 +61,6 @@ Singleton {
 
     property var _logged: ({})
 
-    function _problems(values) {
-        const name = values.theme?.name;
-        return root.themes.some(theme => theme.id === name) ? [] : [`[theme] name ${name} is no theme`];
-    }
-
-    Component.onCompleted: Config.addCheck(root._problems)
-
     readonly property ThemeBackend _backend: ThemeBackend {
         id: backend
 
@@ -75,11 +68,13 @@ Singleton {
             Config.directory + "/themes",
             Quickshell.shellDir + "/../default/themes"
         ]
-        name: Config.values.theme?.name ?? ""
+        // Any name passes until the themes are read.
+        name: Config.value("theme.name", {
+            check: name => root.themes.length === 0 || root.themes.some(theme => theme.id === name),
+            allowed: "the name of an installed theme"
+        }) ?? ""
         fallbackName: Config.defaults.theme?.name ?? ""
         requiredRoles: root._roles
-
-        onThemesChanged: Config.review()
 
         onProblemsChanged: {
             for (const problem of problems) {

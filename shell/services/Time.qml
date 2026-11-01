@@ -7,12 +7,12 @@ import Quickshell
 Singleton {
     id: root
 
-    readonly property bool _date: Config.values.clock?.date ?? false
-    readonly property bool _seconds: Config.values.clock?.seconds ?? false
-    readonly property bool _twelveHour: Config.values.clock?.twelveHour ?? false
+    readonly property bool _date: Config.value("clock.date") ?? false
+    readonly property bool _seconds: Config.value("clock.seconds") ?? false
+    readonly property bool _twelveHour: Config.value("clock.twelveHour") ?? false
 
     // #Error: after a reload the log may have "Unable to assign [undefined]"
-    // here, as at every binding on Config.values; the cause is not known.
+    // here, as at every binding on Config.value; the cause is not known.
     readonly property list<string> lines: [
         Qt.formatDateTime(clock.date, root._twelveHour ? "h" : "HH"),
         Qt.formatDateTime(clock.date, "mm"),

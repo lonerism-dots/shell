@@ -14,8 +14,12 @@ QtObject {
     // The curve the opening keeps the gap from: the windows' corner.
     readonly property real radius: Appearance.corner.windowRadius
     readonly property real power: Appearance.corner.power
-    readonly property bool panelCorners: Config.values.surface?.panelCorners ?? false
-    readonly property var _opacity: Config.values.surface?.opacity
+    readonly property bool panelCorners: Config.value("surface.panelCorners") ?? false
+    readonly property var _opacity: Config.value("surface.opacity", {
+        choices: ["theme"],
+        min: 0,
+        max: 1
+    })
     readonly property color color: typeof root._opacity === "number" ? Qt.alpha(Theme.surface, root._opacity) : Theme.surface
 
     readonly property var _sides: ({
@@ -25,18 +29,13 @@ QtObject {
         left: Qt.LeftEdge
     })
     // The Qt.Edge [layout] orientation names; the bar stands on it.
-    readonly property int side: root._sides[Config.values.layout?.orientation] ?? Qt.LeftEdge
+    readonly property int side: root._sides[Config.value("layout.orientation", {
+        choices: Object.keys(root._sides)
+    })] ?? Qt.LeftEdge
     // The direction along that side, a Qt.Orientation.
     readonly property int axis: root.side === Qt.LeftEdge || root.side === Qt.RightEdge ? Qt.Vertical : Qt.Horizontal
 
     function _gap(told) {
         return told >= 0 ? told : root.assumedGap;
     }
-
-    function _problems(values) {
-        const orientation = values.layout?.orientation;
-        return root._sides[orientation] ? [] : [`[layout] orientation "${orientation}" is not left, right, top or bottom`];
-    }
-
-    Component.onCompleted: Config.addCheck(root._problems)
 }

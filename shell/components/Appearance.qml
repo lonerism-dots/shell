@@ -12,11 +12,10 @@ QtObject {
 
     readonly property real minScale: 0.5
     readonly property real maxScale: 2
-    readonly property real scale: Config.values.shell?.scale ?? 1
-
-    function _isScale(value) {
-        return typeof value === "number" && value >= root.minScale && value <= root.maxScale;
-    }
+    readonly property real scale: Config.value("shell.scale", {
+        min: root.minScale,
+        max: root.maxScale
+    }) ?? 1
 
     function scaled(length) {
         return Math.round(length * root.scale);
@@ -37,7 +36,10 @@ QtObject {
         readonly property real power: Compositor.windowRoundingPower >= 0 ? Compositor.windowRoundingPower : corner.assumedPower
 
         readonly property real elementShare: 0.3
-        readonly property var _element: Config.values.corners?.elements
+        readonly property var _element: Config.value("corners.elements", {
+            choices: ["auto", "round"],
+            min: 0
+        })
         // Box draws at most half its side, so this rounds fully.
         readonly property int _roundRadius: 1 << 30
         readonly property int element: typeof corner._element === "number" ? Math.round(corner._element) : corner._element === "round" ? corner._roundRadius : Math.round(corner.windowRadius * corner.elementShare)
@@ -60,7 +62,7 @@ QtObject {
     readonly property Type type: Type {}
 
     component Type: QtObject {
-        readonly property string family: Config.values.font?.family ?? ""
+        readonly property string family: Config.value("font.family") ?? ""
         readonly property TypeSizes size: TypeSizes {}
         readonly property TypeWeights weight: TypeWeights {}
     }
@@ -117,7 +119,6 @@ QtObject {
     on_TextFamilyChanged: root._reportMissing(root._textFamily, "missingTextFont")
 
     Component.onCompleted: {
-        Config.addCheck(values => root._isScale(values.shell?.scale) ? [] : [`[shell] scale ${values.shell?.scale} is not from ${root.minScale} to ${root.maxScale}`]);
         root._reportMissing(root.type.family, "missingTextFont");
         root._reportMissing(root.icons.family, "missingIconFont");
     }

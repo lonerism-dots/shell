@@ -16,7 +16,6 @@ qt_standard_project_setup(REQUIRES 6.5)
 # into build/qml/Lonerism and found through QML2_IMPORT_PATH=<repo>/build/qml.
 set(lonerism_backend_dirs
     ${CMAKE_CURRENT_SOURCE_DIR}/backend/compositors
-    ${CMAKE_CURRENT_SOURCE_DIR}/backend/config
     ${CMAKE_CURRENT_SOURCE_DIR}/backend/formats
     ${CMAKE_CURRENT_SOURCE_DIR}/backend/system
     ${CMAKE_CURRENT_SOURCE_DIR}/backend/themes
@@ -32,10 +31,10 @@ qt_add_qml_module(Lonerism
         backend/compositors/CompositorBackend.cpp
         backend/compositors/CompositorHyprland.h
         backend/compositors/CompositorHyprland.cpp
-        backend/config/ConfigBackend.h
-        backend/config/ConfigBackend.cpp
         backend/formats/Toml.h
         backend/formats/Toml.cpp
+        backend/system/FileWatcher.h
+        backend/system/FileWatcher.cpp
         backend/system/OsRelease.h
         backend/system/OsRelease.cpp
         backend/themes/ThemeBackend.h
@@ -75,10 +74,8 @@ function(lonerism_add_test path)
 endfunction()
 
 lonerism_add_test(backend/compositors/CompositorHyprland LIBRARIES Qt6::Network)
-lonerism_add_test(backend/config/ConfigBackend
-    LIBRARIES tomlplusplus::tomlplusplus
-    SOURCES backend/formats/Toml.h backend/formats/Toml.cpp)
 lonerism_add_test(backend/formats/Toml LIBRARIES tomlplusplus::tomlplusplus)
+lonerism_add_test(backend/system/FileWatcher)
 lonerism_add_test(backend/system/OsRelease)
 lonerism_add_test(backend/themes/ThemeBackend
     LIBRARIES tomlplusplus::tomlplusplus

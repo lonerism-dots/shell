@@ -33,7 +33,7 @@ Variants {
             // Below the surface's alpha, so the compositor does not blur under its
             // antialiased edge.
             readonly property real blurMargin: 0.03
-            readonly property bool _blur: Config.values.surface?.blur ?? true
+            readonly property bool _blur: Config.value("surface.blur") ?? true
             readonly property real _blurAlpha: Math.max(0, surface.color.a - window.blurMargin)
 
             on_BlurChanged: window._setBlur()

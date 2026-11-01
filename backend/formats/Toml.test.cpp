@@ -51,6 +51,18 @@ private slots:
         QCOMPARE(document.errorLine, 2);
         QVERIFY(!document.reason.isEmpty());
     }
+
+    void givesADocumentToQml()
+    {
+        const QVariantMap good = Toml().read(QStringLiteral("[a]\nb = 1\n"));
+        QCOMPARE(good.value(QStringLiteral("ok")).toBool(), true);
+        QCOMPARE(good.value(QStringLiteral("value")).toMap().value(QStringLiteral("a")).toMap().value(QStringLiteral("b")).toInt(), 1);
+        QCOMPARE(good.value(QStringLiteral("lines")).toMap().value(QStringLiteral("a.b")).toInt(), 2);
+
+        const QVariantMap bad = Toml().read(QStringLiteral("broken = \n"));
+        QCOMPARE(bad.value(QStringLiteral("ok")).toBool(), false);
+        QCOMPARE(bad.value(QStringLiteral("errorLine")).toInt(), 1);
+    }
 };
 
 QTEST_GUILESS_MAIN(TomlTest)

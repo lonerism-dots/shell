@@ -156,6 +156,7 @@ Comments are rare. Each one states a fact about the code that the code cannot sh
 - The shell never writes over a file a person may have edited, except to carry out what they did in the interface, and then changes only the keys that action concerns. It creates a file only when it is missing and a feature needs to write it.
 - User directories are not created just because a default setting mentions them.
 - Every external file is validated before it replaces the last known good state; an invalid value is reported and does not take effect.
+- A config key is read through `Config.value("key", rules)`, with its name written out, in exactly one place, which also states what the key takes.
 - A problem the person should know of goes through `Reporter`, in the words of `assets/messages.json`, not straight to `console.warn`. A kind of problem with several messages has its own category; a single message goes in `other`.
 
 ### Code Markers
@@ -193,6 +194,7 @@ Please run the checks for the area you changed:
 |---|---|
 | Motion (`shell/components/motion/`, `shell/components/Morph.qml`, `shell/components/Blur.qml`) | `tools/rig.sh Springs`; `tools/rig.sh Morph`; `tools/rig.sh Blur`: the printed numbers match the springs and stretch they come from, and a hidden blur draws nothing |
 | Backend | `cmake --preset default`; `cmake --build --preset default`; `ctest --preset default` |
+| Config (`shell/services/Config.qml`, `shell/services/Reporter.qml`, `default/config.toml`, a `Config.value` call) | `tools/check-config.sh`, after the build |
 | Shader | `tools/build-shaders.sh`; the rebuilt `.qsb` goes in the same commit as its `.frag` |
 | Shell script | `bash -n <changed.sh> [...]`; `shellcheck <changed.sh> [...]` |
 | Any text change | links, paths, examples and generated references still hold |
