@@ -16,7 +16,8 @@ qt_standard_project_setup(REQUIRES 6.5)
 # --- BACKEND MODULE ---
 
 # The C++ types the services import with `import Lonerism`, built as one plugin
-# into bin/qml/Lonerism and found through QML2_IMPORT_PATH=<repo>/bin/qml.
+# into bin/qml/Lonerism and found through QML2_IMPORT_PATH=<repo>/bin/qml. The
+# rest of the build stays in the build directory.
 set(lonerism_backend_dirs
     ${CMAKE_CURRENT_SOURCE_DIR}/backend/compositors
     ${CMAKE_CURRENT_SOURCE_DIR}/backend/formats
@@ -26,7 +27,7 @@ set(lonerism_backend_dirs
 qt_add_qml_module(Lonerism
     URI Lonerism
     VERSION 1.0
-    OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/qml/Lonerism
+    OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/bin/qml/Lonerism
     PLUGIN_TARGET Lonerism
     SOURCES
         backend/compositors/CompositorBackend.h

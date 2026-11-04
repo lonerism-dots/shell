@@ -59,7 +59,8 @@ lonerism/
 ├── assets/           — files the repository uses as they are
 ├── VERSION           — the version, which CMake reads
 ├── tools/            — the scripts the repository is checked and maintained with
-└── bin/              — what the build makes, untracked
+├── bin/              — the backend's QML module the shell runs with, untracked
+└── .cache/           — the rest of the build and the rigs' module tree, untracked
 ```
 
 Dependencies run one way: `modules` → `components`, `services`; `services` → the backend module, Quickshell; `components` → `services`. Modules are joined by hierarchy: `modules/core` holds the surface, and the surface's `SurfaceZone.qml` is the only file that names the parts on it. A part imports the surface's contracts and reads another module's `Tokens` only to stay in sync with it. Nothing outside `modules` imports a module, and only `services` import the backend module.

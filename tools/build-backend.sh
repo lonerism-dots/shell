@@ -12,4 +12,4 @@ fi
 
 cd "$repo"
 cmake --preset "${1:-default}"
-cmake --build bin --target Lonerism
+cmake --build .cache/build --target Lonerism
