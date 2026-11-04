@@ -24,9 +24,9 @@ cleanup() {
 trap cleanup EXIT
 
 mkdir -p "$shell/services" "$shell/assets" "$themes"
-cp "$repo/tools/rigs/theme/shell.qml" "$shell/shell.qml"
+cp "$repo/tests/services/theme/shell.qml" "$shell/shell.qml"
 cp "$repo/shell/services/Theme.qml" "$repo/shell/services/Config.qml" "$repo/shell/services/Reporter.qml" \
-    "$repo/tools/rigs/theme/services/Notifications.qml" "$shell/services/"
+    "$repo/tests/services/theme/services/Notifications.qml" "$shell/services/"
 cp "$repo/shell/assets/messages.json" "$shell/assets/"
 cp -r "$repo/default" "$scratch/default"
 
@@ -182,7 +182,7 @@ expect_state 'active=#cecdc3' "the neutral color style"
 
 printf '{ "name": "mine", "version": "1.0.0", "scheme": "dark", "schemaVersion": 2 }\n' >"$themes/mine/manifest.json"
 use mine
-expect_log 'it needs a newer lonerism' "a theme of a newer schema"
+expect_log 'it needs a newer Lonerism' "a theme of a newer schema"
 printf '{ "name": "mine", "version": "1.0.0", "scheme": "dark", "schemaVersion": "x" }\n' >"$themes/mine/manifest.json"
 sleep 0.3
 expect_log 'it needs a schemaVersion, a whole number' "a schema that is no number"

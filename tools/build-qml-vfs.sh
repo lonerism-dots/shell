@@ -4,7 +4,7 @@
 # under it qs.<path>. With --rigs it leaves out the files that import
 # Quickshell or the backend, which load only inside the shell: one such file
 # in a module breaks every rig that imports the module. Such a file with a
-# stand-in at the same path under tools/rigs/stubs/ gets the stand-in.
+# stand-in at the same path under tests/rigs/stubs/ gets the stand-in.
 # Files are copied, not linked: a link resolves back to a directory without a
 # qmldir, where a singleton reads as undeclared.
 set -euo pipefail
@@ -12,7 +12,7 @@ set -euo pipefail
 tools_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repo="$(cd "$tools_dir/.." && pwd)"
 shell_dir="$repo/shell"
-stubs_dir="$tools_dir/rigs/stubs"
+stubs_dir="$repo/tests/rigs/stubs"
 out_dir="$repo/.cache/qml-vfs"
 rigs=false
 

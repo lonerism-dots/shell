@@ -57,4 +57,4 @@ private slots:
 };
 
 QTEST_GUILESS_MAIN(FilesTest)
-#include "Files.test.moc"
+#include "tst_Files.moc"

@@ -66,4 +66,4 @@ private slots:
 };
 
 QTEST_GUILESS_MAIN(TomlTest)
-#include "Toml.test.moc"
+#include "tst_Toml.moc"

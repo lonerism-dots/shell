@@ -45,4 +45,4 @@ private slots:
 };
 
 QTEST_GUILESS_MAIN(OsReleaseTest)
-#include "OsRelease.test.moc"
+#include "tst_OsRelease.moc"

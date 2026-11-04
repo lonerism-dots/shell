@@ -35,7 +35,7 @@ qs log -p <repo>/shell -t 250 --no-color
 
 A shader or backend change needs a restart; hot reload does not pick up a `.qsb` or the backend plugin.
 
-`tools/rig.sh <Name>` runs a rig from `tools/rigs/` outside the shell and prints what it measures; `tools/rig.sh --screen <Name>` shows it in a window, such as `Morph` for a shape's motion.
+`tests/check-rig.sh <Name>` runs a rig from `tests/rigs/` outside the shell and prints what it measures; `tests/check-rig.sh --screen <Name>` shows it in a window, such as `Morph` for a shape's motion.
 
 ## 2. Design
 
@@ -53,12 +53,13 @@ lonerism/
 │   ├── components/   — interface pieces several modules use, and the motion system
 │   ├── services/     — QML singletons over Quickshell or the backend: the API of modules and packages
 │   └── assets/       — shaders with their .qsb, images, the words of messages to the person
-├── backend/          — the C++ QML module the services stand on, with its tests
+├── backend/          — the C++ QML module the services stand on
 ├── default/          — the defaults: the shell's config and themes, Hyprland's config
 ├── config/           — the person's own files as they are first given, one directory per program, handed out to the config directory
 ├── assets/           — files the repository uses as they are
 ├── VERSION           — the version, which CMake reads
-├── tools/            — the scripts the repository is checked and maintained with
+├── tools/            — the scripts that build the backend, the shaders and the rigs' module tree
+├── tests/            — the backend's tests, the checks and the rigs, each check-*.sh at its root
 ├── bin/              — the backend's QML module the shell runs with, untracked
 └── .cache/           — the rest of the build and the rigs' module tree, untracked
 ```
@@ -135,7 +136,7 @@ Comments are rare. Each one states a fact about the code that the code cannot sh
 
 ### C++ and Qt
 
-- Each backend type has one public responsibility, in its own header and source file, with its `<Type>.test.cpp` beside them.
+- Each backend type has one public responsibility, in its own header and source file, with its test in `tests/backend/<dir>/tst_<Type>.cpp`.
 - Each type is exposed to QML with `QML_ELEMENT` or `QML_SINGLETON`; nothing is registered by hand.
 - System calls, sockets, polling, command-output parsing and structured file parsing belong in the backend; interface composition and presentation state stay in QML.
 - Nothing blocks the thread that draws.
@@ -197,10 +198,10 @@ Please run the checks for the area you changed:
 
 | Changed area | Checks |
 |---|---|
-| Motion (`shell/components/motion/`, `shell/components/Morph.qml`, `shell/components/Blur.qml`) | `tools/rig.sh Springs`; `tools/rig.sh Morph`; `tools/rig.sh Blur`: the printed numbers match the springs and stretch they come from, and a hidden blur draws nothing |
-| Backend | `cmake --preset default`; `cmake --build --preset default`; `ctest --preset default` |
-| Config (`shell/services/Config.qml`, `shell/services/Reporter.qml`, `default/config.toml`, a `Config.value` call) | `tools/check-config.sh`, after the build |
-| Themes (`shell/services/Theme.qml`, `default/themes/`) | `tools/check-theme.sh`, after the build |
+| Motion (`shell/components/motion/`, `shell/components/Morph.qml`, `shell/components/Blur.qml`) | `tests/check-rig.sh Springs`; `tests/check-rig.sh Morph`; `tests/check-rig.sh Blur`: the printed numbers match the springs and stretch they come from, and a hidden blur draws nothing |
+| Backend | `tests/check-backend.sh` |
+| Config (`shell/services/Config.qml`, `shell/services/Reporter.qml`, `default/config.toml`, a `Config.value` call) | `tests/check-config.sh`, after the build |
+| Themes (`shell/services/Theme.qml`, `default/themes/`) | `tests/check-theme.sh`, after the build |
 | Shader | `tools/build-shaders.sh`; the rebuilt `.qsb` goes in the same commit as its `.frag` |
 | Shell script | `bash -n <changed.sh> [...]`; `shellcheck <changed.sh> [...]` |
 | Any text change | links, paths, examples and generated references still hold |

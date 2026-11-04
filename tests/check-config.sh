@@ -54,9 +54,9 @@ cleanup() {
 trap cleanup EXIT
 
 mkdir -p "$shell/services" "$shell/assets" "$scratch/default" "$scratch/xdg"
-cp "$repo/tools/rigs/config/shell.qml" "$shell/shell.qml"
+cp "$repo/tests/services/config/shell.qml" "$shell/shell.qml"
 cp "$repo/shell/services/Config.qml" "$repo/shell/services/Reporter.qml" \
-    "$repo/tools/rigs/config/services/Notifications.qml" "$shell/services/"
+    "$repo/tests/services/config/services/Notifications.qml" "$shell/services/"
 cp "$repo/shell/assets/messages.json" "$shell/assets/"
 cp "$repo/default/config.toml" "$scratch/default/"
 

@@ -58,14 +58,14 @@ target_link_libraries(Lonerism PRIVATE
 
 enable_testing()
 
-# A test is <dir>/<Type>.test.cpp beside the type it tests, and links only
-# that type's sources and the sources of the types it calls.
+# A test of backend/<dir>/<Type> is tests/backend/<dir>/tst_<Type>.cpp, and
+# links only that type's sources and the sources of the types it calls.
 function(lonerism_add_test path)
     cmake_parse_arguments(PARSE_ARGV 1 test "" "" "LIBRARIES;SOURCES")
     get_filename_component(directory ${path} DIRECTORY)
     get_filename_component(type ${path} NAME)
     add_executable(${type}_test
-        ${path}.test.cpp
+        tests/${directory}/tst_${type}.cpp
         ${path}.h
         ${path}.cpp
         ${test_SOURCES}

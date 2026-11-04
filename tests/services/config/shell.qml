@@ -3,7 +3,7 @@ import Quickshell
 import Quickshell.Io
 import qs.services
 
-// What tools/check-config.sh reads: every value as it changes, on the real
+// What tests/check-config.sh reads: every value as it changes, on the real
 // Config and Reporter.
 ShellRoot {
     id: root

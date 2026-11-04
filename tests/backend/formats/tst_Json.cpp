@@ -36,4 +36,4 @@ private slots:
 };
 
 QTEST_GUILESS_MAIN(JsonTest)
-#include "Json.test.moc"
+#include "tst_Json.moc"

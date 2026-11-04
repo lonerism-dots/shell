@@ -221,4 +221,4 @@ private slots:
 };
 
 QTEST_GUILESS_MAIN(FileWatcherTest)
-#include "FileWatcher.test.moc"
+#include "tst_FileWatcher.moc"

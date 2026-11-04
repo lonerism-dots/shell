@@ -182,4 +182,4 @@ private slots:
 };
 
 QTEST_GUILESS_MAIN(CompositorHyprlandTest)
-#include "CompositorHyprland.test.moc"
+#include "tst_CompositorHyprland.moc"
