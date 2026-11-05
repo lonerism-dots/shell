@@ -54,6 +54,7 @@ lonerism/
 │   ├── services/     — QML singletons over Quickshell or the backend: the API of modules and packages
 │   └── assets/       — shaders with their .qsb, images, the words of messages to the person
 ├── backend/          — the C++ QML module the services stand on
+├── docs/             — the documentation
 ├── default/          — the defaults: the shell's config and themes, Hyprland's config
 ├── config/           — the person's own files as they are first given, one directory per program, handed out to the config directory
 ├── assets/           — files the repository uses as they are
