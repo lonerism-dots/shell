@@ -15,7 +15,7 @@ BarItem {
     // The glyphs' live area at this size: Material Symbols draw within 20 of
     // their 24. The margin rounds half down, so a tie gives the larger icon.
     readonly property int _margin: Math.ceil(root.size * 2 / 24 - 0.5)
-    readonly property bool monochrome: BarTokens.trayMonochrome
+    readonly property bool monochrome: Config.value("bar.trayMonochrome") ?? false
 
     // The tray may destroy an item it drops before its place has left, so the
     // last icon stays.
