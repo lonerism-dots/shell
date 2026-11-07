@@ -71,7 +71,7 @@ Singleton {
     readonly property int _schemaVersion: 1
     readonly property list<string> _directories: [
         Config.directory + "/themes",
-        Quickshell.shellDir + "/../default/themes"
+        Quickshell.shellDir + "/../default/lonerism/themes"
     ]
     // Any name passes until the themes are read. A theme with an invalid
     // manifest is still known, so that it does not lose the theme in force.

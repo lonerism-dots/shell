@@ -210,12 +210,12 @@ expect_state 'active=#ffffff primary=#ffffff secondary=#ffffff tertiary=#b3fffff
 expect_state 'surface=#100f0f ' "most contrast"
 
 # Every shipped theme applies without a report.
-for shipped in "$repo"/default/themes/*/; do
+for shipped in "$repo"/default/lonerism/themes/*/; do
     id="$(basename "$shipped")"
     use "$id"
     expect_state "state $id " "the shipped theme $id"
 done
-expect_no_log "$scratch/default/themes" "the shipped themes"
+expect_no_log "$scratch/default/lonerism/themes" "the shipped themes"
 
 kill "$pid"
 wait "$pid" 2>/dev/null || true

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Checks the config: that each key of default/config.toml is read in exactly one
-# place, then the real Config and Reporter, under qs without a window, against a
-# person's file changing. Needs the build.
+# Checks the config: that each key of default/lonerism/config.toml is read in
+# exactly one place, then the real Config and Reporter, under qs without a
+# window, against a person's file changing. Needs the build.
 set -euo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -17,17 +17,17 @@ fail() {
 known="$(awk '
     /^\[.*\]$/ { section = substr($0, 2, length($0) - 2); next }
     /^[A-Za-z]/ { print section "." $1 }
-' "$repo/default/config.toml" | sort)"
+' "$repo/default/lonerism/config.toml" | sort)"
 read_keys="$(grep -rhoE 'Config\.value\("[^"]+"' "$repo/shell" --include='*.qml' | sed -E 's/.*"([^"]+)"/\1/' | sort)"
 
 while IFS= read -r key; do
     fail "$key is read in more than one place"
 done < <(uniq -d <<<"$read_keys")
 while IFS= read -r key; do
-    [[ -n "$key" ]] && fail "$key is in default/config.toml and read nowhere"
+    [[ -n "$key" ]] && fail "$key is in default/lonerism/config.toml and read nowhere"
 done < <(comm -23 <(printf '%s\n' "$known") <(uniq <<<"$read_keys"))
 while IFS= read -r key; do
-    [[ -n "$key" ]] && fail "$key is read and not in default/config.toml"
+    [[ -n "$key" ]] && fail "$key is read and not in default/lonerism/config.toml"
 done < <(comm -13 <(printf '%s\n' "$known") <(uniq <<<"$read_keys"))
 if grep -rnE 'Config\.value\([^"]' "$repo/shell" --include='*.qml' >&2; then
     fail "a key is not written out"
@@ -47,12 +47,12 @@ cleanup() {
 }
 trap cleanup EXIT
 
-mkdir -p "$shell/services" "$shell/assets" "$scratch/default" "$scratch/xdg"
+mkdir -p "$shell/services" "$shell/assets" "$scratch/default/lonerism" "$scratch/xdg"
 cp "$repo/tests/services/config/shell.qml" "$shell/shell.qml"
 cp "$repo/shell/services/Config.qml" "$repo/shell/services/Reporter.qml" \
     "$repo/tests/services/config/services/Notifications.qml" "$shell/services/"
 cp "$repo/shell/assets/messages.json" "$shell/assets/"
-cp "$repo/default/config.toml" "$scratch/default/"
+cp "$repo/default/lonerism/config.toml" "$scratch/default/lonerism/"
 
 ipc() {
     QT_QPA_PLATFORM=offscreen qs ipc -p "$shell/shell.qml" call rig "$@" >/dev/null

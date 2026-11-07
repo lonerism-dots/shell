@@ -5,17 +5,17 @@ import Quickshell
 import Quickshell.Io
 import Lonerism
 
-// The person's config.toml over default/config.toml, which lists the keys and
-// their defaults.
+// The person's config.toml over default/lonerism/config.toml, which lists the
+// keys and their defaults.
 Singleton {
     id: root
 
     // The person's lonerism directory, such as ~/.config/lonerism.
     readonly property string directory: String(Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/lonerism"
-    // default/config.toml alone.
+    // default/lonerism/config.toml alone.
     readonly property var defaults: root._defaults
 
-    readonly property string _defaultsPath: Quickshell.shellDir + "/../default/config.toml"
+    readonly property string _defaultsPath: Quickshell.shellDir + "/../default/lonerism/config.toml"
     readonly property string _userPath: root.directory + "/config.toml"
     readonly property var _ruleNames: ["choices", "whole", "min", "max", "check", "allowed"]
 
