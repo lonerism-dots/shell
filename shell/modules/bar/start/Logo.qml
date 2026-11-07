@@ -3,7 +3,7 @@ import QtQuick.Effects
 import qs.modules.bar
 import qs.services
 
-// #TODO (commandpalette): open the command palette on a click.
+// #TODO(commandpalette): open the command palette on a click.
 BarItem {
     id: root
 

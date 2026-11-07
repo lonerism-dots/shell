@@ -9,7 +9,7 @@ Item {
 
     readonly property list<Panel> panels: [frame, bar]
 
-    // #TODO (popups): add the popups: notifications, the OSD, the command
+    // #TODO(popups): add the popups: notifications, the OSD, the command
     // palette, etc.
 
     Frame {
