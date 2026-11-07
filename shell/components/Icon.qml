@@ -10,7 +10,7 @@ Text {
     required property Appearance.IconStyle style
     property bool filled: false
 
-    // #HACK: Qt 6.12 breaks a Material Symbols glyph's outlines from a fill of
+    // #Hack: Qt 6.12 breaks a Material Symbols glyph's outlines from a fill of
     // about 0.997 on; goes once Qt draws the full fill.
     readonly property real _fullFill: 0.99
 
