@@ -8,7 +8,7 @@ usage() {
     cat >&2 <<'EOF'
 usage: tests/rig.sh list
        tests/rig.sh test [<path>...]   every rig, or those under each path
-       tests/rig.sh show <path>        the rig's scene in a window
+       tests/rig.sh show [<path>]      the gallery, open on the rig at <path>
 EOF
     exit 2
 }
@@ -94,14 +94,18 @@ run_tests() {
 }
 
 show() {
-    local scene="$rigs_dir/$1.qml"
-    if [[ ! -f "$scene" ]]; then
-        echo "rig.sh: no scene $scene" >&2
+    local opened="${1%/}" vfs rig found=false
+    local -a rigs
+    mapfile -t rigs < <(all_rigs)
+    for rig in "${rigs[@]}"; do
+        [[ "$rig" != "$opened" ]] || found=true
+    done
+    if [[ -n "$opened" ]] && ! "$found"; then
+        echo "rig.sh: no rig at $opened" >&2
         exit 1
     fi
-    local vfs
     vfs="$("$repo/tools/build-qml-vfs.sh" --rigs)"
-    env QT_FORCE_STDERR_LOGGING=1 qml6 -I "$vfs" "$scene"
+    env QT_FORCE_STDERR_LOGGING=1 qml6 -I "$vfs" "$rigs_dir/Gallery.qml" -- "$opened" "${rigs[@]}"
 }
 
 case "${1:-}" in
@@ -114,8 +118,8 @@ case "${1:-}" in
         run_tests "$@"
         ;;
     show)
-        [[ $# -eq 2 ]] || usage
-        show "${2%/}"
+        [[ $# -le 2 ]] || usage
+        show "${2:-}"
         ;;
     *)
         usage

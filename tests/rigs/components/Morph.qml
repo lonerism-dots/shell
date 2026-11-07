@@ -3,8 +3,9 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.components.motion
 import qs.components
+import Rigs
 
-Item {
+Rig {
     id: root
 
     readonly property var steps: ["None", "Subtle", "Regular", "Strong"]
@@ -24,19 +25,26 @@ Item {
 
     width: 600
     height: 450
+    controls: [
+        Control {
+            kind: Control.Button
+            name: "Play"
+            onActivated: root.play()
+        },
+        Control {
+            kind: Control.Choice
+            name: "Blend"
+            choices: root.steps
+            value: root.step
+            onActivated: value => root.step = value
+        }
+    ]
 
     Rectangle {
         id: background
 
         anchors.fill: parent
         color: "#202020"
-    }
-
-    Text {
-        x: 40
-        y: 12
-        color: "#e0e0e0"
-        text: `blend ${root.steps[root.step]} (0–3); space: play; drag the right circle`
     }
 
     Morph {
@@ -110,19 +118,6 @@ Item {
         onPositionChanged: mouse => {
             if (grip.x >= 0)
                 dragged.to = Qt.rect(mouse.x - bar.x - grip.x, mouse.y - bar.y - grip.y, dragged.to.width, dragged.to.height);
-        }
-    }
-
-    Item {
-        focus: true
-        Keys.onPressed: event => {
-            if (event.key === Qt.Key_Space) {
-                root.play();
-                return;
-            }
-            const step = event.key - Qt.Key_0;
-            if (step >= 0 && step < root.steps.length)
-                root.step = step;
         }
     }
 }

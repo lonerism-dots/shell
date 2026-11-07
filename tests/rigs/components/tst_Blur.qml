@@ -45,17 +45,15 @@ Item {
         }
 
         // At zero progress, an effect renders the same as no effect at all.
-        // Only the stripes are compared: the label above them, drawn again
-        // with the same text, does not come out pixel for pixel the same.
         function test_hidden() {
             const scene = load();
-            const before = grabImage(scene.stripes);
+            const before = grabImage(scene);
             scene.blur.shown = true;
             tryVerify(() => scene.blur.progress === 1);
             scene.blur.shown = false;
             tryVerify(() => scene.blur.progress === 0);
             verify(!scene.blur.visible, "stays visible once hidden");
-            verify(grabImage(scene.stripes).equals(before), "draws once hidden");
+            verify(grabImage(scene).equals(before), "draws once hidden");
         }
     }
 }

@@ -2,8 +2,9 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.components.motion
+import Rigs
 
-Item {
+Rig {
     id: root
 
     readonly property list<string> springs: ["interactive", "quick", "smooth", "snappy", "bouncy"]
@@ -18,18 +19,26 @@ Item {
     }
 
     width: 600
-    height: 60 + 50 * root.springs.length
+    height: 30 + 50 * root.springs.length
+    controls: [
+        Control {
+            kind: Control.Button
+            name: "Play"
+            onActivated: root.play()
+        },
+        Control {
+            kind: Control.Reading
+            name: "Comes to rest"
+            value: root.springs.map((name, index) => {
+                const rest = runs.count === root.springs.length ? runs.itemAt(index).rest : -1;
+                return `${name}: ${rest < 0 ? "–" : `${Math.round(rest * 1000)} ms`}`;
+            }).join("\n")
+        }
+    ]
 
     Rectangle {
         anchors.fill: parent
         color: "#202020"
-    }
-
-    Text {
-        x: 20
-        y: 12
-        color: "#e0e0e0"
-        text: "space: send the dots to the other side"
     }
 
     Repeater {
@@ -47,9 +56,13 @@ Item {
                 to: root.target
                 spring: Motion[run.modelData]
             }
+            // Seconds of frames since the last play, and the time the motion
+            // came to rest at, -1 before the first play.
+            property real moving: 0
+            property real rest: -1
 
             x: 20
-            y: 50 + 50 * run.index
+            y: 20 + 50 * run.index
             width: root.width - 40
             height: 40
 
@@ -67,11 +80,32 @@ Item {
                 radius: 10
                 color: "#e0e0e0"
             }
-        }
-    }
 
-    Item {
-        focus: true
-        Keys.onSpacePressed: root.play()
+            Connections {
+                target: root
+
+                function onTargetChanged() {
+                    run.moving = 0;
+                }
+            }
+
+            Connections {
+                target: FrameTicker
+                enabled: !run.motion.settled
+
+                function onTicked(seconds) {
+                    run.moving += seconds;
+                }
+            }
+
+            Connections {
+                target: run.motion
+
+                function onSettledChanged() {
+                    if (run.motion.settled)
+                        run.rest = run.moving;
+                }
+            }
+        }
     }
 }

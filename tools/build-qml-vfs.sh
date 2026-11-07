@@ -4,7 +4,8 @@
 # under it qs.<path>. With --rigs it leaves out the files that import
 # Quickshell or the backend, which load only inside the shell: one such file
 # in a module breaks every rig that imports the module. Such a file with a
-# stand-in at the same path under tests/rigs/stubs/ gets the stand-in.
+# stand-in at the same path under tests/rigs/stubs/ gets the stand-in. With
+# --rigs, tests/rigs/lib/ also becomes the module Rigs.
 # Files are copied, not linked: a link resolves back to a directory without a
 # qmldir, where a singleton reads as undeclared.
 set -euo pipefail
@@ -88,5 +89,11 @@ mkdir -p "$out_dir"
 walk "$shell_dir" "$out_dir/qs" "qs"
 # Components reach their shaders through ../assets, as in the shell.
 cp -r "$shell_dir/assets" "$out_dir/qs/assets"
+
+if "$rigs"; then
+    mkdir -p "$out_dir/Rigs"
+    cp "$repo"/tests/rigs/lib/*.qml "$out_dir/Rigs/"
+    generate_qmldir "$out_dir/Rigs" Rigs > "$out_dir/Rigs/qmldir"
+fi
 
 printf '%s\n' "$out_dir"
