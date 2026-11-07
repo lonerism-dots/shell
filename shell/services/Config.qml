@@ -36,8 +36,8 @@ Singleton {
     // function of the value, and `allowed`, the person's words for what `check`
     // takes. Each key is read in one place, with its name written out:
     // tests/check-config.sh looks for it.
-    // #Warning: this runs inside bindings, so it assigns no property: an
-    // assignment here would evaluate them again.
+    // This runs inside bindings, so it assigns no property: an assignment here
+    // would evaluate them again.
     function value(key, rules = {}) {
         const fallback = root._at(root._defaults, key);
         const unknownRule = Object.keys(rules).find(name => !root._ruleNames.includes(name));

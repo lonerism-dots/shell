@@ -16,8 +16,8 @@ Singleton {
     readonly property var _queue: []
 
     // `values` fills the placeholders of the message `kind` of `category`.
-    // #Warning: this runs inside bindings on the config's values, so it assigns
-    // no property: an assignment here would evaluate those bindings again.
+    // This runs inside bindings on the config's values, so it assigns no
+    // property: an assignment here would evaluate those bindings again.
     function report(category, kind, values) {
         const text = root._text(category, kind, values);
         if (!text)

@@ -4,8 +4,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Services.UPower
 
-// #Warning: Quickshell tells no absence of the daemon; without it `profile`
-// reads as Balanced.
+// Quickshell tells no absence of the daemon; without it `profile` reads as
+// Balanced.
 Singleton {
     id: root
 
