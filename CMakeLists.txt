@@ -9,7 +9,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS Core Network Qml Test)
+find_package(Qt6 6.5 REQUIRED COMPONENTS Core Network Qml Test QuickTest)
 find_package(tomlplusplus 3.0 REQUIRED)
 qt_standard_project_setup(REQUIRES 6.5)
 
@@ -84,3 +84,10 @@ lonerism_add_test(backend/formats/Toml LIBRARIES tomlplusplus::tomlplusplus)
 lonerism_add_test(backend/system/FileWatcher)
 lonerism_add_test(backend/system/Files)
 lonerism_add_test(backend/system/OsRelease)
+
+# Every tests/rigs/**/tst_*.qml under Qt Quick Test. Not registered with
+# ctest: tests/rig.sh runs it against the qs.* tree, which only
+# tools/build-qml-vfs.sh builds.
+add_executable(rigs tests/rigs/main.cpp)
+target_compile_definitions(rigs PRIVATE QUICK_TEST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/rigs")
+target_link_libraries(rigs PRIVATE Qt6::QuickTest)
