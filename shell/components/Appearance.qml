@@ -62,7 +62,9 @@ QtObject {
     readonly property Type type: Type {}
 
     component Type: QtObject {
-        readonly property string family: Config.value("appearance.font") ?? ""
+        // Qt matches an empty family as a name, not as its default, so an
+        // empty one takes the application's font.
+        readonly property string family: Config.value("appearance.font") || Qt.application.font.family
         readonly property TypeSizes size: TypeSizes {}
         readonly property TypeWeights weight: TypeWeights {}
     }
