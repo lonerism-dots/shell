@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls.Fusion
 import Rigs
+import qs.services
 
 ApplicationWindow {
     id: root
@@ -16,6 +17,9 @@ ApplicationWindow {
 
     readonly property Component _scene: root.current ? Qt.createComponent(Qt.resolvedUrl(`${root.current}.qml`)) : null
     readonly property Rig _rig: sceneLoader.item instanceof Rig ? sceneLoader.item : null
+    // The stand-ins' state is shared by every rig, as the services' is in the
+    // shell.
+    readonly property list<Control> _services: Array.from(Config.controls).concat(Array.from(Compositor.controls), Array.from(Theme.controls))
 
     width: 1200
     height: 700
@@ -148,59 +152,73 @@ ApplicationWindow {
                 Repeater {
                     model: root._rig?.controls ?? []
 
-                    delegate: RowLayout {
-                        id: row
+                    delegate: ControlRow {}
+                }
 
-                        required property Control modelData
+                Label {
+                    Layout.topMargin: 16
+                    text: "Services"
+                    font.bold: true
+                }
 
-                        Layout.fillWidth: true
-                        Layout.topMargin: 8
+                Repeater {
+                    model: root._services
 
-                        Label {
-                            Layout.preferredWidth: 100
-                            visible: row.modelData.kind !== Control.Button
-                            text: row.modelData.name
-                            wrapMode: Text.Wrap
-                        }
-
-                        Button {
-                            Layout.fillWidth: true
-                            visible: row.modelData.kind === Control.Button
-                            text: row.modelData.name
-                            onClicked: row.modelData.activated(undefined)
-                        }
-
-                        Switch {
-                            visible: row.modelData.kind === Control.Switch
-                            checked: row.modelData.value === true
-                            // Toggling assigns `checked`; the binding comes
-                            // back so the scene stays its source.
-                            onToggled: {
-                                row.modelData.activated(checked);
-                                checked = Qt.binding(() => row.modelData.value === true);
-                            }
-                        }
-
-                        ComboBox {
-                            Layout.fillWidth: true
-                            visible: row.modelData.kind === Control.Choice
-                            model: row.modelData.choices
-                            currentIndex: row.modelData.kind === Control.Choice ? row.modelData.value : -1
-                            onActivated: index => {
-                                row.modelData.activated(index);
-                                currentIndex = Qt.binding(() => row.modelData.value);
-                            }
-                        }
-
-                        Label {
-                            Layout.fillWidth: true
-                            visible: row.modelData.kind === Control.Reading
-                            text: row.modelData.kind === Control.Reading ? String(row.modelData.value) : ""
-                            wrapMode: Text.Wrap
-                        }
-                    }
+                    delegate: ControlRow {}
                 }
             }
+        }
+    }
+
+    component ControlRow: RowLayout {
+        id: row
+
+        required property Control modelData
+
+        Layout.fillWidth: true
+        Layout.topMargin: 8
+
+        Label {
+            Layout.preferredWidth: 100
+            visible: row.modelData.kind !== Control.Button
+            text: row.modelData.name
+            wrapMode: Text.Wrap
+        }
+
+        Button {
+            Layout.fillWidth: true
+            visible: row.modelData.kind === Control.Button
+            text: row.modelData.name
+            onClicked: row.modelData.activated(undefined)
+        }
+
+        Switch {
+            visible: row.modelData.kind === Control.Switch
+            checked: row.modelData.value === true
+            // Toggling assigns `checked`; the binding comes back so the
+            // scene stays its source.
+            onToggled: {
+                row.modelData.activated(checked);
+                checked = Qt.binding(() => row.modelData.value === true);
+            }
+        }
+
+        ComboBox {
+            Layout.fillWidth: true
+            visible: row.modelData.kind === Control.Choice
+            model: row.modelData.choices
+            currentIndex: row.modelData.kind === Control.Choice ? row.modelData.value : -1
+            onActivated: index => {
+                row.modelData.activated(index);
+                currentIndex = Qt.binding(() => row.modelData.value);
+            }
+        }
+
+        Label {
+            Layout.fillWidth: true
+            visible: row.modelData.kind === Control.Reading
+            text: row.modelData.kind === Control.Reading ? String(row.modelData.value) : ""
+            wrapMode: Text.Wrap
         }
     }
 }
