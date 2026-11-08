@@ -106,8 +106,14 @@ ApplicationWindow {
                 contentWidth: Math.max(view.width, sceneLoader.width)
                 contentHeight: Math.max(view.height, sceneLoader.height)
 
-                ScrollBar.horizontal: ScrollBar {}
-                ScrollBar.vertical: ScrollBar {}
+                // As needed, a bar shows only while the view moves, and this
+                // one never does.
+                ScrollBar.horizontal: ScrollBar {
+                    policy: view.contentWidth > view.width ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
+                }
+                ScrollBar.vertical: ScrollBar {
+                    policy: view.contentHeight > view.height ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
+                }
 
                 Loader {
                     id: sceneLoader
