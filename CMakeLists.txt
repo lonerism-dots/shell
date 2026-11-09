@@ -9,8 +9,9 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-find_package(Qt6 6.7 REQUIRED COMPONENTS Core Network Qml Test QuickTest)
+find_package(Qt6 6.7 REQUIRED COMPONENTS Core Gui Network Qml Test QuickTest)
 find_package(tomlplusplus 3.0 REQUIRED)
+find_package(harfbuzz REQUIRED)
 qt_standard_project_setup(REQUIRES 6.7)
 
 # --- BACKEND MODULE ---
@@ -36,6 +37,8 @@ qt_add_qml_module(Lonerism
         backend/compositors/CompositorHyprland.cpp
         backend/formats/Json.h
         backend/formats/Json.cpp
+        backend/formats/SymbolsBackend.h
+        backend/formats/SymbolsBackend.cpp
         backend/formats/Toml.h
         backend/formats/Toml.cpp
         backend/system/FileWatcher.h
@@ -49,9 +52,11 @@ qt_add_qml_module(Lonerism
 target_include_directories(Lonerism PRIVATE ${lonerism_backend_dirs})
 target_link_libraries(Lonerism PRIVATE
     Qt6::Core
+    Qt6::Gui
     Qt6::Network
     Qt6::Qml
     tomlplusplus::tomlplusplus
+    harfbuzz::harfbuzz
 )
 
 # --- TESTS ---
@@ -80,6 +85,7 @@ endfunction()
 
 lonerism_add_test(backend/compositors/CompositorHyprland LIBRARIES Qt6::Network)
 lonerism_add_test(backend/formats/Json)
+lonerism_add_test(backend/formats/SymbolsBackend LIBRARIES Qt6::Gui harfbuzz::harfbuzz)
 lonerism_add_test(backend/formats/Toml LIBRARIES tomlplusplus::tomlplusplus)
 lonerism_add_test(backend/system/FileWatcher)
 lonerism_add_test(backend/system/Files)
