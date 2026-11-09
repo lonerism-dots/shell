@@ -9,9 +9,9 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS Core Network Qml Test QuickTest)
+find_package(Qt6 6.7 REQUIRED COMPONENTS Core Network Qml Test QuickTest)
 find_package(tomlplusplus 3.0 REQUIRED)
-qt_standard_project_setup(REQUIRES 6.5)
+qt_standard_project_setup(REQUIRES 6.7)
 
 # --- BACKEND MODULE ---
 
