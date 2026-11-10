@@ -1,0 +1,14 @@
+{
+    "todo-tree.general.tags": [
+        "TODO",
+        "FIXME",
+        "REVIEW",
+        "Debug",
+        "Error",
+        "Hack"
+    ],
+    "qt-qml.qmlls.additionalImportPaths": [
+        "${workspaceFolder}/bin/qml",
+        "${workspaceFolder}/.cache/qml-vfs"
+    ]
+}

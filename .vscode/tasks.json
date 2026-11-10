@@ -1,0 +1,65 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Run the shell",
+            "type": "shell",
+            "command": "${workspaceFolder}/tools/run.sh",
+            "problemMatcher": []
+        },
+        {
+            "label": "Build the backend",
+            "type": "shell",
+            "command": "${workspaceFolder}/tools/build-backend.sh",
+            "problemMatcher": []
+        },
+        {
+            "label": "Build the backend, optimized",
+            "type": "shell",
+            "command": "${workspaceFolder}/tools/build-backend.sh release",
+            "problemMatcher": []
+        },
+        {
+            "label": "Show the shell's log",
+            "type": "shell",
+            "command": "qs log -p ${workspaceFolder}/shell -t 250",
+            "problemMatcher": []
+        },
+        {
+            "label": "Build the QML module tree",
+            "type": "shell",
+            "command": "${workspaceFolder}/tools/build-qml-vfs.sh",
+            "problemMatcher": []
+        },
+        {
+            "label": "Test the rigs",
+            "type": "shell",
+            "command": "${workspaceFolder}/tests/rig.sh test",
+            "problemMatcher": []
+        },
+        {
+            "label": "Check the config",
+            "type": "shell",
+            "command": "${workspaceFolder}/tests/check-config.sh",
+            "problemMatcher": []
+        },
+        {
+            "label": "Check the themes",
+            "type": "shell",
+            "command": "${workspaceFolder}/tests/check-theme.sh",
+            "problemMatcher": []
+        },
+        {
+            "label": "Check the backend",
+            "type": "shell",
+            "command": "${workspaceFolder}/tests/check-backend.sh",
+            "problemMatcher": []
+        },
+        {
+            "label": "Build the shaders",
+            "type": "shell",
+            "command": "${workspaceFolder}/tools/build-shaders.sh",
+            "problemMatcher": []
+        }
+    ]
+}
