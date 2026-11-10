@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Checks the config: that each key of default/lonerism/config.toml is read in
 # exactly one place, then the real Config and Reporter, under qs without a
-# window, against a person's file changing. Needs the build.
+# window, against a user's file changing. Needs the build.
 set -euo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

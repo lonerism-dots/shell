@@ -1,8 +1,8 @@
 import QtQuick
 
-// As in Qt Quick Controls, `value` comes from the scene and a person's change
-// comes back through `activated`, so the scene's property stays the one
-// source.
+// As in Qt Quick Controls, `value` comes from the scene and a change made in
+// the gallery comes back through `activated`, so the scene's property stays
+// the one source.
 QtObject {
     enum Kind {
         Button,

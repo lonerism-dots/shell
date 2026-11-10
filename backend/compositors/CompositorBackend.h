@@ -16,7 +16,7 @@ class CompositorBackend : public QObject {
 
     // Hyprland's instance directory, holding .socket.sock and .socket2.sock.
     Q_PROPERTY(QString hyprlandDirectory READ hyprlandDirectory WRITE setHyprlandDirectory NOTIFY hyprlandDirectoryChanged)
-    // As the person knows it, such as "Hyprland"; empty without one.
+    // As the user knows it, such as "Hyprland"; empty without one.
     Q_PROPERTY(QString name READ name NOTIFY nameChanged)
     // A window's corner radius, and the exponent of its corner curve: 2 draws
     // a quarter circle, more draws a squarer one.

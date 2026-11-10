@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Checks the real Theme, Config and Reporter, under qs without a window, against
-# a person's themes changing. Needs the build.
+# a user's themes changing. Needs the build.
 set -euo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -43,7 +43,7 @@ manifest() {
     printf '{ "name": "%s", "version": "1.0.0", "scheme": "dark", "schemaVersion": 1 }\n' "$1"
 }
 
-# A theme of the person's.
+# A user's theme.
 theme() {
     mkdir -p "$themes/$1"
     manifest "$1" >"$themes/$1/manifest.json"
@@ -91,7 +91,7 @@ expect_state 'state flexoki-light light' "a named theme"
 theme mine '"white"'
 expect_log '"id":"mine"' "a theme that appears"
 use mine
-expect_state 'state mine dark' "a named theme of the person"
+expect_state 'state mine dark' "a named theme of the user"
 expect_state '"surface":"#ffffff"' "tones in lower case"
 
 colors '{ tone = "black", alpha = 0.5 }' >"$themes/mine/colors.toml"
@@ -159,7 +159,7 @@ sleep 0.3
 
 theme flexoki-light '"black"'
 use flexoki-light
-expect_state 'state flexoki-light dark' "a person's theme hiding a shipped one"
+expect_state 'state flexoki-light dark' "a user's theme hiding a shipped one"
 rm -rf "$themes/flexoki-light"
 sleep 0.3
 expect_state 'state flexoki-light light' "a shipped theme coming back"

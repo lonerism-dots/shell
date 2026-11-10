@@ -5,7 +5,7 @@ import Quickshell
 import Lonerism
 import qs.services
 
-// A theme of the person's hides a shipped one of the same id.
+// A user's theme hides a shipped one of the same id.
 Singleton {
     id: root
 
@@ -66,8 +66,6 @@ Singleton {
         "criticalContent"
     ]
 
-    // The newest schema of a theme's files this shell reads. It rises only with
-    // a change older shells cannot read; see CONTRIBUTING.md.
     readonly property int _schemaVersion: 1
     readonly property list<string> _directories: [
         Config.directory + "/themes",

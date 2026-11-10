@@ -5,12 +5,12 @@ import Quickshell
 import Quickshell.Io
 import Lonerism
 
-// The person's config.toml over default/lonerism/config.toml, which lists the
+// The user's config.toml over default/lonerism/config.toml, which lists the
 // keys and their defaults.
 Singleton {
     id: root
 
-    // The person's lonerism directory, such as ~/.config/lonerism.
+    // The user's lonerism directory, such as ~/.config/lonerism.
     readonly property string directory: String(Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/lonerism"
     // default/lonerism/config.toml alone.
     readonly property var defaults: root._defaults
@@ -20,7 +20,7 @@ Singleton {
     readonly property var _ruleNames: ["choices", "whole", "min", "max", "check", "allowed"]
 
     property var _defaults: ({})
-    // The last parsed file of the person: its `value` and each key's `lines`,
+    // The user's last parsed file: its `value` and each key's `lines`,
     // in one property so that a binding never sees the lines of another file.
     property var _user: ({
             value: {},
@@ -33,8 +33,8 @@ Singleton {
 
     // The value of the dotted `key`, for a binding, so that it follows the file
     // and whatever `rules` read: `choices`, `whole`, `min`, `max`, `check`, a
-    // function of the value, and `allowed`, the person's words for what `check`
-    // takes. Each key is read in one place, with its name written out:
+    // function of the value, and `allowed`, words for the user saying what
+    // `check` takes. Each key is read in one place, with its name written out:
     // tests/check-config.sh looks for it.
     // This runs inside bindings, so it assigns no property: an assignment here
     // would evaluate them again.
@@ -98,7 +98,7 @@ Singleton {
         return !rules.check || rules.check(value);
     }
 
-    // What the rules take, in the person's words.
+    // What the rules take, in words for the user.
     function _allowed(fallback, rules) {
         if (rules.allowed)
             return rules.allowed;

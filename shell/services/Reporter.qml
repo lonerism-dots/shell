@@ -35,7 +35,7 @@ Singleton {
         Qt.callLater(root._notify);
     }
 
-    // As `report`, in the log alone, for what the person has not asked for.
+    // As `report`, in the log alone, for what the user has not asked for.
     function log(category, kind, values) {
         const text = root._text(category, kind, values);
         if (!text)

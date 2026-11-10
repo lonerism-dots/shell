@@ -56,7 +56,7 @@ Item {
             verify(heavy > light, `heavy covers ${heavy} px, light ${light} px`);
         }
 
-        // A family the person did not name is the application's, at every
+        // A family the user did not name is the application's, at every
         // weight.
         function test_family() {
             const scene = load();
