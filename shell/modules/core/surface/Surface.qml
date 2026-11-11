@@ -62,9 +62,9 @@ Item {
     ShaderEffect {
         readonly property vector2d size: Qt.vector2d(width, height)
         readonly property vector4d edges: root.drawnInsets
-        readonly property real radius: SurfaceTokens.radius
+        readonly property real radius: SurfaceTokens.radius * root.shown
         readonly property real power: SurfaceTokens.power
-        readonly property vector4d gaps: SurfaceTokens.gaps
+        readonly property vector4d gaps: SurfaceTokens.gaps.times(root.shown)
         readonly property color color: root.color
         readonly property real panelCorners: SurfaceTokens.panelCorners ? 1 : 0
 
