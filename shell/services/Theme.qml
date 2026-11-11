@@ -52,25 +52,10 @@ Singleton {
         required property color content
     }
 
-    readonly property list<string> _roles: [
-        "surface",
-        "contentPrimary",
-        "contentSecondary",
-        "contentTertiary",
-        "backdropHover",
-        "backdropPress",
-        "backdropActive",
-        "accent",
-        "accentContent",
-        "critical",
-        "criticalContent"
-    ]
+    readonly property list<string> _roles: ["surface", "contentPrimary", "contentSecondary", "contentTertiary", "backdropHover", "backdropPress", "backdropActive", "accent", "accentContent", "critical", "criticalContent"]
 
     readonly property int _schemaVersion: 1
-    readonly property list<string> _directories: [
-        Config.directory + "/themes",
-        Quickshell.shellDir + "/../default/lonerism/themes"
-    ]
+    readonly property list<string> _directories: [Config.directory + "/themes", Quickshell.shellDir + "/../default/lonerism/themes"]
     // Any name passes until the themes are read. A theme with an invalid
     // manifest is still known, so that it does not lose the theme in force.
     readonly property string _name: Config.value("appearance.theme", {
@@ -111,8 +96,8 @@ Singleton {
     // { fields } of a valid manifest, otherwise { reason }.
     function _manifest(text) {
         const invalid = reason => ({
-                reason
-            });
+                    reason
+                });
         const document = Json.read(text);
         if (!document.ok)
             return invalid(`line ${document.errorLine}: ${document.reason}`);

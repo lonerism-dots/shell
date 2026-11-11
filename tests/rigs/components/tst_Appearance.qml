@@ -38,9 +38,18 @@ Item {
 
         function test_scale_data() {
             return [
-                { tag: "0.75", scale: 0.75 },
-                { tag: "1.5", scale: 1.5 },
-                { tag: "2", scale: 2 }
+                {
+                    tag: "0.75",
+                    scale: 0.75
+                },
+                {
+                    tag: "1.5",
+                    scale: 1.5
+                },
+                {
+                    tag: "2",
+                    scale: 2
+                }
             ];
         }
 
@@ -57,9 +66,24 @@ Item {
 
         function test_element_data() {
             return [
-                { tag: "auto", corners: "auto", radius: 20, expected: Math.round(20 * Appearance.corner.elementShare) },
-                { tag: "auto, radius unknown", corners: "auto", radius: -1, expected: Math.round(Appearance.corner.assumedRadius * Appearance.corner.elementShare) },
-                { tag: "a number", corners: 8.4, radius: 20, expected: 8 }
+                {
+                    tag: "auto",
+                    corners: "auto",
+                    radius: 20,
+                    expected: Math.round(20 * Appearance.corner.elementShare)
+                },
+                {
+                    tag: "auto, radius unknown",
+                    corners: "auto",
+                    radius: -1,
+                    expected: Math.round(Appearance.corner.assumedRadius * Appearance.corner.elementShare)
+                },
+                {
+                    tag: "a number",
+                    corners: 8.4,
+                    radius: 20,
+                    expected: 8
+                }
             ];
         }
 
@@ -79,8 +103,16 @@ Item {
 
         function test_power_data() {
             return [
-                { tag: "known", power: 3, expected: 3 },
-                { tag: "unknown", power: -1, expected: Appearance.corner.assumedPower }
+                {
+                    tag: "known",
+                    power: 3,
+                    expected: 3
+                },
+                {
+                    tag: "unknown",
+                    power: -1,
+                    expected: Appearance.corner.assumedPower
+                }
             ];
         }
 

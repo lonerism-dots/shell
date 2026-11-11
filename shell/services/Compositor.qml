@@ -22,18 +22,15 @@ Singleton {
 
     // Each { id, name, monitor, active, focused, occupied, urgent }: `active`
     // on its monitor, `focused` across all; special workspaces left out.
-    readonly property var workspaces: Hyprland.workspaces.values
-        .filter(workspace => workspace.id > 0)
-        .sort((first, second) => first.id - second.id)
-        .map(workspace => ({
-            id: workspace.id,
-            name: workspace.name,
-            monitor: workspace.monitor?.name ?? "",
-            active: workspace.active,
-            focused: workspace.focused,
-            occupied: workspace.toplevels.values.length > 0,
-            urgent: workspace.urgent
-        }))
+    readonly property var workspaces: Hyprland.workspaces.values.filter(workspace => workspace.id > 0).sort((first, second) => first.id - second.id).map(workspace => ({
+                id: workspace.id,
+                name: workspace.name,
+                monitor: workspace.monitor?.name ?? "",
+                active: workspace.active,
+                focused: workspace.focused,
+                occupied: workspace.toplevels.values.length > 0,
+                urgent: workspace.urgent
+            }))
     // From Hyprland, which moves the focus in one event, where Wayland drops it
     // in between.
     readonly property QtObject activeWindow: root._noFocus ? null : Hyprland.activeToplevel

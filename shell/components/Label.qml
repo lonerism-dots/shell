@@ -14,5 +14,8 @@ Text {
     // Empty, so a style name in the application font, such as qt6ct sets,
     // does not override the weight.
     font.styleName: ""
-    font.variableAxes: ({ "wght": root.style.weight, "opsz": root.style.size })
+    font.variableAxes: ({
+            "wght": root.style.weight,
+            "opsz": root.style.size
+        })
 }

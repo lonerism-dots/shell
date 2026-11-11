@@ -23,12 +23,10 @@ Item {
     readonly property bool _joinedToParent: root.parent?._joined?.includes(root) ?? false
     // Drawn by z, as items are; a Repeater stacks its items without telling
     // `children`, so their order there can be out of date.
-    readonly property list<Item> _joined: Array.from(root.children)
-        .map((child, index) => ({ child: child, index: index }))
-        .filter(entry => entry.child._morph === true && entry.child.visible)
-        .sort((a, b) => a.child.z - b.child.z || a.index - b.index)
-        .map(entry => entry.child)
-        .slice(0, 11)
+    readonly property list<Item> _joined: Array.from(root.children).map((child, index) => ({
+                child: child,
+                index: index
+            })).filter(entry => entry.child._morph === true && entry.child.visible).sort((a, b) => a.child.z - b.child.z || a.index - b.index).map(entry => entry.child).slice(0, 11)
 
     readonly property list<QtObject> _values: [atX, atY, atWidth, atHeight, red, green, blue, alpha, stretchXX, stretchXY, stretchYY]
     // The color drawn, as red, green, blue and alpha.
@@ -170,11 +168,7 @@ Item {
         const rect = root._rect(item);
         const matrix = item._matrix;
         const determinant = matrix[0] * matrix[2] - matrix[1] * matrix[1];
-        return Qt.matrix4x4(
-            rect.x - canvas.x, rect.y - canvas.y, rect.width, rect.height,
-            matrix[2] / determinant, -matrix[1] / determinant, matrix[0] / determinant, 0,
-            rect.x + item._origin.x * rect.width - canvas.x, rect.y + item._origin.y * rect.height - canvas.y, item.radius, item._band,
-            item._paint[0] * alpha, item._paint[1] * alpha, item._paint[2] * alpha, alpha);
+        return Qt.matrix4x4(rect.x - canvas.x, rect.y - canvas.y, rect.width, rect.height, matrix[2] / determinant, -matrix[1] / determinant, matrix[0] / determinant, 0, rect.x + item._origin.x * rect.width - canvas.x, rect.y + item._origin.y * rect.height - canvas.y, item.radius, item._band, item._paint[0] * alpha, item._paint[1] * alpha, item._paint[2] * alpha, alpha);
     }
 
     ShaderEffect {

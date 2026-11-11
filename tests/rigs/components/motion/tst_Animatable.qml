@@ -19,7 +19,9 @@ Item {
         }
 
         function highest(motion) {
-            const seen = { value: motion.value };
+            const seen = {
+                value: motion.value
+            };
             motion.valueChanged.connect(() => seen.value = Math.max(seen.value, motion.value));
             return seen;
         }

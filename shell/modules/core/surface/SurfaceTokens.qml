@@ -23,15 +23,15 @@ QtObject {
     readonly property color color: typeof root._opacity === "number" && Theme.contrast !== "most" ? Qt.alpha(Theme.surface, root._opacity) : Theme.surface
 
     readonly property var _sides: ({
-        top: Qt.TopEdge,
-        right: Qt.RightEdge,
-        bottom: Qt.BottomEdge,
-        left: Qt.LeftEdge
-    })
+            top: Qt.TopEdge,
+            right: Qt.RightEdge,
+            bottom: Qt.BottomEdge,
+            left: Qt.LeftEdge
+        })
     // The Qt.Edge [surface] orientation names; the bar stands on it.
     readonly property int side: root._sides[Config.value("surface.orientation", {
-        choices: Object.keys(root._sides)
-    })] ?? Qt.LeftEdge
+            choices: Object.keys(root._sides)
+        })] ?? Qt.LeftEdge
     // The direction along that side, a Qt.Orientation.
     readonly property int axis: root.side === Qt.LeftEdge || root.side === Qt.RightEdge ? Qt.Vertical : Qt.Horizontal
 

@@ -52,8 +52,14 @@ Item {
 
         function test_corner_data() {
             return [
-                { tag: "power 2", power: 2 },
-                { tag: "power 4", power: 4 }
+                {
+                    tag: "power 2",
+                    power: 2
+                },
+                {
+                    tag: "power 4",
+                    power: 4
+                }
             ];
         }
 

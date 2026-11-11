@@ -31,7 +31,10 @@ Item {
             scene.play();
             tryVerify(() => scene.springs.every(name => scene.motion(name).settled));
             FrameTicker.ticked.disconnect(ticked);
-            return { peaks: peaks, longest: longest };
+            return {
+                peaks: peaks,
+                longest: longest
+            };
         }
 
         function test_overshoot() {
@@ -48,8 +51,7 @@ Item {
                 // lower.
                 const miss = 0.5 * frequency * frequency * expected * Math.pow(result.longest / 2, 2);
                 const overshoot = result.peaks[name] - 1;
-                verify(overshoot <= expected && overshoot >= expected - miss,
-                    `${name}: overshoot ${overshoot}, expected ${expected} less at most ${miss}`);
+                verify(overshoot <= expected && overshoot >= expected - miss, `${name}: overshoot ${overshoot}, expected ${expected} less at most ${miss}`);
             }
         }
 

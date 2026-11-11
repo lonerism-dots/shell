@@ -18,14 +18,29 @@ QtObject {
     // --- SPRINGS ---
 
     // SwiftUI's interactiveSpring, smooth, snappy and bouncy.
-    readonly property var interactive: ({ duration: 0.15, bounce: 0 })
-    readonly property var smooth: ({ duration: 0.5, bounce: 0 })
-    readonly property var snappy: ({ duration: 0.5, bounce: 0.15 })
-    readonly property var bouncy: ({ duration: 0.5, bounce: 0.3 })
+    readonly property var interactive: ({
+            duration: 0.15,
+            bounce: 0
+        })
+    readonly property var smooth: ({
+            duration: 0.5,
+            bounce: 0
+        })
+    readonly property var snappy: ({
+            duration: 0.5,
+            bounce: 0.15
+        })
+    readonly property var bouncy: ({
+            duration: 0.5,
+            bounce: 0.3
+        })
 
     // Quick is not SwiftUI's and not recommended for a motion of its own: it is
     // for a small move, or for a part that leads another on a longer spring.
-    readonly property var quick: ({ duration: 0.3, bounce: 0 })
+    readonly property var quick: ({
+            duration: 0.3,
+            bounce: 0
+        })
 
     // --- STRETCH ---
 

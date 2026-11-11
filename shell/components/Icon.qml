@@ -16,10 +16,10 @@ Item {
     readonly property int _revealEdge: Appearance.scaled(1)
 
     readonly property var _axes: ({
-        "wght": root.style.weight,
-        "GRAD": Theme.scheme === "dark" ? Appearance.icons.darkGrade : Appearance.icons.lightGrade,
-        "opsz": root.style.size
-    })
+            "wght": root.style.weight,
+            "GRAD": Theme.scheme === "dark" ? Appearance.icons.darkGrade : Appearance.icons.lightGrade,
+            "opsz": root.style.size
+        })
     // #Hack(shaping): Qt 6.12 shapes text at a variable font's default axes,
     // so at FILL 1 it keeps Material Symbols' outlined glyph, whose fill shows
     // seams. Goes once Qt shapes with the axes, with Symbols and its backend.

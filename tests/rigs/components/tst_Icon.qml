@@ -53,7 +53,11 @@ Item {
                     }
                 }
             }
-            return { sum: sum, width: right - left + 1, height: bottom - top + 1 };
+            return {
+                sum: sum,
+                width: right - left + 1,
+                height: bottom - top + 1
+            };
         }
 
         // Fills the icon and calls `sample` on every frame until it returns
@@ -80,13 +84,14 @@ Item {
             scene.size = scene.size / 2;
             compare(scene.icon.width, scene.size);
             const small = ink(scene);
-            verify(Math.abs(small.width - large.width / 2) <= 1 && Math.abs(small.height - large.height / 2) <= 1,
-                `half the size draws ${small.width}×${small.height} px, the full one ${large.width}×${large.height} px`);
+            verify(Math.abs(small.width - large.width / 2) <= 1 && Math.abs(small.height - large.height / 2) <= 1, `half the size draws ${small.width}×${small.height} px, the full one ${large.width}×${large.height} px`);
         }
 
         function test_fill() {
             const outline = ink(load()).sum;
-            const full = ink(load({ filled: true })).sum;
+            const full = ink(load({
+                filled: true
+            })).sum;
             verify(full > outline, `a filled icon covers ${full} px, an outlined one ${outline} px`);
 
             const scene = load();

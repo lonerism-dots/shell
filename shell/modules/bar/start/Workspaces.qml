@@ -59,7 +59,9 @@ BarItem {
     readonly property int _first: root.shown > 0 ? Math.floor((root._activeId - 1) / root.shown) * root.shown : 0
     // The active one stays in view beyond `total`.
     readonly property int _last: root.total > 0 ? Math.min(root._first + root.shown, Math.max(root.total, root._activeId)) : root._first + root.shown
-    readonly property var _ids: Array.from({ length: root._last - root._first }, (_, index) => root._first + index + 1)
+    readonly property var _ids: Array.from({
+        length: root._last - root._first
+    }, (_, index) => root._first + index + 1)
     readonly property int _active: root._ids.indexOf(root._activeId)
 
     // The mark takes its room on the side it came from, so its target stays.
@@ -116,7 +118,9 @@ BarItem {
         screenName: root.screenName
         spacing: root.gap
         // A place on the page, so a dot stays when the page changes.
-        model: Array.from({ length: root._ids.length }, (_, index) => index)
+        model: Array.from({
+            length: root._ids.length
+        }, (_, index) => index)
         // Holds the dot's room; the dot itself is drawn in the shape, which
         // joins only its own children.
         delegate: BarItem {
@@ -144,11 +148,7 @@ BarItem {
                 readonly property real _along: drawn._top + root._ring - (extra.value + root._ring) * growth.value
                 readonly property real _acrossAt: root._ring * (1 - growth.value)
 
-                to: root._rect(
-                    drawn._along + drawn._alongSize * (1 - drawn._share) / 2,
-                    drawn._acrossAt + drawn._acrossSize * (1 - drawn._share) / 2,
-                    drawn._alongSize * drawn._share,
-                    drawn._acrossSize * drawn._share)
+                to: root._rect(drawn._along + drawn._alongSize * (1 - drawn._share) / 2, drawn._acrossAt + drawn._acrossSize * (1 - drawn._share) / 2, drawn._alongSize * drawn._share, drawn._acrossSize * drawn._share)
                 spring: null
                 color: root._expand && drawn.active ? Theme.content.active : Theme.content.tertiary
                 opacity: slot.presence

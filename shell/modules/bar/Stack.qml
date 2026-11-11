@@ -68,7 +68,9 @@ Item {
             let at = places.findIndex(place => place.key === key);
             if (at < 0) {
                 const owned = !root.items.includes(key);
-                const item = owned ? root.delegate.createObject(root, { modelData: key }) : key;
+                const item = owned ? root.delegate.createObject(root, {
+                    modelData: key
+                }) : key;
                 at = previous + 1;
                 places.splice(at, 0, placeComponent.createObject(root, {
                     key: key,
