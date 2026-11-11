@@ -18,7 +18,7 @@ void write(const QString &path, const QByteArray &text)
     file.write(text);
 }
 
-}
+} // namespace
 
 class FileWatcherTest : public QObject {
     Q_OBJECT
@@ -36,7 +36,7 @@ private slots:
 
         write(path, "two!");
         QVERIFY(changed.wait());
-        QCOMPARE(changed.first().first().toStringList(), QStringList { path });
+        QCOMPARE(changed.first().first().toStringList(), QStringList{ path });
     }
 
     void followsAFileThatIsReplaced()
@@ -140,7 +140,7 @@ private slots:
 
         write(watched + QStringLiteral("/entry"), "one");
         QVERIFY(changed.wait());
-        QCOMPARE(changed.first().first().toStringList(), QStringList { watched });
+        QCOMPARE(changed.first().first().toStringList(), QStringList{ watched });
     }
 
     void givesEveryChangedPathAtOnce()
@@ -215,7 +215,7 @@ private slots:
     {
         FileWatcher watcher;
         watcher.setPaths({ QStringLiteral("/nonexistent/file") });
-        watcher.setPaths({});
+        watcher.setPaths({ });
         QCOMPARE(watcher.paths(), QStringList());
     }
 };

@@ -1,0 +1,40 @@
+# Qt's formatting, as in _clang-format of qt/qt5, with class braces attached
+# and string literals kept whole.
+---
+Language: Cpp
+BasedOnStyle: WebKit
+Standard: c++20
+ColumnLimit: 100
+PointerAlignment: Right
+SpaceAfterTemplateKeyword: true
+BreakBeforeBinaryOperators: NonAssignment
+BreakBeforeBraces: Custom
+BraceWrapping:
+  AfterClass: false
+  AfterControlStatement: Never
+  AfterEnum: false
+  AfterFunction: true
+  AfterNamespace: false
+  AfterStruct: false
+  AfterUnion: false
+  BeforeCatch: false
+  BeforeElse: false
+  IndentBraces: false
+PackConstructorInitializers: NextLine
+BreakConstructorInitializers: BeforeColon
+ConstructorInitializerIndentWidth: 4
+ContinuationIndentWidth: 8
+NamespaceIndentation: None
+FixNamespaceComments: true
+ShortNamespaceLines: 1
+IndentPPDirectives: AfterHash
+PPIndentWidth: 2
+AlignAfterOpenBracket: Align
+AlignEscapedNewlines: Left
+BreakTemplateDeclarations: Yes
+AllowShortFunctionsOnASingleLine: Inline
+SpaceBeforeCpp11BracedList: false
+SortIncludes: Never
+ReflowComments: Never
+BreakStringLiterals: false
+...

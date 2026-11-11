@@ -8,7 +8,8 @@ class JsonTest : public QObject {
 private slots:
     void readsAnObject()
     {
-        const QVariantMap document = Json().read(QStringLiteral("{ \"name\": \"flexoki\", \"count\": 3 }"));
+        const QVariantMap document =
+                Json().read(QStringLiteral("{ \"name\": \"flexoki\", \"count\": 3 }"));
         QCOMPARE(document.value(QStringLiteral("ok")).toBool(), true);
         const QVariantMap value = document.value(QStringLiteral("value")).toMap();
         QCOMPARE(value.value(QStringLiteral("name")).toString(), QStringLiteral("flexoki"));
@@ -25,7 +26,8 @@ private slots:
 
     void countsLinesPastTextThatIsNotAscii()
     {
-        const QVariantMap document = Json().read(QStringLiteral("{\n  \"a\": \"ééé\",\n  broken\n}\n"));
+        const QVariantMap document =
+                Json().read(QStringLiteral("{\n  \"a\": \"ééé\",\n  broken\n}\n"));
         QCOMPARE(document.value(QStringLiteral("errorLine")).toInt(), 3);
     }
 

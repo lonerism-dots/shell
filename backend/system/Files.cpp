@@ -3,10 +3,7 @@
 #include <QDir>
 #include <QFile>
 
-Files::Files(QObject *parent)
-    : QObject(parent)
-{
-}
+Files::Files(QObject *parent) : QObject(parent) { }
 
 QStringList Files::directories(const QString &path) const
 {

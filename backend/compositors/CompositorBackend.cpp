@@ -2,10 +2,7 @@
 
 #include "CompositorHyprland.h"
 
-CompositorBackend::CompositorBackend(QObject *parent)
-    : QObject(parent)
-{
-}
+CompositorBackend::CompositorBackend(QObject *parent) : QObject(parent) { }
 
 QString CompositorBackend::hyprlandDirectory() const
 {

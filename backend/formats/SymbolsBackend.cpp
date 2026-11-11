@@ -27,8 +27,9 @@ namespace {
 // the largest, stay out of HarfBuzz.
 bool isOutlineTable(hb_tag_t tag)
 {
-    return tag == HB_TAG('g', 'l', 'y', 'f') || tag == HB_TAG('l', 'o', 'c', 'a') || tag == HB_TAG('g', 'v', 'a', 'r')
-        || tag == HB_TAG('C', 'F', 'F', ' ') || tag == HB_TAG('C', 'F', 'F', '2');
+    return tag == HB_TAG('g', 'l', 'y', 'f') || tag == HB_TAG('l', 'o', 'c', 'a')
+            || tag == HB_TAG('g', 'v', 'a', 'r') || tag == HB_TAG('C', 'F', 'F', ' ')
+            || tag == HB_TAG('C', 'F', 'F', '2');
 }
 
 hb_blob_t *referenceTable(hb_face_t *, hb_tag_t tag, void *tables)
@@ -41,8 +42,8 @@ hb_blob_t *referenceTable(hb_face_t *, hb_tag_t tag, void *tables)
         delete bytes;
         return nullptr;
     }
-    return hb_blob_create(bytes->constData(), unsigned(bytes->size()), HB_MEMORY_MODE_READONLY, bytes,
-        [](void *data) { delete static_cast<QByteArray *>(data); });
+    return hb_blob_create(bytes->constData(), unsigned(bytes->size()), HB_MEMORY_MODE_READONLY,
+                          bytes, [](void *data) { delete static_cast<QByteArray *>(data); });
 }
 
 QString number(qreal value)
@@ -52,10 +53,7 @@ QString number(qreal value)
 
 } // namespace
 
-SymbolsBackend::SymbolsBackend(QObject *parent)
-    : QObject(parent)
-{
-}
+SymbolsBackend::SymbolsBackend(QObject *parent) : QObject(parent) { }
 
 SymbolsBackend::~SymbolsBackend() = default;
 
@@ -76,11 +74,12 @@ SymbolsBackend::Face *SymbolsBackend::face(const QString &family)
     return m_faces.emplace(family, std::move(face)).first->second.get();
 }
 
-QString SymbolsBackend::outline(const QString &family, const QString &name, const QVariantMap &axes, qreal size)
+QString SymbolsBackend::outline(const QString &family, const QString &name, const QVariantMap &axes,
+                                qreal size)
 {
     Face *found = face(family);
     if (!found || name.isEmpty() || size <= 0)
-        return {};
+        return { };
 
     const qreal unitsPerEm = found->tables.unitsPerEm();
     QFont font(family);
@@ -91,22 +90,23 @@ QString SymbolsBackend::outline(const QString &family, const QString &name, cons
     variations.reserve(size_t(axes.size()));
     for (auto axis = axes.cbegin(); axis != axes.cend(); ++axis) {
         // fromString warns about a tag of another length without naming it.
-        const std::optional<QFont::Tag> tag = axis.key().size() == 4 ? QFont::Tag::fromString(axis.key()) : std::nullopt;
+        const std::optional<QFont::Tag> tag =
+                axis.key().size() == 4 ? QFont::Tag::fromString(axis.key()) : std::nullopt;
         if (!tag) {
             warnOnce(QStringLiteral("%1 is not an axis tag").arg(axis.key()));
-            return {};
+            return { };
         }
         const float value = axis.value().toFloat();
         font.setVariableAxis(*tag, value);
-        variations.push_back({hb_tag_t(tag->value()), value});
+        variations.push_back({ hb_tag_t(tag->value()), value });
     }
 
     // #Hack(shaping): Qt's own shaping gives HarfBuzz no axes, so it misses
     // the glyphs a font's FeatureVariations swap in. Goes once Qt passes them.
     hb_font_set_variations(found->hbFont, variations.data(), unsigned(variations.size()));
     hb_buffer_t *buffer = hb_buffer_create();
-    hb_buffer_add_utf16(buffer, reinterpret_cast<const uint16_t *>(name.utf16()), int(name.size()), 0,
-        int(name.size()));
+    hb_buffer_add_utf16(buffer, reinterpret_cast<const uint16_t *>(name.utf16()), int(name.size()),
+                        0, int(name.size()));
     hb_buffer_guess_segment_properties(buffer);
     hb_shape(found->hbFont, buffer, nullptr, 0);
     unsigned int count = 0;
@@ -116,7 +116,7 @@ QString SymbolsBackend::outline(const QString &family, const QString &name, cons
     hb_buffer_destroy(buffer);
     if (glyph == 0) {
         warnOnce(QStringLiteral("%1 is not one glyph in %2").arg(name, family));
-        return {};
+        return { };
     }
 
     const QPainterPath path = QRawFont::fromFont(font).pathForGlyph(glyph);
@@ -137,8 +137,8 @@ QString SymbolsBackend::outline(const QString &family, const QString &name, cons
         case QPainterPath::CurveToDataElement:
             break;
         }
-        svg += number(element.x * scale) + QLatin1Char(' ') + number((element.y + unitsPerEm) * scale)
-            + QLatin1Char(' ');
+        svg += number(element.x * scale) + QLatin1Char(' ')
+                + number((element.y + unitsPerEm) * scale) + QLatin1Char(' ');
     }
     return svg;
 }

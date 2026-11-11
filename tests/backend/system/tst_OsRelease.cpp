@@ -11,7 +11,8 @@ class OsReleaseTest : public QObject {
 private slots:
     void readsBareAndQuotedValues()
     {
-        const QString text = QStringLiteral("# comment\nNAME=\"Some Linux\"\nID=some\nLOGO='some-logo'\n");
+        const QString text =
+                QStringLiteral("# comment\nNAME=\"Some Linux\"\nID=some\nLOGO='some-logo'\n");
         QCOMPARE(OsRelease::field(text, QStringLiteral("NAME")), QStringLiteral("Some Linux"));
         QCOMPARE(OsRelease::field(text, QStringLiteral("ID")), QStringLiteral("some"));
         QCOMPARE(OsRelease::field(text, QStringLiteral("LOGO")), QStringLiteral("some-logo"));

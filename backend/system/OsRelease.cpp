@@ -3,10 +3,7 @@
 #include <QFile>
 #include <QStringList>
 
-OsRelease::OsRelease(QObject *parent)
-    : QObject(parent)
-{
-}
+OsRelease::OsRelease(QObject *parent) : QObject(parent) { }
 
 QString OsRelease::path() const
 {
@@ -54,5 +51,5 @@ QString OsRelease::field(const QString &text, const QString &key)
             value = value.mid(1, value.size() - 2);
         return value;
     }
-    return {};
+    return { };
 }

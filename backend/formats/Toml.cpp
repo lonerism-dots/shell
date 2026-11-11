@@ -63,7 +63,7 @@ QVariant fromNode(const toml::node &node)
     case toml::node_type::date_time:
         return written(node.as_date_time()->get());
     default:
-        return {};
+        return { };
     }
 }
 
@@ -78,12 +78,9 @@ void collectLines(QHash<QString, int> &lines, const toml::table &table, const QS
     }
 }
 
-}
+} // namespace
 
-Toml::Toml(QObject *parent)
-    : QObject(parent)
-{
-}
+Toml::Toml(QObject *parent) : QObject(parent) { }
 
 Toml::Document Toml::parse(const QString &text)
 {

@@ -9,10 +9,9 @@ namespace {
 // Events this close together count as one change.
 constexpr int quietMilliseconds = 50;
 
-}
+} // namespace
 
-FileWatcher::FileWatcher(QObject *parent)
-    : QObject(parent)
+FileWatcher::FileWatcher(QObject *parent) : QObject(parent)
 {
     m_quiet.setSingleShot(true);
     m_quiet.setInterval(quietMilliseconds);

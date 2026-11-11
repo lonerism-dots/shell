@@ -20,7 +20,8 @@ class FileWatcher : public QObject {
     Q_PROPERTY(QStringList paths READ paths WRITE setPaths NOTIFY pathsChanged)
     // Compares the content of files instead of their size and time. Reads every
     // file on the thread that draws at each change, so it is for small files.
-    Q_PROPERTY(bool compareContent READ compareContent WRITE setCompareContent NOTIFY compareContentChanged)
+    Q_PROPERTY(bool compareContent READ compareContent WRITE setCompareContent NOTIFY
+                       compareContentChanged)
 
 public:
     explicit FileWatcher(QObject *parent = nullptr);

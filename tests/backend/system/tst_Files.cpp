@@ -17,7 +17,8 @@ private slots:
         QFile file(directory.filePath(QStringLiteral("c")));
         QVERIFY(file.open(QIODevice::WriteOnly));
 
-        QCOMPARE(Files().directories(directory.path()), QStringList({ QStringLiteral("a"), QStringLiteral("b") }));
+        QCOMPARE(Files().directories(directory.path()),
+                 QStringList({ QStringLiteral("a"), QStringLiteral("b") }));
     }
 
     void listsNothingInAMissingDirectory()

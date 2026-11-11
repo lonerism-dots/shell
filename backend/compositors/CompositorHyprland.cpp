@@ -52,11 +52,10 @@ void request(const QString &path, const QByteArray &text, QObject *context,
     socket->connectToServer(path);
 }
 
-}
+} // namespace
 
 CompositorHyprland::CompositorHyprland(const QString &directory, QObject *parent)
-    : QObject(parent)
-    , m_directory(directory)
+    : QObject(parent), m_directory(directory)
 {
     listen();
     refresh();
@@ -65,7 +64,8 @@ CompositorHyprland::CompositorHyprland(const QString &directory, QObject *parent
 
 void CompositorHyprland::setKeyboardLayout(int index)
 {
-    if (index < 0 || index >= m_keyboardLayouts.codes.size() || index == m_keyboardLayouts.activeIndex)
+    if (index < 0 || index >= m_keyboardLayouts.codes.size()
+        || index == m_keyboardLayouts.activeIndex)
         return;
     request(m_directory + QStringLiteral("/.socket.sock"),
             QByteArrayLiteral("switchxkblayout all ") + QByteArray::number(index), this,
@@ -78,31 +78,35 @@ void CompositorHyprland::setLayerBlur(const QString &layerNamespace, bool blur, 
     if (rule.isEmpty() || m_layerRules.value(layerNamespace) == rule)
         return;
     m_layerRules.insert(layerNamespace, rule);
-    request(m_directory + QStringLiteral("/.socket.sock"), rule, this, [](const QByteArray &) {});
+    request(m_directory + QStringLiteral("/.socket.sock"), rule, this, [](const QByteArray &) { });
 }
 
-QByteArray CompositorHyprland::layerBlurRequest(const QString &layerNamespace, bool blur, qreal ignoreAlpha)
+QByteArray CompositorHyprland::layerBlurRequest(const QString &layerNamespace, bool blur,
+                                                qreal ignoreAlpha)
 {
     static const QRegularExpression plain(QStringLiteral("^[A-Za-z0-9_-]+$"));
     if (!plain.match(layerNamespace).hasMatch() || !(ignoreAlpha >= 0 && ignoreAlpha <= 1))
-        return {};
-    return QStringLiteral("eval hl.layer_rule({ name = \"%1-blur\", match = { namespace = \"^%1$\" }, blur = %2, ignore_alpha = %3 })")
-        .arg(layerNamespace, blur ? QStringLiteral("true") : QStringLiteral("false"), QString::number(ignoreAlpha, 'f', 3))
-        .toUtf8();
+        return { };
+    return QStringLiteral(
+                   "eval hl.layer_rule({ name = \"%1-blur\", match = { namespace = \"^%1$\" }, blur = %2, ignore_alpha = %3 })")
+            .arg(layerNamespace, blur ? QStringLiteral("true") : QStringLiteral("false"),
+                 QString::number(ignoreAlpha, 'f', 3))
+            .toUtf8();
 }
 
 void CompositorHyprland::sendLayerRules()
 {
     for (const QByteArray &rule : std::as_const(m_layerRules))
-        request(m_directory + QStringLiteral("/.socket.sock"), rule, this, [](const QByteArray &) {});
+        request(m_directory + QStringLiteral("/.socket.sock"), rule, this,
+                [](const QByteArray &) { });
 }
 
 CompositorHyprland::KeyboardLayouts CompositorHyprland::parseDevices(const QByteArray &json)
 {
-    const QJsonArray keyboards = QJsonDocument::fromJson(json).object()
-                                     .value(QStringLiteral("keyboards")).toArray();
+    const QJsonArray keyboards =
+            QJsonDocument::fromJson(json).object().value(QStringLiteral("keyboards")).toArray();
     if (keyboards.isEmpty())
-        return {};
+        return { };
 
     QJsonObject chosen = keyboards.first().toObject();
     for (const QJsonValue &entry : keyboards) {
@@ -113,7 +117,8 @@ CompositorHyprland::KeyboardLayouts CompositorHyprland::parseDevices(const QByte
     }
 
     KeyboardLayouts layouts;
-    for (const QString &code : chosen.value(QStringLiteral("layout")).toString().split(QLatin1Char(',')))
+    for (const QString &code :
+         chosen.value(QStringLiteral("layout")).toString().split(QLatin1Char(',')))
         layouts.codes.append(code.trimmed());
     const int index = chosen.value(QStringLiteral("active_layout_index")).toInt(-1);
     layouts.activeIndex = index >= 0 && index < layouts.codes.size() ? index : -1;
@@ -135,19 +140,22 @@ void CompositorHyprland::refreshKeyboardLayouts()
 int CompositorHyprland::parseInt(const QByteArray &json)
 {
     const QJsonObject object = QJsonDocument::fromJson(json).object();
-    return object.contains(QStringLiteral("int")) ? object.value(QStringLiteral("int")).toInt() : -1;
+    return object.contains(QStringLiteral("int")) ? object.value(QStringLiteral("int")).toInt()
+                                                  : -1;
 }
 
 qreal CompositorHyprland::parseFloat(const QByteArray &json)
 {
     const QJsonObject object = QJsonDocument::fromJson(json).object();
-    return object.contains(QStringLiteral("float")) ? object.value(QStringLiteral("float")).toDouble()
-                                                    : -1;
+    return object.contains(QStringLiteral("float"))
+            ? object.value(QStringLiteral("float")).toDouble()
+            : -1;
 }
 
 CompositorHyprland::Options CompositorHyprland::parseGaps(const QByteArray &json, Options options)
 {
-    const QString css = QJsonDocument::fromJson(json).object().value(QStringLiteral("css")).toString();
+    const QString css =
+            QJsonDocument::fromJson(json).object().value(QStringLiteral("css")).toString();
     const QStringList parts = css.split(QLatin1Char(' '), Qt::SkipEmptyParts);
     QList<int> sides;
     for (const QString &part : parts) {
@@ -223,10 +231,11 @@ void CompositorHyprland::refresh()
         emit optionsChanged();
     };
 
-    request(path, "j/getoption decoration:rounding", this, [options, done](const QByteArray &answer) {
-        options->radius = parseInt(answer);
-        done();
-    });
+    request(path, "j/getoption decoration:rounding", this,
+            [options, done](const QByteArray &answer) {
+                options->radius = parseInt(answer);
+                done();
+            });
     request(path, "j/getoption decoration:rounding_power", this,
             [options, done](const QByteArray &answer) {
                 options->roundingPower = parseFloat(answer);
@@ -236,8 +245,9 @@ void CompositorHyprland::refresh()
         *options = parseGaps(answer, *options);
         done();
     });
-    request(path, "j/getoption general:border_size", this, [options, done](const QByteArray &answer) {
-        options->borderSize = parseInt(answer);
-        done();
-    });
+    request(path, "j/getoption general:border_size", this,
+            [options, done](const QByteArray &answer) {
+                options->borderSize = parseInt(answer);
+                done();
+            });
 }
