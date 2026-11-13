@@ -7,7 +7,9 @@ import Quickshell.Services.SystemTray
 Singleton {
     id: root
 
-    readonly property list<var> items: SystemTray.items.values
+    // #Hack(qmltypes): Quickshell describes UntypedObjectModel as opaque, so
+    // `values` is unknown to qmllint; the disable goes once its qmltypes list it.
+    readonly property list<var> items: SystemTray.items.values // qmllint disable missing-property
 
     function activate(item) {
         item.activate();

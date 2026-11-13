@@ -7,7 +7,9 @@ import Quickshell.Networking as Networking
 Singleton {
     id: root
 
-    readonly property var _devices: Networking.Networking.devices.values
+    // #Hack(qmltypes): Quickshell describes UntypedObjectModel as opaque, so
+    // `values` is unknown to qmllint; the disable goes once its qmltypes list it.
+    readonly property var _devices: Networking.Networking.devices.values // qmllint disable missing-property
     readonly property var _wired: root._devices.find(device => device.type === Networking.DeviceType.Wired && device.connected) ?? null
     readonly property var _wifi: root._devices.find(device => device.type === Networking.DeviceType.Wifi) ?? null
     readonly property var _wifiNetwork: root._wifi?.networks.values.find(network => network.connected) ?? null

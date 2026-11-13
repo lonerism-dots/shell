@@ -26,7 +26,9 @@ Variants {
             }
         }
 
-        PanelWindow {
+        // #Hack(qmltypes): Quickshell describes PanelWindow as not creatable; the
+        // disable goes once its qmltypes allow it.
+        PanelWindow { // qmllint disable uncreatable-type
             id: window
 
             readonly property string layerNamespace: "lonerism"

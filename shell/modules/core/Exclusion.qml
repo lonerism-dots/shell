@@ -2,7 +2,9 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 
-PanelWindow {
+// #Hack(qmltypes): Quickshell describes PanelWindow as not creatable; the
+// disable goes once its qmltypes allow it.
+PanelWindow { // qmllint disable uncreatable-type
     id: root
 
     // A Qt.Edge.
