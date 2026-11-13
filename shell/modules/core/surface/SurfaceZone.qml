@@ -1,5 +1,6 @@
 import QtQuick
 import qs.modules.bar
+import qs.modules.core
 import qs.modules.frame
 
 Item {
@@ -22,10 +23,10 @@ Item {
         id: bar
 
         shown: root.surface.shown
-        x: SurfaceTokens.side === Qt.RightEdge ? root.width - BarTokens.thickness : 0
-        y: SurfaceTokens.side === Qt.BottomEdge ? root.height - BarTokens.thickness : 0
-        width: SurfaceTokens.axis === Qt.Vertical ? BarTokens.thickness : root.width
-        height: SurfaceTokens.axis === Qt.Vertical ? root.height : BarTokens.thickness
+        x: CoreTokens.side === Qt.RightEdge ? root.width - BarTokens.thickness : 0
+        y: CoreTokens.side === Qt.BottomEdge ? root.height - BarTokens.thickness : 0
+        width: CoreTokens.axis === Qt.Vertical ? BarTokens.thickness : root.width
+        height: CoreTokens.axis === Qt.Vertical ? root.height : BarTokens.thickness
         surface: root.surface
         screenName: root.surface.screenName
     }

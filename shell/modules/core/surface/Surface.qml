@@ -1,5 +1,6 @@
 import QtQuick
 import qs.components.motion
+import qs.modules.core
 
 Item {
     id: root
@@ -18,7 +19,7 @@ Item {
     readonly property vector4d drawnInsets: root.insets.times(root.shown)
     // Where the windows sit, inside the insets.
     readonly property rect opening: Qt.rect(root.insets.w, root.insets.x, root.width - root.insets.w - root.insets.y, root.height - root.insets.x - root.insets.z)
-    readonly property color color: SurfaceTokens.color
+    readonly property color color: CoreTokens.color
 
     // `edge` is a Qt.Edge.
     function inset(edge) {
@@ -58,11 +59,11 @@ Item {
     ShaderEffect {
         readonly property vector2d size: Qt.vector2d(width, height)
         readonly property vector4d edges: root.drawnInsets
-        readonly property real radius: SurfaceTokens.radius * root.shown
-        readonly property real power: SurfaceTokens.power
-        readonly property vector4d gaps: SurfaceTokens.gaps.times(root.shown)
+        readonly property real radius: CoreTokens.radius * root.shown
+        readonly property real power: CoreTokens.power
+        readonly property vector4d gaps: CoreTokens.gaps.times(root.shown)
         readonly property color color: root.color
-        readonly property real panelCorners: SurfaceTokens.panelCorners ? 1 : 0
+        readonly property real panelCorners: CoreTokens.panelCorners ? 1 : 0
 
         anchors.fill: parent
         fragmentShader: Qt.resolvedUrl("../../../assets/shaders/surface.frag.qsb")
