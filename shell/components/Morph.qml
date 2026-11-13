@@ -11,7 +11,7 @@ Item {
     property var spring: Motion.smooth
     property int stretch: Motion.Regular
     property int blend: Motion.Regular
-    property color color: root.parent?._morph === true ? root.parent.color : "transparent"
+    property color color: (root.parent as Morph)?.color ?? "transparent"
     property real radius: Appearance.corner.element
     property real power: Appearance.corner.power
 
@@ -19,14 +19,13 @@ Item {
     readonly property point velocity: Qt.point(atX.velocity + root._origin.x * atWidth.velocity, atY.velocity + root._origin.y * atHeight.velocity)
     readonly property bool settled: root._values.every(value => value.settled)
 
-    readonly property bool _morph: true
-    readonly property bool _joinedToParent: root.parent?._joined?.includes(root) ?? false
+    readonly property bool _joinedToParent: (root.parent as Morph)?._joined.includes(root) ?? false
     // Drawn by z, as items are; a Repeater stacks its items without telling
     // `children`, so their order there can be out of date.
     readonly property list<Item> _joined: Array.from(root.children).map((child, index) => ({
                 child: child,
                 index: index
-            })).filter(entry => entry.child._morph === true && entry.child.visible).sort((a, b) => a.child.z - b.child.z || a.index - b.index).map(entry => entry.child).slice(0, 11)
+            })).filter(entry => (entry.child as Morph) !== null && entry.child.visible).sort((a, b) => a.child.z - b.child.z || a.index - b.index).map(entry => entry.child).slice(0, 11)
 
     readonly property list<QtObject> _values: [atX, atY, atWidth, atHeight, red, green, blue, alpha, stretchXX, stretchXY, stretchYY]
     // The color drawn, as red, green, blue and alpha.
