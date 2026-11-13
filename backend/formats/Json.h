@@ -3,7 +3,7 @@
 #include <QObject>
 #include <QString>
 #include <QVariantMap>
-#include <QtQml/qqml.h>
+#include <QtQmlIntegration>
 
 // Reads JSON into Qt values.
 class Json : public QObject {

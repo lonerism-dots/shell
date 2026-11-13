@@ -2,7 +2,7 @@
 
 #include <QObject>
 #include <QString>
-#include <QtQml/qqml.h>
+#include <QtQmlIntegration>
 
 // The fields of an os-release file at `path`, as the file reads at the time
 // the path is set.

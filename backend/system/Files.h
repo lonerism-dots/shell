@@ -4,7 +4,7 @@
 #include <QString>
 #include <QStringList>
 #include <QVariantMap>
-#include <QtQml/qqml.h>
+#include <QtQmlIntegration>
 
 // Reads directories and small text files on the thread that draws, for a set
 // of files only known while reading them. A single known file is a FileView.

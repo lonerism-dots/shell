@@ -4,7 +4,7 @@
 #include <QObject>
 #include <QString>
 #include <QVariantMap>
-#include <QtQml/qqml.h>
+#include <QtQmlIntegration>
 
 // Reads TOML into Qt values: a table is a QVariantMap, an array a
 // QVariantList, an integer a qint64, a date or a time its text.

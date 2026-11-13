@@ -4,7 +4,7 @@
 #include <QSet>
 #include <QString>
 #include <QVariantMap>
-#include <QtQml/qqml.h>
+#include <QtQmlIntegration>
 
 #include <memory>
 #include <unordered_map>

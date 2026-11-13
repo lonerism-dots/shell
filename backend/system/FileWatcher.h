@@ -8,7 +8,7 @@
 #include <QString>
 #include <QStringList>
 #include <QTimer>
-#include <QtQml/qqml.h>
+#include <QtQmlIntegration>
 
 // Tells when files or directories at `paths` have changed: written, replaced,
 // removed or appearing, also when their directory does not exist yet. A
