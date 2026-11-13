@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Effects
 import Quickshell
-import qs.components
 import qs.modules.bar
 import qs.services
 
