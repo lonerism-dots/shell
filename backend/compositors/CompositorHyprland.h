@@ -6,6 +6,8 @@
 #include <QString>
 #include <QStringList>
 
+#include <bit>
+
 class QLocalSocket;
 
 // Hyprland's window options and the main keyboard's layouts, read over its
@@ -25,7 +27,16 @@ public:
         int gapLeft = -1;
         int borderSize = -1;
 
-        bool operator==(const Options &) const = default;
+        // Exact, to tell whether the options changed: roundingPower compares
+        // bit by bit, since -Wfloat-equal rejects == on a floating point value.
+        bool operator==(const Options &other) const
+        {
+            const bool sameRoundingPower = std::bit_cast<quint64>(roundingPower)
+                    == std::bit_cast<quint64>(other.roundingPower);
+            return sameRoundingPower && radius == other.radius && gapTop == other.gapTop
+                    && gapRight == other.gapRight && gapBottom == other.gapBottom
+                    && gapLeft == other.gapLeft && borderSize == other.borderSize;
+        }
     };
 
     struct KeyboardLayouts {
