@@ -7,8 +7,6 @@ import qs.services
 QtObject {
     id: root
 
-    readonly property int assumedGap: 8
-
     // The gaps between the opening and the windows: top, right, bottom, left.
     readonly property vector4d gaps: Qt.vector4d(root._gap(Compositor.outerGapTop), root._gap(Compositor.outerGapRight), root._gap(Compositor.outerGapBottom), root._gap(Compositor.outerGapLeft))
     // The curve the opening keeps the gap from: the windows' corner.
@@ -35,7 +33,8 @@ QtObject {
     // The direction along that side, a Qt.Orientation.
     readonly property int axis: root.side === Qt.LeftEdge || root.side === Qt.RightEdge ? Qt.Vertical : Qt.Horizontal
 
+    // The compositor tells -1 for a gap it does not know.
     function _gap(told) {
-        return told >= 0 ? told : root.assumedGap;
+        return Math.max(0, told);
     }
 }
