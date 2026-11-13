@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import qs.modules.core.surface
+import qs.modules.core.surface.panel
 import qs.services
 
 Variants {

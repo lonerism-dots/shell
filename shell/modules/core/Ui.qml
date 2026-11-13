@@ -1,6 +1,7 @@
 import QtQuick
 import qs.modules.bar
-import qs.modules.core
+import qs.modules.core.surface
+import qs.modules.core.surface.panel
 import qs.modules.frame
 
 Item {

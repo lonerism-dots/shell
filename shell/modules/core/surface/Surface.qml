@@ -69,7 +69,7 @@ Item {
         fragmentShader: Qt.resolvedUrl("../../../assets/shaders/surface.frag.qsb")
     }
 
-    SurfaceZone {
+    Ui {
         id: zone
 
         anchors.fill: parent
