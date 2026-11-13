@@ -6,7 +6,9 @@ Item {
 
     required property string screenName
 
-    readonly property SurfaceController controller: controller
+    readonly property SurfaceController controller: SurfaceController {
+        screenName: root.screenName
+    }
     // The thickest panel on each edge: top, right, bottom, left.
     readonly property vector4d insets: root._thickest(zone.panels)
     // From 0 to 1; a fullscreen window takes the panels off the screen.
@@ -49,13 +51,7 @@ Item {
     Animatable {
         id: showing
 
-        to: controller.fullscreen ? 0 : 1
-    }
-
-    SurfaceController {
-        id: controller
-
-        screenName: root.screenName
+        to: root.controller.fullscreen ? 0 : 1
     }
 
     // Drawn by assets/shaders/surface.frag.
