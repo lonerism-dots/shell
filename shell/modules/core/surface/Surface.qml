@@ -1,6 +1,7 @@
 import QtQuick
 import qs.components.motion
 import qs.modules.core
+import qs.modules.core.surface.panel
 
 Item {
     id: root
@@ -11,7 +12,7 @@ Item {
         screenName: root.screenName
     }
     // The thickest panel on each edge: top, right, bottom, left.
-    readonly property vector4d insets: root._thickest(zone.panels)
+    readonly property vector4d insets: root._thickest(ui.panels)
     // From 0 to 1; a fullscreen window takes the panels off the screen.
     readonly property real shown: Math.max(0, Math.min(1, showing.value))
     // The insets as drawn now. The exclusive zones keep `insets`, so the
@@ -33,6 +34,29 @@ Item {
         default:
             return root.insets.w;
         }
+    }
+
+    // 1 for each edge the part stands on: top, right, bottom, left.
+    function edgesOf(edge) {
+        if (edge === Panel.All)
+            return Qt.vector4d(1, 1, 1, 1);
+        const side = CoreTokens.side;
+        return Qt.vector4d(side === Qt.TopEdge ? 1 : 0, side === Qt.RightEdge ? 1 : 0, side === Qt.BottomEdge ? 1 : 0, side === Qt.LeftEdge ? 1 : 0);
+    }
+
+    function placeOf(edge, thickness) {
+        if (edge === Panel.All)
+            return Qt.rect(0, 0, root.width, root.height);
+        const side = CoreTokens.side;
+        const vertical = CoreTokens.axis === Qt.Vertical;
+        return Qt.rect(side === Qt.RightEdge ? root.width - thickness : 0, side === Qt.BottomEdge ? root.height - thickness : 0, vertical ? thickness : root.width, vertical ? root.height : thickness);
+    }
+
+    // The insets at the start and the end of `edge`, along CoreTokens.axis.
+    function endsOf(edge) {
+        if (edge === Panel.All)
+            return Qt.vector2d(0, 0);
+        return CoreTokens.axis === Qt.Vertical ? Qt.vector2d(root.insets.x, root.insets.z) : Qt.vector2d(root.insets.w, root.insets.y);
     }
 
     function _thickest(panels) {
@@ -70,7 +94,7 @@ Item {
     }
 
     Ui {
-        id: zone
+        id: ui
 
         anchors.fill: parent
         surface: root

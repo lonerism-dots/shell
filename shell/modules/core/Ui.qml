@@ -11,24 +11,33 @@ Item {
 
     readonly property list<Panel> panels: [frame, bar]
 
-    // #TODO(popups): add the popups: notifications, the OSD, the command
-    // palette, etc.
+    // --- PANELS ---
 
-    Frame {
+    Panel {
         id: frame
 
-        shown: root.surface.shown
+        surface: root.surface
+        edge: Panel.All
+        thickness: FrameTokens.width
     }
 
-    Bar {
+    Panel {
         id: bar
 
-        shown: root.surface.shown
-        x: CoreTokens.side === Qt.RightEdge ? root.width - BarTokens.thickness : 0
-        y: CoreTokens.side === Qt.BottomEdge ? root.height - BarTokens.thickness : 0
-        width: CoreTokens.axis === Qt.Vertical ? BarTokens.thickness : root.width
-        height: CoreTokens.axis === Qt.Vertical ? root.height : BarTokens.thickness
         surface: root.surface
-        screenName: root.surface.screenName
+        edge: Panel.Start
+        thickness: BarTokens.enabled ? BarTokens.thickness : 0
+
+        Bar {
+            anchors.fill: parent
+            screenName: root.surface.screenName
+            startInset: bar.ends.x
+            endInset: bar.ends.y
+        }
     }
+
+    // --- POPUPS ---
+
+    // #TODO(popups): add the popups: notifications, the OSD, the command
+    // palette, etc.
 }
