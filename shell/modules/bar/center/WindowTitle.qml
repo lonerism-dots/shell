@@ -7,7 +7,7 @@ BarItem {
     id: root
 
     readonly property int maxLength: Appearance.scaled(320)
-    readonly property Appearance.TextStyle style: Appearance.TextStyle {
+    readonly property Appearance.TextStyle textStyle: Appearance.TextStyle {
         size: Appearance.type.size.regular
         weight: Appearance.type.weight.regular
         color: Theme.content.secondary
@@ -26,7 +26,7 @@ BarItem {
         id: label
 
         width: root._length
-        style: root.style
+        textStyle: root.textStyle
         text: root.text
         elide: Text.ElideRight
         // In a vertical bar, a quarter turn back about the top left corner,

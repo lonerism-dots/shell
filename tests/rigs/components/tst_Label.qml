@@ -49,9 +49,9 @@ Item {
         function test_weight() {
             const scene = load();
             const label = scene.label(1, 1);
-            label.style.weight = scene.weights[0];
+            label.textStyle.weight = scene.weights[0];
             const light = ink(scene, label);
-            label.style.weight = scene.weights[2];
+            label.textStyle.weight = scene.weights[2];
             const heavy = ink(scene, label);
             verify(heavy > light, `heavy covers ${heavy} px, light ${light} px`);
         }

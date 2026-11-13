@@ -28,7 +28,7 @@ Item {
         function share(image, scene, x, y) {
             const at = scene.icon.mapToItem(scene, x, y);
             const background = scene.background.color;
-            return (image.pixel(at.x, at.y).r - background.r) / (scene.icon.style.color.r - background.r);
+            return (image.pixel(at.x, at.y).r - background.r) / (scene.icon.iconStyle.color.r - background.r);
         }
 
         // The sum of the shares over the icon, and the box of the pixels at

@@ -8,7 +8,7 @@ Item {
     id: root
 
     required property string name
-    required property Appearance.IconStyle style
+    required property Appearance.IconStyle iconStyle
     property bool filled: false
 
     // Shape's geometry renderer smooths its edges only by multisampling.
@@ -16,19 +16,19 @@ Item {
     readonly property int _revealEdge: Appearance.scaled(1)
 
     readonly property var _axes: ({
-            "wght": root.style.weight,
+            "wght": root.iconStyle.weight,
             "GRAD": Theme.scheme === "dark" ? Appearance.icons.darkGrade : Appearance.icons.lightGrade,
-            "opsz": root.style.size
+            "opsz": root.iconStyle.size
         })
     // #Hack(shaping): Qt 6.12 shapes text at a variable font's default axes,
     // so at FILL 1 it keeps Material Symbols' outlined glyph, whose fill shows
     // seams. Goes once Qt shapes with the axes, with Symbols and its backend.
     readonly property string _outlined: Symbols.outline(Appearance.icons.family, root.name, Object.assign({
         "FILL": 0
-    }, root._axes), root.style.size)
+    }, root._axes), root.iconStyle.size)
     readonly property string _filledOutline: root.filled || root._fill.value > 0 ? Symbols.outline(Appearance.icons.family, root.name, Object.assign({
         "FILL": 1
-    }, root._axes), root.style.size) : ""
+    }, root._axes), root.iconStyle.size) : ""
 
     readonly property Animatable _fill: Animatable {
         to: root.filled ? 1 : 0
@@ -56,8 +56,8 @@ Item {
         }
     }
 
-    implicitWidth: root.style.size
-    implicitHeight: root.style.size
+    implicitWidth: root.iconStyle.size
+    implicitHeight: root.iconStyle.size
     visible: Appearance.iconsPresent
 
     Form {
@@ -65,7 +65,7 @@ Item {
 
         anchors.fill: parent
         outline: root._outlined
-        color: root.style.color
+        color: root.iconStyle.color
     }
 
     Form {
@@ -73,7 +73,7 @@ Item {
 
         anchors.fill: parent
         outline: root._filledOutline
-        color: root.style.color
+        color: root.iconStyle.color
     }
 
     ShaderEffectSource {

@@ -21,7 +21,7 @@ BarItem {
                 return "signal_wifi_bad";
             return root.fans[Math.min(root.fans.length - 1, Math.floor(Network.strength * root.fans.length))];
         }
-        style: Appearance.IconStyle {
+        iconStyle: Appearance.IconStyle {
             size: root.available
             weight: Appearance.type.weight.regular
             color: Theme.content.secondary

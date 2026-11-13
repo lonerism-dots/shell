@@ -91,7 +91,7 @@ Rig {
                     required property int modelData
 
                     text: "Aa"
-                    style: Appearance.TextStyle {
+                    textStyle: Appearance.TextStyle {
                         size: modelData
                         weight: Appearance.type.weight.regular
                         color: "#e0e0e0"

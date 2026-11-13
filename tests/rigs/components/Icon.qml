@@ -43,7 +43,7 @@ Rig {
         anchors.centerIn: parent
         name: "home"
         filled: root.filled
-        style: Appearance.IconStyle {
+        iconStyle: Appearance.IconStyle {
             size: root.size
             weight: Appearance.type.weight.regular
             color: "#e0e0e0"

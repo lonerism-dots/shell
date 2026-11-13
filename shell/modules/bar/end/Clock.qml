@@ -9,7 +9,7 @@ import qs.services
 BarItem {
     id: root
 
-    readonly property Appearance.TextStyle style: Appearance.TextStyle {
+    readonly property Appearance.TextStyle textStyle: Appearance.TextStyle {
         size: Appearance.type.size.large
         weight: Appearance.type.weight.regular
         color: Theme.content.primary
@@ -24,7 +24,7 @@ BarItem {
         id: line
 
         visible: !root._vertical
-        style: root.style
+        textStyle: root.textStyle
         text: Time.line
     }
 
@@ -40,7 +40,7 @@ BarItem {
                 required property string modelData
 
                 x: Math.round((lines.width - width) / 2)
-                style: root.style
+                textStyle: root.textStyle
                 text: modelData
             }
         }

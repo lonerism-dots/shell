@@ -58,7 +58,7 @@ Rig {
                 required property int index
 
                 text: root.text
-                style: Appearance.TextStyle {
+                textStyle: Appearance.TextStyle {
                     size: root.sizes[Math.floor(index / root.weights.length)]
                     weight: root.weights[index % root.weights.length]
                     color: "#e0e0e0"
