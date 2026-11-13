@@ -33,8 +33,8 @@ Singleton {
             }))
     // From Hyprland, which moves the focus in one event, where Wayland drops it
     // in between.
-    readonly property QtObject activeWindow: root._noFocus ? null : Hyprland.activeToplevel
-    readonly property string activeWindowTitle: root.activeWindow?.title ?? ""
+    readonly property bool hasActiveWindow: !root._noFocus && Hyprland.activeToplevel !== null
+    readonly property string activeWindowTitle: root.hasActiveWindow ? (Hyprland.activeToplevel.title ?? "") : ""
     // XKB codes, such as "us", and the one in use; empty while unknown.
     readonly property list<string> keyboardLayouts: backend.keyboardLayouts
     readonly property string keyboardLayout: backend.keyboardLayouts[backend.keyboardLayoutIndex] ?? ""
