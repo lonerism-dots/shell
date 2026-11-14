@@ -1,0 +1,98 @@
+name: Test
+
+on:
+  push:
+    branches: [master, "release/**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    name: Detect changes
+    uses: ./.github/workflows/changes.yml
+    permissions:
+      contents: read
+      pull-requests: read
+
+  test:
+    name: ${{ matrix.check.name }} (${{ matrix.system }})
+    needs: changes
+    if: needs.changes.outputs.test == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        # A check with `qs` runs QML under qs, so it needs Quickshell and the
+        # built backend; one with `sway` also starts sway; one with `icon-font`
+        # draws icons with Material Symbols.
+        check:
+          - name: Backend
+            script: tests/check-backend.sh
+            icon-font: true
+          - name: Defaults
+            script: tests/check-default.sh
+            qs: true
+          - name: Config
+            script: tests/check-config.sh
+            qs: true
+          - name: Shell
+            script: tests/check-shell.sh
+            qs: true
+            sway: true
+            icon-font: true
+        system: [Arch]
+        # A system the checks run on: its image, its install command, its
+        # packages to build the backend, to run qs and to run sway, and the
+        # package of its icon font.
+        include:
+          - system: Arch
+            image: archlinux:latest
+            install: pacman -Syu --noconfirm --needed
+            packages-build: base-devel cmake ninja qt6-base qt6-declarative tomlplusplus harfbuzz
+            packages-qs: quickshell
+            packages-sway: sway dbus
+            packages-icon-font: ttf-material-symbols-variable
+    runs-on: ubuntu-latest
+    container: ${{ matrix.image }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      AS_CHECKER: runuser -u checker -- env HOME=/home/checker XDG_RUNTIME_DIR=/tmp/runtime-checker
+    steps:
+      - name: Install the packages
+        run: >-
+          ${{ matrix.install }} ${{ matrix.packages-build }}
+          ${{ matrix.check.qs && matrix.packages-qs || '' }}
+          ${{ matrix.check.sway && matrix.packages-sway || '' }}
+          ${{ matrix.check.icon-font && matrix.packages-icon-font || '' }}
+
+      - uses: actions/checkout@v7
+
+      - name: Add the user the checks run as
+        run: |
+          useradd -m checker
+          install -d -m 700 -o checker /tmp/runtime-checker
+          chown -R checker "$GITHUB_WORKSPACE"
+
+      - name: Build the backend
+        if: matrix.check.qs
+        run: $AS_CHECKER tools/build-backend.sh
+
+      - name: Check
+        env:
+          SCRIPT: ${{ matrix.check.script }}
+        run: $AS_CHECKER "$SCRIPT"
+
+  test-check:
+    name: Test check
+    if: always()
+    needs: [changes, test]
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - uses: $/.github/actions/verify-checks
+        with:
+          needs: ${{ toJSON(needs) }}
+          checks: '{"test": "test"}'

@@ -1,0 +1,11 @@
+feat      a new capability for the user or for another part
+fix       a bug fixed
+perf      the same result, faster or with less memory
+refactor  code changes that keep behavior the same
+style     formatting and naming only
+docs      the documentation
+test      checks and tests
+build     the build and the development tools
+ci        the repository's setup on GitHub
+chore     maintenance invisible to the user
+revert    an undone commit

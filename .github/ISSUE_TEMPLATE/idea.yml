@@ -1,0 +1,36 @@
+name: Idea
+description: An idea for Lonerism
+labels: ["idea"]
+type: Feature
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > [!important]
+        > Please write in English, in your own words. If English isn't easy for you, write in your own language and use a translator. That's fine, as long as it only changes the language. Simple words work better than polished ones.
+  - type: checkboxes
+    attributes:
+      label: 1. Before you start
+      options:
+        - label: I've looked through open and closed issues, and nobody has suggested this yet.
+          required: true
+  - type: textarea
+    attributes:
+      label: 2. What were you trying to do?
+      description: And what got in the way?
+      placeholder: I wanted to..., but...
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: 3. What's your idea?
+      description: How do you picture it working? Mention other ways you thought of, if any. You can drag in images or link to a project that already does this.
+      placeholder: Lonerism could...
+    validations:
+      required: true
+  - type: checkboxes
+    attributes:
+      label: 4. One last thing
+      options:
+        - label: I wrote this myself. If I used a translator, it only changed the language.
+          required: true

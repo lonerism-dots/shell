@@ -1,0 +1,128 @@
+name: Detect changes
+
+# Which areas a pull request changes, so the workflows that call this one run
+# only the checks those areas need. On a push, every area counts as changed.
+on:
+  workflow_call:
+    outputs:
+      build:
+        description: The code, or how the build workflow builds it
+        value: ${{ jobs.changes.outputs.build }}
+      test:
+        description: The code, or how the test workflow checks it
+        value: ${{ jobs.changes.outputs.test }}
+      shaders:
+        description: The shaders or how they are built
+        value: ${{ jobs.changes.outputs.shaders }}
+      format:
+        description: A C++ or QML file, or how they are formatted
+        value: ${{ jobs.changes.outputs.format }}
+      scripts:
+        description: A shell script, or how scripts are linted
+        value: ${{ jobs.changes.outputs.scripts }}
+      workflows:
+        description: A workflow or an action of the repository
+        value: ${{ jobs.changes.outputs.workflows }}
+      cpp:
+        description: A C++ file, or how it is built or linted
+        value: ${{ jobs.changes.outputs.cpp }}
+      qml:
+        description: The shell's QML, the backend it imports, or how it is linted
+        value: ${{ jobs.changes.outputs.qml }}
+
+jobs:
+  changes:
+    name: Files
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    outputs:
+      build: ${{ github.event_name != 'pull_request' || steps.code.outputs.code == 'true' || steps.areas.outputs.build == 'true' || steps.areas.outputs.shared == 'true' }}
+      test: ${{ github.event_name != 'pull_request' || steps.code.outputs.code == 'true' || steps.areas.outputs.test == 'true' || steps.areas.outputs.shared == 'true' }}
+      shaders: ${{ github.event_name != 'pull_request' || steps.areas.outputs.shaders == 'true' || steps.areas.outputs.shared == 'true' }}
+      format: ${{ github.event_name != 'pull_request' || steps.areas.outputs.format == 'true' || steps.areas.outputs.shared == 'true' }}
+      scripts: ${{ github.event_name != 'pull_request' || steps.areas.outputs.scripts == 'true' || steps.areas.outputs.shared == 'true' }}
+      workflows: ${{ github.event_name != 'pull_request' || steps.areas.outputs.workflows == 'true' }}
+      cpp: ${{ github.event_name != 'pull_request' || steps.areas.outputs.cpp == 'true' || steps.areas.outputs.shared == 'true' }}
+      qml: ${{ github.event_name != 'pull_request' || steps.areas.outputs.qml == 'true' || steps.areas.outputs.shared == 'true' }}
+    steps:
+      # Every file except those no build or test reads. The rigs' QML runs only
+      # by hand; tests/rigs/main.cpp is part of the build.
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        if: github.event_name == 'pull_request'
+        id: code
+        with:
+          predicate-quantifier: every
+          filters: |
+            code:
+              - "**"
+              - "!**/*.md"
+              - "!docs/**"
+              - "!.github/**"
+              - "!tests/rigs/**/*.qml"
+              - "!tools/git-hooks/**"
+              - "!.vscode/**"
+              - "!.clangd"
+              - "!.clang-format"
+              - "!.qmlformat.ini"
+              - "!.editorconfig"
+              - "!.gitattributes"
+              - "!.gitignore"
+
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        if: github.event_name == 'pull_request'
+        id: areas
+        with:
+          filters: |
+            build:
+              - .github/workflows/build.yml
+            test:
+              - .github/workflows/test.yml
+            shaders:
+              - shell/**/*.frag
+              - shell/**/*.qsb
+              - tools/build-shaders.sh
+              - tests/check-shaders.sh
+              - tests/lib.sh
+              - .github/workflows/build.yml
+            format:
+              - "**/*.cpp"
+              - "**/*.h"
+              - "**/*.qml"
+              - .clang-format
+              - .qmlformat.ini
+              - tests/check-format.sh
+              - tests/lib.sh
+              - .github/workflows/check-format.yml
+            scripts:
+              - "**/*.sh"
+              - tools/git-hooks/**
+              - .github/workflows/lint.yml
+            workflows:
+              - .github/workflows/**
+              - .github/actions/**
+              - tests/check-workflows.sh
+              - tests/lib.sh
+            cpp:
+              - "**/*.cpp"
+              - "**/*.h"
+              - CMakeLists.txt
+              - CMakePresets.json
+              - .clang-tidy
+              - tests/check-cpp.sh
+              - tests/lib.sh
+              - .github/workflows/lint.yml
+            qml:
+              - shell/**/*.qml
+              - shell/**/*.js
+              - backend/**
+              - CMakeLists.txt
+              - CMakePresets.json
+              - tools/build-backend.sh
+              - tools/build-qml-vfs.sh
+              - tests/check-qml.sh
+              - tests/lib.sh
+              - .github/workflows/lint.yml
+            shared:
+              - .github/workflows/changes.yml
+              - .github/actions/**

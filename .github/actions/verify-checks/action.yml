@@ -1,0 +1,22 @@
+name: Verify checks
+description: Passes when each job a change needs succeeded and each job it doesn't need was skipped.
+
+inputs:
+  needs:
+    description: The needs context of the calling job, as JSON.
+    required: true
+  checks:
+    description: >-
+      A JSON object that maps each job to the output of the changes job that
+      says whether the change needs it.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Verify the results
+      shell: bash
+      env:
+        NEEDS: ${{ inputs.needs }}
+        CHECKS: ${{ inputs.checks }}
+      run: bash "$GITHUB_ACTION_PATH/verify.sh"

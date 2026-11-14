@@ -1,0 +1,60 @@
+name: Publish
+
+# Makes a draft release of the branch it runs on, to be written and published
+# on the release page.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The version in VERSION, such as 0.3.0 or 0.3.0-beta.1
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  draft:
+    name: Draft
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION_INPUT: ${{ inputs.version }}
+      BRANCH: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Check the version
+        run: |
+          fail() { echo "::error::$1"; exit 1; }
+          [[ "$VERSION_INPUT" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] ||
+              fail "$VERSION_INPUT is not a version such as 0.3.0 or 0.3.0-beta.1"
+          case "$BRANCH" in
+              master)
+                  [[ "$VERSION_INPUT" =~ ^[0-9]+\.[0-9]+\.0(-|$) ]] ||
+                      fail "a patch comes from release/v$VERSION_INPUT, not from master"
+                  ;;
+              release/v*)
+                  [[ "$BRANCH" == "release/v$VERSION_INPUT" ]] ||
+                      fail "$BRANCH releases ${BRANCH#release/v}, not $VERSION_INPUT"
+                  ;;
+              *) fail "a release comes from master or release/vX.Y.Z, not from $BRANCH" ;;
+          esac
+          [[ "$(cat VERSION)" == "$VERSION_INPUT" ]] ||
+              fail "VERSION on this branch is $(cat VERSION), not $VERSION_INPUT"
+          ! git rev-parse -q --verify "refs/tags/v$VERSION_INPUT" >/dev/null ||
+              fail "the tag v$VERSION_INPUT exists already"
+          ! gh release view "v$VERSION_INPUT" >/dev/null 2>&1 ||
+              fail "a release v$VERSION_INPUT exists already"
+
+      - name: Make the draft
+        run: |
+          .github/scripts/release-notes.sh "$VERSION_INPUT" >notes.md
+          prerelease=()
+          [[ "$VERSION_INPUT" != *-* ]] || prerelease=(--prerelease)
+          gh release create "v$VERSION_INPUT" --draft "${prerelease[@]}" \
+              --target "$(git rev-parse HEAD)" --title "v$VERSION_INPUT" --notes-file notes.md

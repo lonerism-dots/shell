@@ -1,0 +1,52 @@
+name: Check formatting
+
+on:
+  push:
+    branches: [master, "release/**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    name: Detect changes
+    uses: ./.github/workflows/changes.yml
+    permissions:
+      contents: read
+      pull-requests: read
+
+  format:
+    name: C++ and QML
+    needs: changes
+    if: needs.changes.outputs.format == 'true'
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Install the tools
+        run: pacman -Syu --noconfirm --needed git clang qt6-declarative diffutils
+
+      - uses: actions/checkout@v7
+
+      # Checkout marks the workspace safe only in its own temporary git config,
+      # and git in a container refuses a repository another user owns.
+      - name: Trust the workspace
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: C++ and QML
+        run: tests/check-format.sh
+
+  format-check:
+    name: Format check
+    if: always()
+    needs: [changes, format]
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - uses: $/.github/actions/verify-checks
+        with:
+          needs: ${{ toJSON(needs) }}
+          checks: '{"format": "format"}'

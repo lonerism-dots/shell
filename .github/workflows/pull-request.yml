@@ -1,0 +1,37 @@
+name: Check pull request
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  title:
+    name: Title
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+
+      # The script comes from the base branch, so a pull request that edits it
+      # is still checked by the base version; this workflow comes from the
+      # pull request, so an edit to it shows only in review. The types and
+      # scopes come from the pull request, so it can use a scope it adds.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          sparse-checkout: .github/scripts
+
+      # The title becomes the subject of the commit the pull request is squashed
+      # into.
+      - name: Pull request title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          cp base/.github/scripts/check-subject.sh .github/scripts/check-subject.sh
+          .github/scripts/check-subject.sh "$TITLE"

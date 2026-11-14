@@ -1,0 +1,84 @@
+name: Build
+
+on:
+  push:
+    branches: [master, "release/**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    name: Detect changes
+    uses: ./.github/workflows/changes.yml
+    permissions:
+      contents: read
+      pull-requests: read
+
+  backend:
+    name: Backend (Release)
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Install the packages
+        run: pacman -Syu --noconfirm --needed base-devel cmake ninja qt6-base qt6-declarative tomlplusplus harfbuzz
+
+      - uses: actions/checkout@v7
+
+      - name: Build the backend in Release
+        run: tools/build-backend.sh release
+
+  package-nix:
+    name: Package (Nix)
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31.11.5
+
+      - name: Check the flake
+        run: nix flake check
+
+      - name: Build the package
+        run: nix build -L
+
+  shaders:
+    name: Shaders
+    needs: changes
+    if: needs.changes.outputs.shaders == 'true'
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Install the tools
+        run: pacman -Syu --noconfirm --needed qt6-shadertools diffutils
+
+      - uses: actions/checkout@v7
+
+      - name: Shaders match their sources
+        run: tests/check-shaders.sh
+
+  build-check:
+    name: Build check
+    if: always()
+    needs: [changes, backend, package-nix, shaders]
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - uses: $/.github/actions/verify-checks
+        with:
+          needs: ${{ toJSON(needs) }}
+          checks: '{"backend": "build", "package-nix": "build", "shaders": "shaders"}'

@@ -1,0 +1,13 @@
+bar       the bar and its items
+frame     the frame around the screen
+core      the windows and layers on each screen
+surface   the single surface of the shell's interface
+panel     the panels of the surface
+popup     the popups of the surface
+look      the shared visual language of the shell
+default   the defaults the user's configs override
+config    the initial user configs for other programs
+services  what the shell takes from the system
+backend   the C++ backend
+shaders   the shaders
+nix       the Nix flake

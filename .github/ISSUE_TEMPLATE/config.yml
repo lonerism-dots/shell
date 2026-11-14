@@ -1,0 +1,7 @@
+blank_issues_enabled: false
+# #TODO: Add a link to the repository's Discussions for questions once they
+# are enabled.
+contact_links:
+  - name: A problem with Hyprland itself
+    url: https://github.com/hyprwm/Hyprland/discussions
+    about: Hyprland handles its reports in its own discussions.
