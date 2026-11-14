@@ -45,23 +45,23 @@ QVariant fromNode(const toml::node &node)
 {
     switch (node.type()) {
     case toml::node_type::table:
-        return fromTable(*node.as_table());
+        return fromTable(node.ref<toml::table>());
     case toml::node_type::array:
-        return fromArray(*node.as_array());
+        return fromArray(node.ref<toml::array>());
     case toml::node_type::string:
-        return fromStdString(node.as_string()->get());
+        return fromStdString(node.ref<std::string>());
     case toml::node_type::integer:
-        return qint64(node.as_integer()->get());
+        return qint64(node.ref<int64_t>());
     case toml::node_type::floating_point:
-        return node.as_floating_point()->get();
+        return node.ref<double>();
     case toml::node_type::boolean:
-        return node.as_boolean()->get();
+        return node.ref<bool>();
     case toml::node_type::date:
-        return written(node.as_date()->get());
+        return written(node.ref<toml::date>());
     case toml::node_type::time:
-        return written(node.as_time()->get());
+        return written(node.ref<toml::time>());
     case toml::node_type::date_time:
-        return written(node.as_date_time()->get());
+        return written(node.ref<toml::date_time>());
     default:
         return { };
     }

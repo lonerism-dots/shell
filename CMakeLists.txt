@@ -14,6 +14,14 @@ find_package(tomlplusplus 3.0 REQUIRED)
 find_package(harfbuzz REQUIRED)
 qt_standard_project_setup(REQUIRES 6.7)
 
+add_compile_options(
+    -Wall -Wextra -Wpedantic -Wshadow -Wconversion
+    -Wold-style-cast -Wnull-dereference -Wdouble-promotion
+    -Wformat=2 -Wfloat-equal -Woverloaded-virtual
+    -Wsign-conversion -Wredundant-decls -Wswitch
+    -Wunreachable-code
+)
+
 # --- BACKEND MODULE ---
 
 # The C++ types the services import with `import Lonerism`, built as one plugin
