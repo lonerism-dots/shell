@@ -37,9 +37,11 @@ compare() {
 
 cd "$repo"
 while IFS= read -r -d '' file; do
+    [[ -f "$file" ]] || continue
     compare "$file" clang-format "$file"
 done < <(git ls-files -z --cached --others --exclude-standard -- '*.cpp' '*.h')
 while IFS= read -r -d '' file; do
+    [[ -f "$file" ]] || continue
     compare "$file" "$qmlformat" "$file"
 done < <(git ls-files -z --cached --others --exclude-standard -- '*.qml')
 
