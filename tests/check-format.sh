@@ -5,12 +5,10 @@
 set -euo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-failures=0
+# shellcheck source-path=SCRIPTDIR source=lib.sh
+source "$repo/tests/lib.sh"
 
-if [[ $# -ne 0 ]]; then
-    echo "usage: check-format.sh" >&2
-    exit 2
-fi
+no_arguments "$@"
 
 # qmlformat of Qt 6. Arch's qt5-declarative puts its own qmlformat on PATH.
 qmlformat=''
@@ -33,8 +31,7 @@ compare() {
     local file="$1"
     shift
     if ! diff -u --label "$file" --label "$file (formatted)" "$file" <("$@") >&2; then
-        echo "FAIL: $file is not formatted" >&2
-        failures=$((failures + 1))
+        fail "$file is not formatted"
     fi
 }
 
@@ -46,8 +43,4 @@ while IFS= read -r -d '' file; do
     compare "$file" "$qmlformat" "$file"
 done < <(git ls-files -z --cached --others --exclude-standard -- '*.qml')
 
-if ((failures > 0)); then
-    echo "$failures files are not formatted" >&2
-    exit 1
-fi
-echo "check-format: passed"
+finish

@@ -4,24 +4,15 @@
 set -euo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-failures=0
+# shellcheck source-path=SCRIPTDIR source=lib.sh
+source "$repo/tests/lib.sh"
 
-fail() {
-    echo "FAIL: $1" >&2
-    failures=$((failures + 1))
-}
+no_arguments "$@"
 
-scratch="$(mktemp -d)"
+use_scratch
 shell="$scratch/shell"
 log="$scratch/log"
 themes="$scratch/xdg/lonerism/themes"
-pid=""
-
-cleanup() {
-    [[ -n "$pid" ]] && kill "$pid" 2>/dev/null
-    rm -rf "$scratch"
-}
-trap cleanup EXIT
 
 mkdir -p "$shell/services" "$shell/assets" "$themes"
 cp "$repo/tests/services/theme/shell.qml" "$shell/shell.qml"
@@ -77,6 +68,7 @@ expect_no_log() {
 XDG_CONFIG_HOME="$scratch/xdg" QML2_IMPORT_PATH="$repo/bin/qml" QT_QPA_PLATFORM=offscreen \
     qs -p "$shell/shell.qml" --no-color >"$log" 2>&1 &
 pid=$!
+started+=("$pid")
 sleep 1
 
 expect_state 'state flexoki-dark dark' "the default theme"
@@ -217,16 +209,14 @@ for shipped in "$repo"/default/lonerism/themes/*/; do
 done
 expect_no_log "$scratch/default/lonerism/themes" "the shipped themes"
 
-kill "$pid"
-wait "$pid" 2>/dev/null || true
-pid=""
+stop "$pid"
 
 # A named theme that is broken from the start leaves the fallback.
 theme broken '"nothing"'
 use broken
 XDG_CONFIG_HOME="$scratch/xdg" QML2_IMPORT_PATH="$repo/bin/qml" QT_QPA_PLATFORM=offscreen \
     qs -p "$shell/shell.qml" --no-color >"$log" 2>&1 &
-pid=$!
+started+=("$!")
 sleep 1
 expect_state 'state flexoki-dark dark' "a broken theme at the start"
 expect_log 'No tone named nothing in the palette.' "a broken theme at the start"
@@ -234,9 +224,4 @@ expect_no_log 'inding loop' "a broken theme at the start"
 count="$(grep -c 'qml: theme: .*No tone named nothing' "$log" || true)"
 [[ "$count" -eq 1 ]] || fail "a broken theme at the start: $count reports of its one role without a tone"
 
-if [[ "$failures" -gt 0 ]]; then
-    echo "--- log" >&2
-    cut -c1-200 "$log" >&2
-    exit 1
-fi
-echo "check-theme: passed"
+finish

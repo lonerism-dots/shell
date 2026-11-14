@@ -5,12 +5,10 @@
 set -euo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-failures=0
+# shellcheck source-path=SCRIPTDIR source=lib.sh
+source "$repo/tests/lib.sh"
 
-fail() {
-    echo "FAIL: $1" >&2
-    failures=$((failures + 1))
-}
+no_arguments "$@"
 
 # --- KEYS ---
 
@@ -35,17 +33,10 @@ fi
 
 # --- BEHAVIOUR ---
 
-scratch="$(mktemp -d)"
+use_scratch
 shell="$scratch/shell"
 log="$scratch/log"
 person="$scratch/xdg/lonerism"
-pid=""
-
-cleanup() {
-    [[ -n "$pid" ]] && kill "$pid" 2>/dev/null
-    rm -rf "$scratch"
-}
-trap cleanup EXIT
 
 mkdir -p "$shell/services" "$shell/assets" "$scratch/default/lonerism" "$scratch/xdg"
 cp "$repo/tests/services/config/shell.qml" "$shell/shell.qml"
@@ -82,7 +73,7 @@ expect_count() {
 
 XDG_CONFIG_HOME="$scratch/xdg" QML2_IMPORT_PATH="$repo/bin/qml" QT_QPA_PLATFORM=offscreen \
     qs -p "$shell/shell.qml" --no-color >"$log" 2>&1 &
-pid=$!
+started+=("$!")
 sleep 1
 
 expect_value frame.width 6 "no directory"
@@ -166,9 +157,4 @@ expect_value frame.width 6 "a file removed"
 expect_log "notification config: Config error" "a notification"
 expect_count "inding loop" 0 "binding loops"
 
-if [[ "$failures" -gt 0 ]]; then
-    echo "--- log" >&2
-    cat "$log" >&2
-    exit 1
-fi
-echo "check-config: passed"
+finish
