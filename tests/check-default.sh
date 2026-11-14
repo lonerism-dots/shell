@@ -41,7 +41,7 @@ expect_no_log 'qml: theme: ' "the default theme"
 expect_no_log 'qml: config: ' "the default theme"
 
 mkdir -p "$person"
-sleep 0.3
+sleep "$settle_seconds"
 for shipped in "$repo"/default/lonerism/themes/*/; do
     id="$(basename "$shipped")"
     save "$(printf '[appearance]\ntheme = "%s"' "$id")"

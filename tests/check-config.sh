@@ -21,13 +21,12 @@ expect_count "qml: config: " 0 "no directory"
 [[ ! -e "$person" ]] || fail "no directory: the shell created it"
 
 mkdir -p "$person"
-sleep 0.3
+sleep "$settle_seconds"
 save 'frame = { width = 8 }'
 expect_value frame.width 8 "a file appearing with its directory"
 
 printf '[frame]\nwidth = 9\n' >"$scratch/next"
 mv "$scratch/next" "$person/config.toml"
-sleep 0.3
 expect_value frame.width 9 "an atomic replace"
 save '[frame]
 width = 7'
@@ -37,21 +36,20 @@ save '[frame]
 width = "wide"
 [bar]
 clockSeconds = true'
-expect_value frame.width 7 "an invalid key beside a valid one"
 expect_value bar.clockSeconds true "an invalid key beside a valid one"
 expect_log "error on line 2: frame.width" "an invalid key beside a valid one"
+expect_value frame.width 7 "an invalid key beside a valid one"
 
 touch "$person/another"
-sleep 0.3
 expect_count "qml: config: Your config has an error on line 2: frame.width" 1 "another entry of the directory"
 
 save '[frame]
 width = 8'
+expect_value frame.width 8 "a save through a backup"
 before="$(run_log | grep -c "value frame.width" || true)"
 mv "$person/config.toml" "$person/config.toml~"
 printf '[frame]\nwidth = 9\n' >"$person/config.toml"
 rm "$person/config.toml~"
-sleep 0.3
 expect_value frame.width 9 "a save through a backup"
 [[ "$(run_log | grep -c "value frame.width" || true)" -eq $((before + 1)) ]] || fail "a save through a backup: the value passed through another"
 
@@ -91,7 +89,6 @@ ipc setTypo
 expect_log "bar.clockDate is read with an unknown rule: mn" "an unknown rule"
 
 rm "$person/config.toml"
-sleep 0.3
 expect_value frame.width 6 "a file removed"
 
 expect_log "notification config: Config error" "a notification"
@@ -117,7 +114,6 @@ theme() {
     mkdir -p "$themes/$1"
     manifest "$1" >"$themes/$1/manifest.json"
     colors "$2" >"$themes/$1/colors.toml"
-    sleep 0.3
 }
 
 use() {
@@ -143,73 +139,60 @@ expect_state 'state mine dark' "a named theme of the user"
 expect_state '"surface":"#ffffff"' "tones in lower case"
 
 colors '{ tone = "black", alpha = 0.5 }' >"$themes/mine/colors.toml"
-sleep 0.3
 expect_state '"surface":"#80100f0f"' "an edit with an alpha"
 
 printf 'garbage' >"$themes/mine/colors.toml"
-sleep 0.3
 expect_log 'qml: theme: The theme colors' "colors that do not parse"
 expect_state 'state mine dark' "colors that do not parse"
 expect_state '"surface":"#80100f0f"' "colors that do not parse"
 
 colors '{ tone = "black", alpha = 5 }' >"$themes/mine/colors.toml"
-sleep 0.3
 expect_log 'Expected an alpha from 0 to 1.' "an alpha out of range"
 expect_state '"surface":"#80100f0f"' "an alpha out of range"
 
 colors '"nothing"' >"$themes/mine/colors.toml"
-sleep 0.3
 expect_log 'No tone named nothing in the palette.' "a role without its tone"
 expect_state '"surface":"#80100f0f"' "a role without its tone"
 
 colors '"black"' | sed 's/^black = .*/black = "red"/' >"$themes/mine/colors.toml"
-sleep 0.3
 expect_log 'Expected a tone as #rrggbb.' "a tone that is no color"
 expect_state '"surface":"#80100f0f"' "a tone that is no color"
 
 colors '"black"' | grep -v '^accent = ' >"$themes/mine/colors.toml"
-sleep 0.3
 expect_log 'do not give the role roles.accent' "a missing role"
 expect_state '"surface":"#80100f0f"' "a missing role"
 
 colors '"black"' >"$themes/mine/colors.toml"
 printf 'extra = "white"\n' >>"$themes/mine/colors.toml"
-sleep 0.3
 expect_log 'unknown role on line' "an unknown role"
 expect_state '"surface":"#100f0f"' "an unknown role still applies"
 
 printf '{ "name": "mine", "version": "1.0.0" }\n' >"$themes/mine/manifest.json"
-sleep 0.3
 expect_log 'it needs a scheme, light or dark' "a manifest without a scheme"
 expect_state 'state mine dark' "a manifest without a scheme"
 
 printf '{ "name": "mine", "version": "1.0.0", "scheme": "dark", "schemaVersion": 1, "author": 1 }\n' >"$themes/mine/manifest.json"
-sleep 0.3
 expect_log 'its author must be text' "an author that is not text"
 
 printf '{ "name": "mine", "version": "1.0.0", "scheme": "dark", "schemaVersion": 1, "author": "Someone" }\n' >"$themes/mine/manifest.json"
-sleep 0.3
 expect_log '"author":"Someone","description":""' "an author without a description"
 
 printf '{\n  "name": \n}\n' >"$themes/mine/manifest.json"
-sleep 0.3
 expect_log 'cannot be used: line 3' "a manifest that does not parse"
 manifest mine >"$themes/mine/manifest.json"
-sleep 0.3
+sleep "$settle_seconds"
 
 mkdir -p "$themes/other"
 printf '{ "name": "other" }\n' >"$themes/other/manifest.json"
-sleep 0.3
 expect_log 'other/manifest.json cannot be used: it needs a version. The theme is left out' "an invalid theme nobody asked for"
 expect_no_log 'other/manifest.json cannot be used: it needs a version. The theme in force' "an invalid theme nobody asked for"
 rm -rf "$themes/other"
-sleep 0.3
+sleep "$settle_seconds"
 
 theme flexoki-light '"black"'
 use flexoki-light
 expect_state 'state flexoki-light dark' "a user's theme hiding a shipped one"
 rm -rf "$themes/flexoki-light"
-sleep 0.3
 expect_state 'state flexoki-light light' "a shipped theme coming back"
 
 use missing
@@ -217,33 +200,30 @@ expect_log 'appearance.theme. You can write only the name of an installed theme'
 expect_state 'state flexoki-light light' "a theme that does not exist keeps the last valid one"
 
 touch "$themes/another"
-sleep 0.3
 expect_no_log 'inding loop' "binding loops"
 expect_log 'notification theme: Theme error' "a notification"
 
-printf '[appearance]\ntheme = "flexoki-dark"\ncolorStyle = "accent"\n' >"$person/config.toml"
-sleep 0.3
+save "$(printf '[appearance]\ntheme = "flexoki-dark"\ncolorStyle = "accent"')"
 expect_state 'active=#da702c' "the accent color style"
-printf '[appearance]\ntheme = "flexoki-dark"\ncolorStyle = "neutral"\n' >"$person/config.toml"
-sleep 0.3
+save "$(printf '[appearance]\ntheme = "flexoki-dark"\ncolorStyle = "neutral"')"
 expect_state 'active=#cecdc3' "the neutral color style"
 
 printf '{ "name": "mine", "version": "1.0.0", "scheme": "dark", "schemaVersion": 2 }\n' >"$themes/mine/manifest.json"
 use mine
 expect_log 'it needs a newer Lonerism' "a theme of a newer schema"
 printf '{ "name": "mine", "version": "1.0.0", "scheme": "dark", "schemaVersion": "x" }\n' >"$themes/mine/manifest.json"
-sleep 0.3
 expect_log 'it needs a schemaVersion, a whole number' "a schema that is no number"
 printf '{ "name": "mine", "version": "1.0.0", "scheme": "dark" }\n' >"$themes/mine/manifest.json"
-sleep 0.3
+sleep "$settle_seconds"
 expect_log 'it needs a schemaVersion, a whole number' "a theme without a schema"
 manifest mine >"$themes/mine/manifest.json"
-sleep 0.3
+sleep "$settle_seconds"
 
 contrast standard
 expect_state 'primary=#cecdc3 secondary=#878580' "standard contrast"
 expect_state 'surface=#f2100f0f' "standard contrast"
 contrast auto
+sleep "$settle_seconds"
 expect_state 'secondary=#878580' "auto contrast without a request of the system"
 contrast more
 expect_state 'primary=#cecdc3 secondary=#cecdc3 tertiary=#b3cecdc3' "more contrast"

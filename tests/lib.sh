@@ -3,6 +3,10 @@
 # it inherits.
 
 failures=0
+# The longest a check waits for something to happen, in seconds: the default of
+# QSignalSpy::wait, which tests/backend waits with.
+wait_seconds=5
+poll_seconds=0.05
 scratch=""
 # The log the check reads, printed when it fails.
 log=""
@@ -20,6 +24,14 @@ no_arguments() {
         echo "usage: tests/$(basename "$0")" >&2
         exit 2
     fi
+}
+
+wait_for() {
+    local deadline=$((${EPOCHREALTIME//[!0-9]/} + wait_seconds * 1000000))
+    until "$@"; do
+        ((${EPOCHREALTIME//[!0-9]/} < deadline)) || return 1
+        sleep "$poll_seconds"
+    done
 }
 
 # Makes the directory in `scratch`, removed on exit after the processes stop.
