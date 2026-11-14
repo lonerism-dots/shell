@@ -18,7 +18,7 @@ known="$(awk '
     /^\[.*\]$/ { section = substr($0, 2, length($0) - 2); next }
     /^[A-Za-z]/ { print section "." $1 }
 ' "$repo/default/lonerism/config.toml" | sort)"
-read_keys="$(grep -rhoE 'Config\.value\("[^"]+"' "$repo/shell" --include='*.qml' | sed -E 's/.*"([^"]+)"/\1/' | sort)"
+read_keys="$(grep -rhoE 'Config\.value\("[^"]+"' "$repo/shell" --include='*.qml' --include='*.js' | sed -E 's/.*"([^"]+)"/\1/' | sort)"
 
 while IFS= read -r key; do
     fail "$key is read in more than one place"
@@ -29,7 +29,7 @@ done < <(comm -23 <(printf '%s\n' "$known") <(uniq <<<"$read_keys"))
 while IFS= read -r key; do
     [[ -n "$key" ]] && fail "$key is read and not in default/lonerism/config.toml"
 done < <(comm -13 <(printf '%s\n' "$known") <(uniq <<<"$read_keys"))
-if grep -rnE 'Config\.value\([^"]' "$repo/shell" --include='*.qml' >&2; then
+if grep -rnE 'Config\.value\([^"]' "$repo/shell" --include='*.qml' --include='*.js' >&2; then
     fail "a key is not written out"
 fi
 
