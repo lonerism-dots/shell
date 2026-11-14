@@ -44,9 +44,9 @@
             "problemMatcher": []
         },
         {
-            "label": "Check the themes",
+            "label": "Check the defaults",
             "type": "shell",
-            "command": "${workspaceFolder}/tests/check-theme.sh",
+            "command": "${workspaceFolder}/tests/check-default.sh",
             "problemMatcher": []
         },
         {

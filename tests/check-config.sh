@@ -1,80 +1,20 @@
 #!/usr/bin/env bash
-# Checks the config: that each key of default/lonerism/config.toml is read in
-# exactly one place, then the real Config and Reporter, under qs without a
-# window, against a user's file changing. Needs the build.
+# Checks how the real Config, Reporter and Theme, under qs without a window,
+# take the user's files in XDG_CONFIG_HOME changing: config.toml, then themes.
+# Needs the build.
 set -euo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-# shellcheck source-path=SCRIPTDIR source=lib.sh
-source "$repo/tests/lib.sh"
+# shellcheck source-path=SCRIPTDIR source=services/lib.sh
+source "$repo/tests/services/lib.sh"
 
 no_arguments "$@"
 
-# --- KEYS ---
+prepare_shell
 
-known="$(awk '
-    /^\[.*\]$/ { section = substr($0, 2, length($0) - 2); next }
-    /^[A-Za-z]/ { print section "." $1 }
-' "$repo/default/lonerism/config.toml" | sort)"
-read_keys="$(grep -rhoE 'Config\.value\("[^"]+"' "$repo/shell" --include='*.qml' --include='*.js' | sed -E 's/.*"([^"]+)"/\1/' | sort)"
+# --- CONFIG FILE ---
 
-while IFS= read -r key; do
-    fail "$key is read in more than one place"
-done < <(uniq -d <<<"$read_keys")
-while IFS= read -r key; do
-    [[ -n "$key" ]] && fail "$key is in default/lonerism/config.toml and read nowhere"
-done < <(comm -23 <(printf '%s\n' "$known") <(uniq <<<"$read_keys"))
-while IFS= read -r key; do
-    [[ -n "$key" ]] && fail "$key is read and not in default/lonerism/config.toml"
-done < <(comm -13 <(printf '%s\n' "$known") <(uniq <<<"$read_keys"))
-if grep -rnE 'Config\.value\([^"]' "$repo/shell" --include='*.qml' --include='*.js' >&2; then
-    fail "a key is not written out"
-fi
-
-# --- BEHAVIOUR ---
-
-use_scratch
-shell="$scratch/shell"
-log="$scratch/log"
-person="$scratch/xdg/lonerism"
-
-mkdir -p "$shell/services" "$shell/assets" "$scratch/default/lonerism" "$scratch/xdg"
-cp "$repo/tests/services/config/shell.qml" "$shell/shell.qml"
-cp "$repo/shell/services/Config.qml" "$repo/shell/services/Reporter.qml" \
-    "$repo/tests/services/config/services/Notifications.qml" "$shell/services/"
-cp "$repo/shell/assets/messages.json" "$shell/assets/"
-cp "$repo/default/lonerism/config.toml" "$scratch/default/lonerism/"
-
-ipc() {
-    QT_QPA_PLATFORM=offscreen qs ipc -p "$shell/shell.qml" call rig "$@" >/dev/null
-    sleep 0.3
-}
-
-save() {
-    printf '%s\n' "$1" >"$person/config.toml"
-    sleep 0.3
-}
-
-expect_value() {
-    local actual
-    actual="$(grep -oE "value $1 .*" "$log" | tail -n 1 | cut -d' ' -f3-)"
-    [[ "$actual" == "$2" ]] || fail "$3: $1 is '$actual', expected '$2'"
-}
-
-expect_log() {
-    grep -qF "$1" "$log" || fail "$2: no '$1' in the log"
-}
-
-expect_count() {
-    local count
-    count="$(grep -cF "$1" "$log" || true)"
-    [[ "$count" -eq "$2" ]] || fail "$3: '$1' is in the log $count times, expected $2"
-}
-
-XDG_CONFIG_HOME="$scratch/xdg" QML2_IMPORT_PATH="$repo/bin/qml" QT_QPA_PLATFORM=offscreen \
-    qs -p "$shell/shell.qml" --no-color >"$log" 2>&1 &
-started+=("$!")
-sleep 1
+start_shell
 
 expect_value frame.width 6 "no directory"
 expect_count "qml: config: " 0 "no directory"
@@ -107,13 +47,13 @@ expect_count "qml: config: Your config has an error on line 2: frame.width" 1 "a
 
 save '[frame]
 width = 8'
-before="$(grep -c "value frame.width" "$log" || true)"
+before="$(run_log | grep -c "value frame.width" || true)"
 mv "$person/config.toml" "$person/config.toml~"
 printf '[frame]\nwidth = 9\n' >"$person/config.toml"
 rm "$person/config.toml~"
 sleep 0.3
 expect_value frame.width 9 "a save through a backup"
-[[ "$(grep -c "value frame.width" "$log" || true)" -eq $((before + 1)) ]] || fail "a save through a backup: the value passed through another"
+[[ "$(run_log | grep -c "value frame.width" || true)" -eq $((before + 1)) ]] || fail "a save through a backup: the value passed through another"
 
 save '[surface]
 opacity = 5'
@@ -156,5 +96,172 @@ expect_value frame.width 6 "a file removed"
 
 expect_log "notification config: Config error" "a notification"
 expect_count "inding loop" 0 "binding loops"
+
+# --- THEMES ---
+
+# The roles every theme gives, with `surface` as asked.
+colors() {
+    printf '[palette]\nblack = "#100f0f"\nwhite = "#FFFFFF"\n\n[roles]\nsurface = %s\n' "$1"
+    for role in contentPrimary contentSecondary contentTertiary backdropHover backdropPress \
+        backdropActive accent accentContent critical criticalContent; do
+        printf '%s = "white"\n' "$role"
+    done
+}
+
+manifest() {
+    printf '{ "name": "%s", "version": "1.0.0", "scheme": "dark", "schemaVersion": 1 }\n' "$1"
+}
+
+# A user's theme.
+theme() {
+    mkdir -p "$themes/$1"
+    manifest "$1" >"$themes/$1/manifest.json"
+    colors "$2" >"$themes/$1/colors.toml"
+    sleep 0.3
+}
+
+use() {
+    save "$(printf '[appearance]\ntheme = "%s"' "$1")"
+}
+
+contrast() {
+    save "$(printf '[appearance]\ntheme = "flexoki-dark"\n[accessibility]\ncontrast = "%s"' "$1")"
+}
+
+stop_shell
+themes="$person/themes"
+mkdir -p "$themes"
+start_shell
+
+use flexoki-light
+expect_state 'state flexoki-light light' "a named theme"
+
+theme mine '"white"'
+expect_log '"id":"mine"' "a theme that appears"
+use mine
+expect_state 'state mine dark' "a named theme of the user"
+expect_state '"surface":"#ffffff"' "tones in lower case"
+
+colors '{ tone = "black", alpha = 0.5 }' >"$themes/mine/colors.toml"
+sleep 0.3
+expect_state '"surface":"#80100f0f"' "an edit with an alpha"
+
+printf 'garbage' >"$themes/mine/colors.toml"
+sleep 0.3
+expect_log 'qml: theme: The theme colors' "colors that do not parse"
+expect_state 'state mine dark' "colors that do not parse"
+expect_state '"surface":"#80100f0f"' "colors that do not parse"
+
+colors '{ tone = "black", alpha = 5 }' >"$themes/mine/colors.toml"
+sleep 0.3
+expect_log 'Expected an alpha from 0 to 1.' "an alpha out of range"
+expect_state '"surface":"#80100f0f"' "an alpha out of range"
+
+colors '"nothing"' >"$themes/mine/colors.toml"
+sleep 0.3
+expect_log 'No tone named nothing in the palette.' "a role without its tone"
+expect_state '"surface":"#80100f0f"' "a role without its tone"
+
+colors '"black"' | sed 's/^black = .*/black = "red"/' >"$themes/mine/colors.toml"
+sleep 0.3
+expect_log 'Expected a tone as #rrggbb.' "a tone that is no color"
+expect_state '"surface":"#80100f0f"' "a tone that is no color"
+
+colors '"black"' | grep -v '^accent = ' >"$themes/mine/colors.toml"
+sleep 0.3
+expect_log 'do not give the role roles.accent' "a missing role"
+expect_state '"surface":"#80100f0f"' "a missing role"
+
+colors '"black"' >"$themes/mine/colors.toml"
+printf 'extra = "white"\n' >>"$themes/mine/colors.toml"
+sleep 0.3
+expect_log 'unknown role on line' "an unknown role"
+expect_state '"surface":"#100f0f"' "an unknown role still applies"
+
+printf '{ "name": "mine", "version": "1.0.0" }\n' >"$themes/mine/manifest.json"
+sleep 0.3
+expect_log 'it needs a scheme, light or dark' "a manifest without a scheme"
+expect_state 'state mine dark' "a manifest without a scheme"
+
+printf '{ "name": "mine", "version": "1.0.0", "scheme": "dark", "schemaVersion": 1, "author": 1 }\n' >"$themes/mine/manifest.json"
+sleep 0.3
+expect_log 'its author must be text' "an author that is not text"
+
+printf '{ "name": "mine", "version": "1.0.0", "scheme": "dark", "schemaVersion": 1, "author": "Someone" }\n' >"$themes/mine/manifest.json"
+sleep 0.3
+expect_log '"author":"Someone","description":""' "an author without a description"
+
+printf '{\n  "name": \n}\n' >"$themes/mine/manifest.json"
+sleep 0.3
+expect_log 'cannot be used: line 3' "a manifest that does not parse"
+manifest mine >"$themes/mine/manifest.json"
+sleep 0.3
+
+mkdir -p "$themes/other"
+printf '{ "name": "other" }\n' >"$themes/other/manifest.json"
+sleep 0.3
+expect_log 'other/manifest.json cannot be used: it needs a version. The theme is left out' "an invalid theme nobody asked for"
+expect_no_log 'other/manifest.json cannot be used: it needs a version. The theme in force' "an invalid theme nobody asked for"
+rm -rf "$themes/other"
+sleep 0.3
+
+theme flexoki-light '"black"'
+use flexoki-light
+expect_state 'state flexoki-light dark' "a user's theme hiding a shipped one"
+rm -rf "$themes/flexoki-light"
+sleep 0.3
+expect_state 'state flexoki-light light' "a shipped theme coming back"
+
+use missing
+expect_log 'appearance.theme. You can write only the name of an installed theme' "a theme that does not exist"
+expect_state 'state flexoki-light light' "a theme that does not exist keeps the last valid one"
+
+touch "$themes/another"
+sleep 0.3
+expect_no_log 'inding loop' "binding loops"
+expect_log 'notification theme: Theme error' "a notification"
+
+printf '[appearance]\ntheme = "flexoki-dark"\ncolorStyle = "accent"\n' >"$person/config.toml"
+sleep 0.3
+expect_state 'active=#da702c' "the accent color style"
+printf '[appearance]\ntheme = "flexoki-dark"\ncolorStyle = "neutral"\n' >"$person/config.toml"
+sleep 0.3
+expect_state 'active=#cecdc3' "the neutral color style"
+
+printf '{ "name": "mine", "version": "1.0.0", "scheme": "dark", "schemaVersion": 2 }\n' >"$themes/mine/manifest.json"
+use mine
+expect_log 'it needs a newer Lonerism' "a theme of a newer schema"
+printf '{ "name": "mine", "version": "1.0.0", "scheme": "dark", "schemaVersion": "x" }\n' >"$themes/mine/manifest.json"
+sleep 0.3
+expect_log 'it needs a schemaVersion, a whole number' "a schema that is no number"
+printf '{ "name": "mine", "version": "1.0.0", "scheme": "dark" }\n' >"$themes/mine/manifest.json"
+sleep 0.3
+expect_log 'it needs a schemaVersion, a whole number' "a theme without a schema"
+manifest mine >"$themes/mine/manifest.json"
+sleep 0.3
+
+contrast standard
+expect_state 'primary=#cecdc3 secondary=#878580' "standard contrast"
+expect_state 'surface=#f2100f0f' "standard contrast"
+contrast auto
+expect_state 'secondary=#878580' "auto contrast without a request of the system"
+contrast more
+expect_state 'primary=#cecdc3 secondary=#cecdc3 tertiary=#b3cecdc3' "more contrast"
+expect_state 'surface=#f2100f0f' "more contrast"
+contrast most
+expect_state 'active=#ffffff primary=#ffffff secondary=#ffffff tertiary=#b3ffffff' "most contrast"
+expect_state 'surface=#100f0f ' "most contrast"
+
+stop_shell
+
+# A named theme that is broken from the start leaves the fallback.
+theme broken '"nothing"'
+use broken
+start_shell
+expect_state 'state flexoki-dark dark' "a broken theme at the start"
+expect_log 'No tone named nothing in the palette.' "a broken theme at the start"
+expect_no_log 'inding loop' "a broken theme at the start"
+count="$(run_log | grep -c 'qml: theme: .*No tone named nothing' || true)"
+[[ "$count" -eq 1 ]] || fail "a broken theme at the start: $count reports of its one role without a tone"
 
 finish

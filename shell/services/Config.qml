@@ -35,7 +35,7 @@ Singleton {
     // and whatever `rules` read: `choices`, `whole`, `min`, `max`, `check`, a
     // function of the value, and `allowed`, words for the user saying what
     // `check` takes. Each key is read in one place, with its name written out:
-    // tests/check-config.sh looks for it.
+    // tests/check-default.sh looks for it.
     // This runs inside bindings, so it assigns no property: an assignment here
     // would evaluate them again.
     function value(key, rules = {}) {
