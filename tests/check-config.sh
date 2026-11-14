@@ -120,8 +120,40 @@ use() {
     save "$(printf '[appearance]\ntheme = "%s"' "$1")"
 }
 
+# A user's theme that gives each role a tone of its own, so the color style and
+# the contrast show which role they take.
+distinct() {
+    mkdir -p "$themes/distinct"
+    manifest distinct >"$themes/distinct/manifest.json"
+    cat >"$themes/distinct/colors.toml" <<'EOF'
+[roles]
+surface = { tone = "ink", alpha = 0.5 }
+contentPrimary = "first"
+contentSecondary = "second"
+contentTertiary = "third"
+backdropHover = "ink"
+backdropPress = "ink"
+backdropActive = "ink"
+accent = "mark"
+accentContent = "ink"
+critical = "first"
+criticalContent = "ink"
+
+[palette]
+ink = "#111111"
+first = "#aa0000"
+second = "#00aa00"
+third = "#0000aa"
+mark = "#aaaa00"
+EOF
+}
+
+style() {
+    save "$(printf '[appearance]\ntheme = "distinct"\ncolorStyle = "%s"' "$1")"
+}
+
 contrast() {
-    save "$(printf '[appearance]\ntheme = "flexoki-dark"\n[accessibility]\ncontrast = "%s"' "$1")"
+    save "$(printf '[appearance]\ntheme = "distinct"\n[accessibility]\ncontrast = "%s"' "$1")"
 }
 
 stop_shell
@@ -203,10 +235,11 @@ touch "$themes/another"
 expect_no_log 'inding loop' "binding loops"
 expect_log 'notification theme: Theme error' "a notification"
 
-save "$(printf '[appearance]\ntheme = "flexoki-dark"\ncolorStyle = "accent"')"
-expect_state 'active=#da702c' "the accent color style"
-save "$(printf '[appearance]\ntheme = "flexoki-dark"\ncolorStyle = "neutral"')"
-expect_state 'active=#cecdc3' "the neutral color style"
+distinct
+style accent
+expect_state 'state distinct dark active=#aaaa00' "the accent color style"
+style neutral
+expect_state 'active=#aa0000' "the neutral color style"
 
 printf '{ "name": "mine", "version": "1.0.0", "scheme": "dark", "schemaVersion": 2 }\n' >"$themes/mine/manifest.json"
 use mine
@@ -220,17 +253,17 @@ manifest mine >"$themes/mine/manifest.json"
 sleep "$settle_seconds"
 
 contrast standard
-expect_state 'primary=#cecdc3 secondary=#878580' "standard contrast"
-expect_state 'surface=#f2100f0f' "standard contrast"
+expect_state 'primary=#aa0000 secondary=#00aa00 tertiary=#0000aa' "standard contrast"
+expect_state 'surface=#80111111' "standard contrast"
 contrast auto
 sleep "$settle_seconds"
-expect_state 'secondary=#878580' "auto contrast without a request of the system"
+expect_state 'secondary=#00aa00' "auto contrast without a request of the system"
 contrast more
-expect_state 'primary=#cecdc3 secondary=#cecdc3 tertiary=#b3cecdc3' "more contrast"
-expect_state 'surface=#f2100f0f' "more contrast"
+expect_state 'primary=#aa0000 secondary=#aa0000 tertiary=#b3aa0000' "more contrast"
+expect_state 'surface=#f2111111' "more contrast"
 contrast most
 expect_state 'active=#ffffff primary=#ffffff secondary=#ffffff tertiary=#b3ffffff' "most contrast"
-expect_state 'surface=#100f0f ' "most contrast"
+expect_state 'surface=#111111 ' "most contrast"
 
 stop_shell
 
