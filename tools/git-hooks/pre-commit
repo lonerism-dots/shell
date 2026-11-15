@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+carries() {
+    ! git diff --cached --quiet -- "$@"
+}
+
+# The checks whose files the commit carries, by the filters of
+# .github/workflows/changes.yml.
+checks=()
+if carries '*.cpp' '*.h' '*.qml' .clang-format .qmlformat.ini tests/check-format.sh tests/lib.sh; then
+    checks+=(check-format.sh)
+fi
+if carries '*.sh' 'tools/git-hooks/*'; then
+    checks+=(check-scripts.sh)
+fi
+if carries 'shell/*.frag' 'shell/*.qsb' tools/build-shaders.sh tests/check-shaders.sh tests/lib.sh; then
+    checks+=(check-shaders.sh)
+fi
+if carries .github/workflows .github/actions tests/check-workflows.sh tests/lib.sh; then
+    checks+=(check-workflows.sh)
+fi
+((${#checks[@]} > 0)) || exit 0
+
+# The checks run on a copy of the tree the commit gets, which leaves out the
+# files added with --intent-to-add.
+git_dir="$(git rev-parse --absolute-git-dir)"
+scratch="$(mktemp -d)"
+trap 'rm -rf -- "$scratch"' EXIT
+index="$scratch/index"
+copy="$scratch/copy"
+GIT_INDEX_FILE="$index" git read-tree "$(git write-tree)"
+GIT_INDEX_FILE="$index" git checkout-index --all --prefix="$copy/"
+# actionlint reads the reusable workflows only when it finds a .git.
+echo "gitdir: $git_dir" >"$copy/.git"
+
+failed=0
+for check in "${checks[@]}"; do
+    if [[ ! -f "$copy/tests/$check" ]]; then
+        echo "pre-commit: tests/$check is not in the index" >&2
+        failed=1
+    elif ! GIT_DIR="$git_dir" GIT_WORK_TREE="$copy" GIT_INDEX_FILE="$index" \
+        bash "$copy/tests/$check" >/dev/null; then
+        failed=1
+    fi
+done
+exit "$failed"
