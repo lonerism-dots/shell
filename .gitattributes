@@ -5,3 +5,9 @@
 *.jpg binary
 *.ttf binary
 *.otf binary
+
+*.cpp diff=cpp
+*.h diff=cpp
+*.sh diff=bash
+tools/git-hooks/* diff=bash
+*.md diff=markdown
