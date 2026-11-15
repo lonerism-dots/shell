@@ -7,9 +7,14 @@
         "Error",
         "Hack"
     ],
-    "qt-qml.qmlls.additionalImportPaths": [
+    "qt-qml.qmlls.customArgs": [
+        "-b",
+        "${workspaceFolder}/.cache/qml-vfs",
+        "-I",
+        "${workspaceFolder}/.cache/qml-vfs",
+        "-I",
         "${workspaceFolder}/bin/qml",
-        "${workspaceFolder}/.cache/qml-vfs"
+        "--no-cmake-calls"
     ],
     "search.exclude": {
         "bin/": true,

@@ -7,6 +7,8 @@ shell_dir="$repo/shell"
 stubs_dir="$repo/tests/rigs/stubs"
 out_dir="$repo/.cache/qml-vfs"
 rigs=false
+# Each file of the tree and its source, as `<file><tab><source>`.
+resources=()
 
 if [[ "${1:-}" == "--rigs" ]]; then
     rigs=true
@@ -32,6 +34,18 @@ is_excluded() {
 
 holds_qml() {
     [[ -n "$(find "$1" -name '*.qml' -print -quit)" ]]
+}
+
+place() {
+    cp "$1" "$2"
+    resources+=("$2"$'\t'"$1")
+}
+
+escape_xml() {
+    local text="${1//&/&amp;}"
+    text="${text//</&lt;}"
+    text="${text//>/&gt;}"
+    printf '%s' "${text//\"/&quot;}"
 }
 
 # One declaration per capitalized .qml file, sorted without regard to case,
@@ -69,16 +83,17 @@ walk() {
             # tests/rigs/stubs/, or is left out.
             if "$rigs" && shell_only "$entry"; then
                 stub="$stubs_dir/${vfs#"$out_dir"/}/$name"
-                [[ -f "$stub" ]] && cp "$stub" "$vfs/$name"
+                [[ -f "$stub" ]] && place "$stub" "$vfs/$name"
                 continue
             fi
             # Copied, not linked: a link resolves back to a directory without a
             # qmldir, where a singleton reads as undeclared.
-            cp "$entry" "$vfs/$name"
+            place "$entry" "$vfs/$name"
         fi
     done
 
     generate_qmldir "$vfs" "$module" > "$vfs/qmldir"
+    resources+=("$vfs/qmldir"$'\t'"$vfs/qmldir")
 }
 
 rm -rf "$out_dir"
@@ -91,8 +106,23 @@ cp -r "$shell_dir/assets" "$out_dir/qs/assets"
 
 if "$rigs"; then
     mkdir -p "$out_dir/Rigs"
-    cp "$repo"/tests/rigs/lib/*.qml "$out_dir/Rigs/"
+    for file in "$repo"/tests/rigs/lib/*.qml; do
+        place "$file" "$out_dir/Rigs/$(basename "$file")"
+    done
     generate_qmldir "$out_dir/Rigs" Rigs > "$out_dir/Rigs/qmldir"
+    resources+=("$out_dir/Rigs/qmldir"$'\t'"$out_dir/Rigs/qmldir")
 fi
+
+# qmlls ties a source file to its module only through a resource file in its
+# build directory that lists the module's qmldir too.
+{
+    printf '<!DOCTYPE RCC>\n<RCC version="1.0">\n<qresource prefix="/">\n'
+    for resource in "${resources[@]}"; do
+        IFS=$'\t' read -r file source <<<"$resource"
+        printf '    <file alias="%s">%s</file>\n' \
+            "$(escape_xml "${file#"$out_dir"/}")" "$(escape_xml "$source")"
+    done
+    printf '</qresource>\n</RCC>\n'
+} > "$out_dir/sources.qrc"
 
 printf '%s\n' "$out_dir"
