@@ -6,16 +6,16 @@ import qs.components
 import qs.modules.bar
 import qs.services
 
-// #TODO: highlight the dots of workspaces with an urgent window.
+// #TODO Highlight the dots of workspaces with an urgent window.
 
-// #TODO: a scratchpad view.
+// #TODO Add a scratchpad view.
 // Toggle: click the active dot, or a Hyprland keybinding; the same action
 // exits.
 // On enter: the dots shrink, grow more transparent and blur; the mark moves to
 // the start of the dots.
 // Open question: one special workspace, or one per regular workspace?
 
-// #TODO: add [bar] workspacesEmpty = "show" | "hide" | "dim":
+// #TODO Add [bar] workspacesEmpty = "show" | "hide" | "dim":
 // "show" - all workspaces, as now (default);
 // "hide" - only occupied workspaces and the active one;
 // "dim"  - all workspaces, empty ones dimmed.

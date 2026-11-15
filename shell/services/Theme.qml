@@ -125,7 +125,7 @@ Singleton {
 
     // Each role's color from the colors.toml at `path`, or null after reporting
     // why they cannot be used.
-    // #TODO: Warn when a role and its on-role, such as primary and onPrimary,
+    // #TODO Warn when a role and its on-role, such as primary and onPrimary,
     // contrast less than 4.5:1.
     function _roleColors(path) {
         const file = Files.read(path);

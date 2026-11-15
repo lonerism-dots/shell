@@ -66,7 +66,7 @@ Item {
         blurEnabled: true
         blur: root.strength === Motion.None ? 0 : 1
         blurMax: Appearance.scaled(root._radii[root.strength])
-        // #REVIEW: the blur is drawn only inside `source`, so where `mask`
+        // #REVIEW Check the blur is drawn only inside `source`, so where `mask`
         // reaches past it the blur ends at the source's edge. Once a use has
         // a mask larger than its source, decide whether Blur grows past its
         // source, as autoPaddingEnabled grows this effect to fit a blur of

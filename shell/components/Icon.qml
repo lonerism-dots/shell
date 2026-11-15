@@ -35,7 +35,7 @@ Item {
         spring: Motion.smooth
     }
 
-    // #Hack: Qt 6.12's QtRendering breaks glyphs with overlapping contours.
+    // #Hack Qt 6.12's QtRendering breaks glyphs with overlapping contours.
     // Goes once it draws them whole, for a Text.
     component Form: Shape {
         id: form

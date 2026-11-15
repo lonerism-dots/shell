@@ -10,8 +10,8 @@ Singleton {
     readonly property bool available: root._found
 
     property bool _found: true
-    // #TODO: the shell's logo in place of the exclamation mark, once there is
-    // one.
+    // #TODO Add the shell's logo in place of the exclamation mark, once there
+    // is one.
     readonly property string _icon: Quickshell.shellDir + "/assets/notification-icon.svg"
     // Latest { title, body } by key.
     property var _waiting: ({})

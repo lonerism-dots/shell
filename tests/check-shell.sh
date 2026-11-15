@@ -2,7 +2,7 @@
 # Needs the build.
 set -euo pipefail
 
-# #TODO: Why the hell check by hand what a single run in sway doesn't reach:
+# #TODO Why the hell check by hand what a single run in sway doesn't reach:
 # Hyprland, input, animations, screens, lazy content, rendering, etc.
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

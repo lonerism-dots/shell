@@ -39,7 +39,7 @@ Singleton {
     readonly property list<string> keyboardLayouts: backend.keyboardLayouts
     readonly property string keyboardLayout: backend.keyboardLayouts[backend.keyboardLayoutIndex] ?? ""
 
-    // #Hack: Quickshell keeps Hyprland.activeToplevel on an activewindowv2
+    // #Hack Quickshell keeps Hyprland.activeToplevel on an activewindowv2
     // event without an address; goes once Quickshell clears it.
     property bool _noFocus: false
 

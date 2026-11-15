@@ -13,7 +13,7 @@ if ! command -v actionlint >/dev/null; then
 fi
 
 cd "$repo"
-# #Hack: actionlint 1.7.12 rejects the self-repository syntax `$/` that GitHub
+# #Hack actionlint 1.7.12 rejects the self-repository syntax `$/` that GitHub
 # accepts (rhysd/actionlint#711); the ignore goes once actionlint accepts it.
 actionlint -ignore 'specifying action "\$/' >&2 || fail "actionlint found problems"
 

@@ -15,7 +15,7 @@ Singleton {
     // The path of the system's logo in the icon theme; empty without one.
     readonly property string logo: release.logo ? Quickshell.iconPath(release.logo, true) : ""
 
-    // #TODO: os-release does not give every system a logo the icon theme has;
+    // #TODO os-release does not give every system a logo the icon theme has;
     // ship the shell's own downloaded logos, and take the other fields from a
     // utility every Linux system has.
     readonly property OsRelease _release: OsRelease {
