@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# Lints the QML of shell/ with qmllint, over the qs.* tree that
-# tools/build-qml-vfs.sh lays out and the backend in bin/qml. Needs the build.
-# Usage: tests/check-qml.sh
 set -euo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

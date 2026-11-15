@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Checks how the real Config, Reporter and Theme, under qs without a window,
-# take the user's files in XDG_CONFIG_HOME changing: config.toml, then themes.
 # Needs the build.
 set -euo pipefail
 

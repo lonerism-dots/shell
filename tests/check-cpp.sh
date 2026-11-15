@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# Lints the C++ of backend/ and tests/backend/ with clang-tidy, as .clang-tidy
-# says, on the build in .cache/build. Needs the build with its tests.
-# Usage: tests/check-cpp.sh
 set -euo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

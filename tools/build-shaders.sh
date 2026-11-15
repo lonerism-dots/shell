@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# Builds every fragment shader under shell/ into the .qsb beside it, for the
-# shader languages Qt Quick draws with.
-# Usage: tools/build-shaders.sh
 set -euo pipefail
 
 shell_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/../shell" && pwd)"
@@ -18,6 +15,7 @@ if [[ ! -x "$qsb" ]]; then
 fi
 
 while IFS= read -r -d '' shader; do
+    # The targets Qt Quick's own materials are built for.
     "$qsb" --glsl "100 es,120,150" --hlsl 50 --msl 12 -o "$shader.qsb" "$shader"
     echo "built ${shader#"$shell_dir"/}.qsb"
 done < <(find "$shell_dir" -name '*.frag' -print0 | sort -z)

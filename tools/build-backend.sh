@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Builds the backend's QML module into bin/qml, without its tests.
-# Usage: tools/build-backend.sh [preset]
 set -euo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

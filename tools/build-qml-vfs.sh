@@ -1,13 +1,4 @@
 #!/usr/bin/env bash
-# Builds the qs.* module tree that rigs and qmllint need and prints its
-# directory. The layout is Quickshell's: shell/ is module qs, every directory
-# under it qs.<path>. With --rigs it leaves out the files that import
-# Quickshell or the backend, which load only inside the shell: one such file
-# in a module breaks every rig that imports the module. Such a file with a
-# stand-in at the same path under tests/rigs/stubs/ gets the stand-in. With
-# --rigs, tests/rigs/lib/ also becomes the module Rigs.
-# Files are copied, not linked: a link resolves back to a directory without a
-# qmldir, where a singleton reads as undeclared.
 set -euo pipefail
 
 tools_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -72,11 +63,17 @@ walk() {
             holds_qml "$entry" || continue
             walk "$entry" "$vfs/$name" "$module.$name"
         elif [[ "$name" == *.qml || "$name" == *.js ]]; then
+            # Quickshell and the backend load only inside the shell, and one
+            # file that imports them breaks every rig that imports its module.
+            # In a rig, such a file becomes its stand-in at the same path under
+            # tests/rigs/stubs/, or is left out.
             if "$rigs" && shell_only "$entry"; then
                 stub="$stubs_dir/${vfs#"$out_dir"/}/$name"
                 [[ -f "$stub" ]] && cp "$stub" "$vfs/$name"
                 continue
             fi
+            # Copied, not linked: a link resolves back to a directory without a
+            # qmldir, where a singleton reads as undeclared.
             cp "$entry" "$vfs/$name"
         fi
     done
@@ -86,6 +83,8 @@ walk() {
 
 rm -rf "$out_dir"
 mkdir -p "$out_dir"
+# The layout is Quickshell's: shell/ is module qs, every directory under it
+# qs.<path>.
 walk "$shell_dir" "$out_dir/qs" "qs"
 # Components reach their shaders through ../assets, as in the shell.
 cp -r "$shell_dir/assets" "$out_dir/qs/assets"

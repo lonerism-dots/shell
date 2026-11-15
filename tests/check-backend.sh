@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Builds the backend with its tests and runs them.
-# Usage: tests/check-backend.sh
 set -euo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

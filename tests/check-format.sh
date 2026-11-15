@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# Checks that each C++ and QML file of the repository is formatted as
-# .clang-format and .qmlformat.ini say, and prints what formatting changes.
-# Usage: tests/check-format.sh
 set -euo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
