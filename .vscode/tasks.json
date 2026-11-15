@@ -29,7 +29,13 @@
             "label": "Build the QML module tree",
             "type": "shell",
             "command": "${workspaceFolder}/tools/build-qml-vfs.sh",
-            "problemMatcher": []
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "never"
+            },
+            "runOptions": {
+                "runOn": "folderOpen"
+            }
         },
         {
             "label": "Test the rigs",
