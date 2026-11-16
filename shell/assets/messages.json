@@ -2,9 +2,9 @@
     "config": {
         "title": "Config error",
         "grouped": true,
-        "invalidValue": "Your config has an error on line {line}: {key}. You can write only {allowed}. The last valid value stays.",
+        "invalidValue": "Your config has an error on line {line}: {key}. You can write only {allowed}. Using the default settings.",
         "unknownKey": "Your config has an unknown key on line {line}: {key}.",
-        "invalidFile": "Your config cannot be used: {reason}. The last valid values stay.",
+        "invalidFile": "Your config cannot be used: {reason}. Using the default settings.",
         "unknownRule": "{key} is read with an unknown rule: {rule}."
     },
     "theme": {

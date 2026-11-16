@@ -36,7 +36,7 @@ width = "wide"
 clockSeconds = true'
 expect_value bar.clockSeconds true "an invalid key beside a valid one"
 expect_log "error on line 2: frame.width" "an invalid key beside a valid one"
-expect_value frame.width 7 "an invalid key beside a valid one"
+expect_value frame.width 6 "an invalid key beside a valid one"
 
 touch "$person/another"
 expect_count "qml: config: Your config has an error on line 2: frame.width" 1 "another entry of the directory"
@@ -66,6 +66,9 @@ expect_log 'error on line 1: frame. You can write only a table' "an array in pla
 expect_count "{line}" 0 "an array in place of a table"
 
 save '[frame]
+width = 9'
+expect_value frame.width 9 "a valid file before one that does not parse"
+save '[frame]
 width = 3
 broken ='
 expect_log "config: Your config cannot be used" "a file that does not parse"
@@ -78,8 +81,8 @@ expect_log "unknown key on line 3: frame.color" "an unknown key"
 expect_value frame.width 9 "an unknown key"
 
 ipc setLimit 5
-expect_value frame.width 6 "a last valid value the rules no longer take"
-expect_log "error on line 2: frame.width" "a last valid value the rules no longer take"
+expect_value frame.width 6 "a value the rules no longer take"
+expect_log "error on line 2: frame.width" "a value the rules no longer take"
 ipc setLimit 20
 expect_value frame.width 9 "a value the rules take again"
 
@@ -227,7 +230,7 @@ expect_state 'state flexoki-light light' "a shipped theme coming back"
 
 use missing
 expect_log 'appearance.theme. You can write only the name of an installed theme' "a theme that does not exist"
-expect_state 'state flexoki-light light' "a theme that does not exist keeps the last valid one"
+expect_state 'state flexoki-dark dark' "a theme that does not exist gives the default"
 
 touch "$themes/another"
 expect_no_log 'inding loop' "binding loops"

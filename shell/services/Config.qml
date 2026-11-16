@@ -20,24 +20,17 @@ Singleton {
     readonly property var _ruleNames: ["choices", "whole", "min", "max", "check", "allowed"]
 
     property var _defaults: ({})
-    // The user's last parsed file: its `value` and each key's `lines`,
-    // in one property so that a binding never sees the lines of another file.
-    property var _user: ({
+    readonly property var _emptyDocument: ({
             value: {},
             lines: {}
         })
+    property var _user: root._emptyDocument
     // The text the values above come from; null without a file.
     property var _userText: null
-    // The last value of each key its rules took.
-    readonly property var _lastGood: ({})
 
-    // The value of the dotted `key`, for a binding, so that it follows the file
-    // and whatever `rules` read: `choices`, `whole`, `min`, `max`, `check`, a
-    // function of the value, and `allowed`, words for the user saying what
-    // `check` takes. Each key is read in one place, with its name written out:
-    // tests/check-default.sh looks for it.
-    // This runs inside bindings, so it assigns no property: an assignment here
-    // would evaluate them again.
+    // `check` tests the value; `allowed` tells the user what `check` takes.
+    // tests/check-default.sh wants each key written out and read in one place.
+    // Bindings call this, so it assigns no property: that would rerun them.
     function value(key, rules = {}) {
         const fallback = root._at(root._defaults, key);
         const unknownRule = Object.keys(rules).find(name => !root._ruleNames.includes(name));
@@ -49,21 +42,16 @@ Singleton {
             return fallback;
         }
         const written = root._at(root._user.value, key);
-        if (written === undefined) {
-            delete root._lastGood[key];
+        if (written === undefined)
             return fallback;
-        }
-        if (root._fits(written, fallback, rules)) {
-            root._lastGood[key] = written;
+        if (root._fits(written, fallback, rules))
             return written;
-        }
         Reporter.report("config", "invalidValue", {
             line: root._user.lines[key],
             key,
             allowed: root._allowed(fallback, rules)
         });
-        const last = root._lastGood[key];
-        return last !== undefined && root._fits(last, fallback, rules) ? last : fallback;
+        return fallback;
     }
 
     function _at(table, key) {
@@ -175,6 +163,7 @@ Singleton {
             Reporter.report("config", "invalidFile", {
                 reason: `${root._userPath}:${document.errorLine}: ${document.reason}`
             });
+            root._user = root._emptyDocument;
             return;
         }
         root._reportUnknown(document.value, root._defaults, document.lines, "");
@@ -220,6 +209,7 @@ Singleton {
             Reporter.report("config", "invalidFile", {
                 reason: `${root._userPath}: ${FileViewError.toString(error)}`
             });
+            root._user = root._emptyDocument;
         }
     }
 
