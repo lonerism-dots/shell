@@ -83,7 +83,7 @@ Singleton {
     readonly property CompositorBackend _backend: CompositorBackend {
         id: backend
 
-        hyprlandDirectory: root._hyprlandSignature ? `${Quickshell.env("XDG_RUNTIME_DIR")}/hypr/${root._hyprlandSignature}` : ""
+        hyprlandDirectory: root._hyprlandSignature ? `${Paths.runtime}/hypr/${root._hyprlandSignature}` : ""
     }
 
     Component.onCompleted: {

@@ -11,7 +11,7 @@ Singleton {
     id: root
 
     // The user's lonerism directory, such as ~/.config/lonerism.
-    readonly property string directory: String(Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/lonerism"
+    readonly property string directory: Paths.appConfig
     // default/lonerism/config.toml alone.
     readonly property var defaults: root._defaults
 
