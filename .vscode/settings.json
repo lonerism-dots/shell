@@ -1,11 +1,11 @@
 {
     "todo-tree.general.tags": [
-        "TODO",
-        "FIXME",
-        "REVIEW",
-        "Debug",
-        "Error",
-        "Hack"
+        "#TODO",
+        "#FIXME",
+        "#REVIEW",
+        "#Debug",
+        "#Error",
+        "#Hack"
     ],
     "qt-qml.qmlls.customArgs": [
         "-b",
