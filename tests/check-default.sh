@@ -32,18 +32,18 @@ fi
 # --- LOADING ---
 
 prepare_shell
+generated="$state_home/lonerism/current/theme"
 start_shell
 
-expect_state 'state flexoki-dark dark' "the default theme"
-expect_log '"id":"flexoki-light"' "the list of themes"
-expect_log '"author":"Steph Ango"' "the author of a shipped theme"
+expect_state 'state flexoki-dark ' "the default theme"
 expect_no_log 'qml: theme: ' "the default theme"
 expect_no_log 'qml: config: ' "the default theme"
+[[ -f "$generated/lonerism.toml" ]] || fail "the default theme: no generated lonerism.toml"
 
 mkdir -p "$person"
 sleep "$settle_seconds"
 for shipped in "$repo"/default/lonerism/themes/*/; do
-    id="$(basename "$shipped")"
+    id="$(sed -nE 's/^ *"id": *"([^"]+)".*/\1/p' "$shipped/manifest.json")"
     save "$(printf '[appearance]\ntheme = "%s"' "$id")"
     expect_state "state $id " "the shipped theme $id"
 done

@@ -6,22 +6,22 @@ import Rigs
 QtObject {
     id: root
 
-    readonly property string _startScheme: "dark"
-    readonly property list<string> _schemes: ["dark", "light"]
+    readonly property list<string> _surfaceNames: ["dark", "light"]
+    readonly property list<color> _surfaces: ["#202020", "#f0f0f0"]
 
-    property string scheme: root._startScheme
+    property color surface: root._surfaces[0]
 
     function reset() {
-        root.scheme = root._startScheme;
+        root.surface = root._surfaces[0];
     }
 
     readonly property list<Control> controls: [
         Control {
             kind: Control.Choice
-            name: "Scheme"
-            choices: root._schemes
-            value: root._schemes.indexOf(root.scheme)
-            onActivated: index => root.scheme = root._schemes[index]
+            name: "Surface"
+            choices: root._surfaceNames
+            value: root._surfaces.findIndex(surface => Qt.colorEqual(surface, root.surface))
+            onActivated: index => root.surface = root._surfaces[index]
         }
     ]
 }

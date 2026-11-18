@@ -15,9 +15,14 @@ Item {
     readonly property int _samples: 8
     readonly property int _revealEdge: Appearance.scaled(1)
 
+    // A glyph lighter than Theme.surface, taken to be behind the icon, gets a
+    // lower grade against glare:
+    // https://developers.google.com/fonts/docs/material_symbols
+    readonly property bool _onDarkSurface: root.iconStyle.color.hslLightness > Theme.surface.hslLightness
+
     readonly property var _axes: ({
             "wght": root.iconStyle.weight,
-            "GRAD": Theme.scheme === "dark" ? Appearance.icons.darkGrade : Appearance.icons.lightGrade,
+            "GRAD": root._onDarkSurface ? Appearance.icons.darkGrade : Appearance.icons.lightGrade,
             "opsz": root.iconStyle.size
         })
     // #Hack(shaping): Qt 6.12 shapes text at a variable font's default axes,

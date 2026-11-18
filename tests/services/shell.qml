@@ -24,14 +24,12 @@ ShellRoot {
         min: 0,
         max: 1
     })
-    readonly property string state: `${Theme.current} ${Theme.scheme} active=${Theme.content.active} primary=${Theme.content.primary} secondary=${Theme.content.secondary} tertiary=${Theme.content.tertiary} surface=${Theme.surface} ${JSON.stringify(Theme._colors)}`
-    readonly property string list: JSON.stringify(Theme.themes)
+    readonly property string state: `${Theme.current} active=${Theme.content.active} primary=${Theme.content.primary} secondary=${Theme.content.secondary} tertiary=${Theme.content.tertiary} surface=${Theme.surface} ${JSON.stringify(Theme._colors)}`
 
     onWidthChanged: console.warn(`value frame.width ${root.width}`)
     onSecondsChanged: console.warn(`value bar.clockSeconds ${root.seconds}`)
     onOpacityChanged: console.warn(`value surface.opacity ${root.opacity}`)
     onStateChanged: console.warn(`state ${root.state}`)
-    onListChanged: console.warn(`list ${root.list}`)
 
     Component.onCompleted: {
         console.warn(`value frame.width ${root.width}`);
@@ -39,7 +37,6 @@ ShellRoot {
         console.warn(`value surface.opacity ${root.opacity}`);
         console.warn(`value bar.clockDate ${root.date}`);
         console.warn(`state ${root.state}`);
-        console.warn(`list ${root.list}`);
     }
 
     IpcHandler {

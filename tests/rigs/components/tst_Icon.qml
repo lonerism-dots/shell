@@ -126,14 +126,14 @@ Item {
             verify(centerFirst && !edgeFirst, "the fill does not start at the center");
         }
 
-        // A dark scheme takes Material Symbols' lower grade, which thins the
-        // strokes.
+        // A glyph lighter than the surface takes Material Symbols' lower grade,
+        // which thins the strokes.
         function test_grade() {
             const scene = load();
-            const dark = ink(scene).sum;
-            Theme.scheme = "light";
-            const light = ink(scene).sum;
-            verify(light > dark, `a light scheme covers ${light} px, a dark one ${dark} px`);
+            const onDark = ink(scene).sum;
+            Theme.surface = "#f0f0f0";
+            const onLight = ink(scene).sum;
+            verify(onLight > onDark, `on a light surface the icon covers ${onLight} px, on a dark one ${onDark} px`);
         }
     }
 }

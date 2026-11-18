@@ -152,6 +152,72 @@ private slots:
         QVERIFY(!Files().remove(path));
         QVERIFY(QFileInfo(path).isDir());
     }
+
+    void renamesADirectory()
+    {
+        QTemporaryDir directory;
+        const QString path = directory.filePath(QStringLiteral("old"));
+        const QString newPath = directory.filePath(QStringLiteral("new"));
+        QVERIFY(writes(path + QStringLiteral("/file"), QStringLiteral("text")));
+
+        QVERIFY(Files().rename(path, newPath));
+        QCOMPARE(textAt(newPath + QStringLiteral("/file")), QStringLiteral("text"));
+        QVERIFY(!QFileInfo::exists(path));
+    }
+
+    void renamesIntoDirectoriesItCreates()
+    {
+        QTemporaryDir directory;
+        const QString path = directory.filePath(QStringLiteral("old"));
+        const QString newPath = directory.filePath(QStringLiteral("a/b/new"));
+        QVERIFY(writes(path + QStringLiteral("/file"), QStringLiteral("text")));
+
+        QVERIFY(Files().rename(path, newPath));
+        QCOMPARE(textAt(newPath + QStringLiteral("/file")), QStringLiteral("text"));
+    }
+
+    void renamesNothingOverAnExistingPath()
+    {
+        QTemporaryDir directory;
+        const QString path = directory.filePath(QStringLiteral("old"));
+        const QString newPath = directory.filePath(QStringLiteral("new"));
+        QVERIFY(writes(path + QStringLiteral("/file")));
+        QVERIFY(writes(newPath + QStringLiteral("/file"), QStringLiteral("kept")));
+
+        QVERIFY(!Files().rename(path, newPath));
+        QCOMPARE(textAt(newPath + QStringLiteral("/file")), QStringLiteral("kept"));
+    }
+
+    void removesADirectoryWithWhatItHolds()
+    {
+        QTemporaryDir directory;
+        const QString path = directory.filePath(QStringLiteral("directory"));
+        QVERIFY(writes(path + QStringLiteral("/inner/file")));
+
+        QVERIFY(Files().removeDirectory(path));
+        QVERIFY(!QFileInfo::exists(path));
+    }
+
+    void countsAMissingDirectoryAsRemoved()
+    {
+        QVERIFY(Files().removeDirectory(QStringLiteral("/nonexistent/directory")));
+    }
+
+    void neverRemovesASymlinkOrAFileAsADirectory()
+    {
+        QTemporaryDir directory;
+        const QString real = directory.filePath(QStringLiteral("real"));
+        const QString link = directory.filePath(QStringLiteral("link"));
+        const QString file = directory.filePath(QStringLiteral("file"));
+        QVERIFY(writes(real + QStringLiteral("/file")));
+        QVERIFY(QFile::link(real, link));
+        QVERIFY(writes(file));
+
+        QVERIFY(!Files().removeDirectory(link));
+        QVERIFY(!Files().removeDirectory(file));
+        QVERIFY(QFileInfo::exists(real + QStringLiteral("/file")));
+        QVERIFY(QFileInfo::exists(file));
+    }
 };
 
 QTEST_GUILESS_MAIN(FilesTest)

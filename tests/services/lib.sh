@@ -10,15 +10,17 @@ shell_pid=""
 run_start=0
 
 # Copies the test shell, the services and default/lonerism into `scratch`,
-# with `person` as the user's config directory, which nothing creates yet.
+# with `person` as the user's config directory, which nothing creates yet, and
+# `state_home` as XDG_STATE_HOME.
 prepare_shell() {
     use_scratch
     shell="$scratch/shell"
     log="$scratch/log"
     person="$scratch/xdg/lonerism"
+    state_home="$scratch/state"
     mkdir -p "$shell/services" "$shell/assets" "$scratch/default" "$scratch/xdg"
     cp "$repo/tests/services/shell.qml" "$shell/"
-    cp "$repo/shell/services/Config.qml" "$repo/shell/services/Paths.qml" "$repo/shell/services/Reporter.qml" "$repo/shell/services/Theme.qml" \
+    cp "$repo/shell/services/Config.qml" "$repo/shell/services/Paths.qml" "$repo/shell/services/Reporter.qml" "$repo/shell/services/Templating.qml" "$repo/shell/services/Theme.qml" "$repo/shell/services/Theming.qml" \
         "$repo/tests/services/services/Notifications.qml" "$shell/services/"
     cp "$repo/shell/assets/messages.json" "$shell/assets/"
     cp -r "$repo/default/lonerism" "$scratch/default/"
@@ -28,7 +30,7 @@ prepare_shell() {
 start_shell() {
     run_start=0
     [[ ! -e "$log" ]] || run_start="$(wc -l <"$log")"
-    XDG_CONFIG_HOME="$scratch/xdg" QML2_IMPORT_PATH="$repo/bin/qml" QT_QPA_PLATFORM=offscreen \
+    XDG_CONFIG_HOME="$scratch/xdg" XDG_STATE_HOME="$state_home" QML2_IMPORT_PATH="$repo/bin/qml" QT_QPA_PLATFORM=offscreen \
         qs -p "$shell/shell.qml" --no-color >>"$log" 2>&1 &
     shell_pid=$!
     started+=("$shell_pid")

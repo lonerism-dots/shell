@@ -6,9 +6,9 @@
 #include <QVariantMap>
 #include <QtQmlIntegration>
 
-// Lists what directories hold and reads, writes and removes small text files
-// on the thread that draws, for a set of files only known while working with
-// them. A single known file is a FileView.
+// Reads, writes and removes small text files. Lists what directories hold,
+// and moves and removes directories. Works on the thread that draws, for files
+// only known while working with them; a single known file is a FileView.
 class Files : public QObject {
     Q_OBJECT
     QML_ELEMENT
@@ -29,4 +29,10 @@ public:
     // Removes the file at `path`, never a directory. A missing file counts as
     // removed.
     Q_INVOKABLE bool remove(const QString &path) const;
+    // Renames the file or directory at `path` to `newPath`, which must not
+    // exist, creating the parent directories of `newPath`.
+    Q_INVOKABLE bool rename(const QString &path, const QString &newPath) const;
+    // Removes the directory at `path` with everything in it, never a symlink
+    // or a file. A missing directory counts as removed.
+    Q_INVOKABLE bool removeDirectory(const QString &path) const;
 };

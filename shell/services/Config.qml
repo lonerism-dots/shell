@@ -10,13 +10,11 @@ import Lonerism
 Singleton {
     id: root
 
-    // The user's lonerism directory, such as ~/.config/lonerism.
-    readonly property string directory: Paths.appConfig
     // default/lonerism/config.toml alone.
     readonly property var defaults: root._defaults
 
     readonly property string _defaultsPath: Quickshell.shellDir + "/../default/lonerism/config.toml"
-    readonly property string _userPath: root.directory + "/config.toml"
+    readonly property string _userPath: Paths.appConfig + "/config.toml"
     readonly property var _ruleNames: ["choices", "whole", "min", "max", "check", "allowed"]
 
     property var _defaults: ({})

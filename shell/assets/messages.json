@@ -10,12 +10,24 @@
     "theme": {
         "title": "Theme error",
         "grouped": true,
-        "invalidManifest": "The theme manifest {file} cannot be used: {reason}. The theme in force stays.",
-        "skippedManifest": "The theme manifest {file} cannot be used: {reason}. The theme is left out of the list.",
-        "invalidColors": "The theme colors {file} cannot be used: {reason}. The theme in force stays.",
-        "invalidRole": "The theme colors {file} have an error on line {line}: {key}. {reason} The theme in force stays.",
-        "missingRole": "The theme colors {file} do not give the role {key}. The theme in force stays.",
-        "unknownRole": "The theme colors {file} have an unknown role on line {line}: {key}."
+        "invalidManifest": "The theme manifest {file} cannot be used: {reason}. Using the default theme.",
+        "duplicateId": "More than one theme directory gives the id {id}: {directories}. Using the default theme.",
+        "invalidColors": "The theme colors {file} cannot be used: {reason}.",
+        "notWritten": "Lonerism cannot write the theme's files: {reason}."
+    },
+    "shellTheme": {
+        "title": "Lonerism theme error",
+        "grouped": true,
+        "invalidFile": "Your current theme has an error: {reason}. Using the default theme.",
+        "invalidRole": "Your current theme has an error in {key}: {reason} Using the default theme.",
+        "missingRole": "Your current theme does not give {key}. Using the default theme.",
+        "unknownRole": "Your current theme has an unknown role: {key}."
+    },
+    "snippets": {
+        "title": "Snippet error",
+        "grouped": true,
+        "failed": "The script {file} ended with code {code}.",
+        "notStarted": "The script {file} cannot be started."
     },
     "other": {
         "title": "Problem",
