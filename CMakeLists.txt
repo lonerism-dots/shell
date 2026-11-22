@@ -51,8 +51,8 @@ qt_add_qml_module(Lonerism
         backend/formats/Toml.cpp
         backend/system/FileWatcher.h
         backend/system/FileWatcher.cpp
-        backend/system/Files.h
-        backend/system/Files.cpp
+        backend/system/FilesBackend.h
+        backend/system/FilesBackend.cpp
         backend/system/OsRelease.h
         backend/system/OsRelease.cpp
 )
@@ -96,7 +96,7 @@ lonerism_add_test(backend/formats/Json)
 lonerism_add_test(backend/formats/SymbolsBackend LIBRARIES Qt6::Gui harfbuzz::harfbuzz)
 lonerism_add_test(backend/formats/Toml LIBRARIES tomlplusplus::tomlplusplus)
 lonerism_add_test(backend/system/FileWatcher)
-lonerism_add_test(backend/system/Files)
+lonerism_add_test(backend/system/FilesBackend)
 lonerism_add_test(backend/system/OsRelease)
 
 # Every tests/rigs/**/tst_*.qml under Qt Quick Test. Not registered with

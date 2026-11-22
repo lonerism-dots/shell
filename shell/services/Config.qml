@@ -2,7 +2,6 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
-import Quickshell.Io
 import Lonerism
 
 // The user's config.toml over default/lonerism/config.toml, which lists the
@@ -131,8 +130,14 @@ Singleton {
     }
 
     function _readDefaults() {
-        const text = defaultsFile.text();
-        const document = Toml.read(text);
+        const file = Files.read(root._defaultsPath);
+        if (!file.ok) {
+            Reporter.report("config", "invalidFile", {
+                reason: `${root._defaultsPath}: ${file.reason}`
+            });
+            return;
+        }
+        const document = Toml.read(file.text);
         if (!document.ok) {
             Reporter.report("config", "invalidFile", {
                 reason: `${root._defaultsPath}:${document.errorLine}: ${document.reason}`
@@ -149,8 +154,21 @@ Singleton {
             });
     }
 
-    // `text` is null when there is no file. The same text changes nothing, as
-    // when the start and the file's first load both give it.
+    function _loadUser() {
+        const file = Files.read(root._userPath);
+        if (file.ok || file.missing) {
+            root._readUser(file.ok ? file.text : null);
+            return;
+        }
+        root._userText = null;
+        Reporter.forget("config");
+        Reporter.report("config", "invalidFile", {
+            reason: `${root._userPath}: ${file.reason}`
+        });
+        root._user = root._emptyDocument;
+    }
+
+    // `text` is null when there is no file. The same text changes nothing.
     function _readUser(text) {
         if (text === root._userText)
             return;
@@ -170,51 +188,19 @@ Singleton {
 
     Component.onCompleted: {
         root._readDefaults();
-        const text = userFile.text();
-        if (userFile.loaded)
-            root._readUser(text);
+        root._loadUser();
+        Files.watch("config.defaults", [root._defaultsPath]);
+        Files.watch("config.user", [root._userPath], true);
     }
 
-    readonly property FileView _defaultsFile: FileView {
-        id: defaultsFile
+    readonly property Connections _files: Connections {
+        target: Files
 
-        path: root._defaultsPath
-        blockLoading: true
-        watchChanges: true
-
-        onFileChanged: reload()
-        onLoaded: root._readDefaults()
-        onLoadFailed: error => Reporter.report("config", "invalidFile", {
-                reason: `${root._defaultsPath}: ${FileViewError.toString(error)}`
-            })
-    }
-
-    readonly property FileView _userFile: FileView {
-        id: userFile
-
-        path: root._userPath
-        blockLoading: true
-        printErrors: false
-
-        onLoaded: root._readUser(text())
-        onLoadFailed: error => {
-            if (error === FileViewError.FileNotFound) {
-                root._readUser(null);
-                return;
-            }
-            root._userText = null;
-            Reporter.forget("config");
-            Reporter.report("config", "invalidFile", {
-                reason: `${root._userPath}: ${FileViewError.toString(error)}`
-            });
-            root._user = root._emptyDocument;
+        function onChanged(key) {
+            if (key === "config.defaults")
+                root._readDefaults();
+            else if (key === "config.user")
+                root._loadUser();
         }
-    }
-
-    readonly property FileWatcher _userWatcher: FileWatcher {
-        paths: [root._userPath]
-        compareContent: true
-
-        onChanged: userFile.reload()
     }
 }

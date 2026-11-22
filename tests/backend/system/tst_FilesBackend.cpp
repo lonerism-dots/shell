@@ -1,4 +1,4 @@
-#include "Files.h"
+#include "FilesBackend.h"
 
 #include <QDir>
 #include <QFile>
@@ -6,18 +6,18 @@
 #include <QTemporaryDir>
 #include <QTest>
 
-class FilesTest : public QObject {
+class FilesBackendTest : public QObject {
     Q_OBJECT
 
 private:
     static bool writes(const QString &path, const QString &text = QString())
     {
-        return Files().write(path, text).value(QStringLiteral("ok")).toBool();
+        return FilesBackend().write(path, text).value(QStringLiteral("ok")).toBool();
     }
 
     static QString textAt(const QString &path)
     {
-        return Files().read(path).value(QStringLiteral("text")).toString();
+        return FilesBackend().read(path).value(QStringLiteral("text")).toString();
     }
 
 private slots:
@@ -29,13 +29,14 @@ private slots:
         QFile file(directory.filePath(QStringLiteral("c")));
         QVERIFY(file.open(QIODevice::WriteOnly));
 
-        QCOMPARE(Files().directories(directory.path()),
+        QCOMPARE(FilesBackend().directories(directory.path()),
                  QStringList({ QStringLiteral("a"), QStringLiteral("b") }));
     }
 
     void listsNothingInAMissingDirectory()
     {
-        QCOMPARE(Files().directories(QStringLiteral("/nonexistent/directory")), QStringList());
+        QCOMPARE(FilesBackend().directories(QStringLiteral("/nonexistent/directory")),
+                 QStringList());
     }
 
     void listsFilesByNameWithoutDirectoriesOrHiddenFiles()
@@ -48,13 +49,13 @@ private slots:
             QVERIFY(file.open(QIODevice::WriteOnly));
         }
 
-        QCOMPARE(Files().files(directory.path()),
+        QCOMPARE(FilesBackend().files(directory.path()),
                  QStringList({ QStringLiteral("a"), QStringLiteral("b") }));
     }
 
     void listsNoFilesInAMissingDirectory()
     {
-        QCOMPARE(Files().files(QStringLiteral("/nonexistent/directory")), QStringList());
+        QCOMPARE(FilesBackend().files(QStringLiteral("/nonexistent/directory")), QStringList());
     }
 
     void readsAFile()
@@ -66,7 +67,7 @@ private slots:
         file.write("text \xc3\xa9");
         file.close();
 
-        const QVariantMap read = Files().read(path);
+        const QVariantMap read = FilesBackend().read(path);
         QCOMPARE(read.value(QStringLiteral("ok")).toBool(), true);
         QCOMPARE(read.value(QStringLiteral("missing")).toBool(), false);
         QCOMPARE(read.value(QStringLiteral("text")).toString(), QStringLiteral("text é"));
@@ -74,17 +75,19 @@ private slots:
 
     void tellsAMissingFile()
     {
-        const QVariantMap read = Files().read(QStringLiteral("/nonexistent/file"));
+        const QVariantMap read = FilesBackend().read(QStringLiteral("/nonexistent/file"));
         QCOMPARE(read.value(QStringLiteral("ok")).toBool(), false);
         QCOMPARE(read.value(QStringLiteral("missing")).toBool(), true);
+        QVERIFY(!read.value(QStringLiteral("reason")).toString().isEmpty());
     }
 
     void tellsAFileThatCannotBeRead()
     {
         QTemporaryDir directory;
-        const QVariantMap read = Files().read(directory.path());
+        const QVariantMap read = FilesBackend().read(directory.path());
         QCOMPARE(read.value(QStringLiteral("ok")).toBool(), false);
         QCOMPARE(read.value(QStringLiteral("missing")).toBool(), false);
+        QVERIFY(!read.value(QStringLiteral("reason")).toString().isEmpty());
     }
 
     void writesAFileAndTheDirectoriesItNeeds()
@@ -113,7 +116,8 @@ private slots:
         QVERIFY(writes(file));
 
         // A file stands where the directory of the path would be.
-        const QVariantMap written = Files().write(file + QStringLiteral("/inside"), QString());
+        const QVariantMap written =
+                FilesBackend().write(file + QStringLiteral("/inside"), QString());
         QCOMPARE(written.value(QStringLiteral("ok")).toBool(), false);
         QVERIFY(!written.value(QStringLiteral("reason")).toString().isEmpty());
     }
@@ -124,7 +128,7 @@ private slots:
         const QString path = directory.filePath(QStringLiteral("file"));
         QVERIFY(writes(path));
 
-        QVERIFY(Files().remove(path));
+        QVERIFY(FilesBackend().remove(path));
         QVERIFY(!QFile::exists(path));
     }
 
@@ -134,13 +138,13 @@ private slots:
         const QString path = directory.filePath(QStringLiteral("link"));
         QVERIFY(QFile::link(directory.filePath(QStringLiteral("missing")), path));
 
-        QVERIFY(Files().remove(path));
+        QVERIFY(FilesBackend().remove(path));
         QVERIFY(!QFileInfo(path).isSymLink());
     }
 
     void countsAMissingFileAsRemoved()
     {
-        QVERIFY(Files().remove(QStringLiteral("/nonexistent/file")));
+        QVERIFY(FilesBackend().remove(QStringLiteral("/nonexistent/file")));
     }
 
     void neverRemovesADirectory()
@@ -149,7 +153,7 @@ private slots:
         const QString path = directory.filePath(QStringLiteral("directory"));
         QVERIFY(QDir().mkdir(path));
 
-        QVERIFY(!Files().remove(path));
+        QVERIFY(!FilesBackend().remove(path));
         QVERIFY(QFileInfo(path).isDir());
     }
 
@@ -160,7 +164,7 @@ private slots:
         const QString newPath = directory.filePath(QStringLiteral("new"));
         QVERIFY(writes(path + QStringLiteral("/file"), QStringLiteral("text")));
 
-        QVERIFY(Files().rename(path, newPath));
+        QVERIFY(FilesBackend().rename(path, newPath));
         QCOMPARE(textAt(newPath + QStringLiteral("/file")), QStringLiteral("text"));
         QVERIFY(!QFileInfo::exists(path));
     }
@@ -172,7 +176,7 @@ private slots:
         const QString newPath = directory.filePath(QStringLiteral("a/b/new"));
         QVERIFY(writes(path + QStringLiteral("/file"), QStringLiteral("text")));
 
-        QVERIFY(Files().rename(path, newPath));
+        QVERIFY(FilesBackend().rename(path, newPath));
         QCOMPARE(textAt(newPath + QStringLiteral("/file")), QStringLiteral("text"));
     }
 
@@ -184,7 +188,7 @@ private slots:
         QVERIFY(writes(path + QStringLiteral("/file")));
         QVERIFY(writes(newPath + QStringLiteral("/file"), QStringLiteral("kept")));
 
-        QVERIFY(!Files().rename(path, newPath));
+        QVERIFY(!FilesBackend().rename(path, newPath));
         QCOMPARE(textAt(newPath + QStringLiteral("/file")), QStringLiteral("kept"));
     }
 
@@ -194,13 +198,13 @@ private slots:
         const QString path = directory.filePath(QStringLiteral("directory"));
         QVERIFY(writes(path + QStringLiteral("/inner/file")));
 
-        QVERIFY(Files().removeDirectory(path));
+        QVERIFY(FilesBackend().removeDirectory(path));
         QVERIFY(!QFileInfo::exists(path));
     }
 
     void countsAMissingDirectoryAsRemoved()
     {
-        QVERIFY(Files().removeDirectory(QStringLiteral("/nonexistent/directory")));
+        QVERIFY(FilesBackend().removeDirectory(QStringLiteral("/nonexistent/directory")));
     }
 
     void neverRemovesASymlinkOrAFileAsADirectory()
@@ -213,12 +217,32 @@ private slots:
         QVERIFY(QFile::link(real, link));
         QVERIFY(writes(file));
 
-        QVERIFY(!Files().removeDirectory(link));
-        QVERIFY(!Files().removeDirectory(file));
+        QVERIFY(!FilesBackend().removeDirectory(link));
+        QVERIFY(!FilesBackend().removeDirectory(file));
         QVERIFY(QFileInfo::exists(real + QStringLiteral("/file")));
         QVERIFY(QFileInfo::exists(file));
     }
+
+    void tellsAFileThroughASymlink()
+    {
+        QTemporaryDir directory;
+        const QString file = directory.filePath(QStringLiteral("file"));
+        const QString link = directory.filePath(QStringLiteral("link"));
+        QVERIFY(writes(file));
+        QVERIFY(QFile::link(file, link));
+
+        QVERIFY(FilesBackend().isFile(file));
+        QVERIFY(FilesBackend().isFile(link));
+    }
+
+    void tellsNoFileForADirectoryOrAMissingPath()
+    {
+        QTemporaryDir directory;
+
+        QVERIFY(!FilesBackend().isFile(directory.path()));
+        QVERIFY(!FilesBackend().isFile(QStringLiteral("/nonexistent/file")));
+    }
 };
 
-QTEST_GUILESS_MAIN(FilesTest)
-#include "tst_Files.moc"
+QTEST_GUILESS_MAIN(FilesBackendTest)
+#include "tst_FilesBackend.moc"

@@ -20,7 +20,7 @@ prepare_shell() {
     state_home="$scratch/state"
     mkdir -p "$shell/services" "$shell/assets" "$scratch/default" "$scratch/xdg"
     cp "$repo/tests/services/shell.qml" "$shell/"
-    cp "$repo/shell/services/Config.qml" "$repo/shell/services/Paths.qml" "$repo/shell/services/Reporter.qml" "$repo/shell/services/Templating.qml" "$repo/shell/services/Theme.qml" "$repo/shell/services/Theming.qml" \
+    cp "$repo/shell/services/Config.qml" "$repo/shell/services/Files.qml" "$repo/shell/services/Paths.qml" "$repo/shell/services/Reporter.qml" "$repo/shell/services/Templating.qml" "$repo/shell/services/Theme.qml" "$repo/shell/services/Theming.qml" \
         "$repo/tests/services/services/Notifications.qml" "$shell/services/"
     cp "$repo/shell/assets/messages.json" "$shell/assets/"
     cp -r "$repo/default/lonerism" "$scratch/default/"

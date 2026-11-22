@@ -2,13 +2,12 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
-import Quickshell.Io
 import Lonerism
 
 Singleton {
     id: root
 
-    readonly property var _messages: Json.read(messages.text()).value ?? ({})
+    readonly property var _messages: Json.read(Files.read(Quickshell.shellDir + "/assets/messages.json").text).value ?? ({})
     // Reported texts in the order they came, by category.
     readonly property var _reported: ({})
     // Texts only logged, by category.
@@ -88,12 +87,5 @@ Singleton {
     on_CanNotifyChanged: {
         if (!root._canNotify)
             root.report("other", "noNotifier");
-    }
-
-    readonly property FileView _messagesFile: FileView {
-        id: messages
-
-        path: Quickshell.shellDir + "/assets/messages.json"
-        blockLoading: true
     }
 }

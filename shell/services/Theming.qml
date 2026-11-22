@@ -158,7 +158,7 @@ Singleton {
     }
 
     function _watch() {
-        watcher.paths = [...new Set([...root._scanPaths, ...root._sourcePaths(root._chosenId)])];
+        Files.watch("theming", [...new Set([...root._scanPaths, ...root._sourcePaths(root._chosenId)])], true);
     }
 
     function _apply(id) {
@@ -242,12 +242,13 @@ Singleton {
         root._followChosen();
     }
 
-    readonly property FileWatcher _watcher: FileWatcher {
-        id: watcher
+    readonly property Connections _files: Connections {
+        target: Files
 
-        compareContent: true
-
-        onChanged: changedPaths => root._followSources(changedPaths)
+        function onChanged(key, changedPaths) {
+            if (key === "theming")
+                root._followSources(changedPaths);
+        }
     }
 
     // --- GENERATION ---
