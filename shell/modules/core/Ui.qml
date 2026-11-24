@@ -38,6 +38,6 @@ Item {
 
     // --- POPUPS ---
 
-    // #TODO(popups): add the popups: notifications, the OSD, the command
+    // #TODO(popups) add the popups: notifications, the OSD, the command
     // palette, etc.
 }

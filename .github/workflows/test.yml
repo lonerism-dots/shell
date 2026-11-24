@@ -16,7 +16,7 @@ jobs:
       contents: read
       pull-requests: read
 
-  # #TODO(tests): Empty for now, so Test check is green no matter what. Time to
+  # #TODO(tests) Empty for now, so Test check is green no matter what. Time to
   # write some tests.
   test-check:
     name: Test check

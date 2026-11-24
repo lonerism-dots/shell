@@ -31,7 +31,7 @@ body:
         2. ...
     validations:
       required: true
-  # #TODO(cli): Name the CLI's command for saving the log in place of qs log.
+  # #TODO(cli) Name the CLI's command for saving the log in place of qs log.
   - type: markdown
     attributes:
       value: |
@@ -42,7 +42,7 @@ body:
   - type: upload
     attributes:
       label: 4. Log
-  # #TODO(cli): Ask for the output of the CLI's version command instead.
+  # #TODO(cli) Ask for the output of the CLI's version command instead.
   - type: markdown
     attributes:
       value: |

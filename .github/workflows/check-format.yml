@@ -8,7 +8,7 @@ on:
 permissions:
   contents: read
 
-# #REVIEW(tests): Once the new tests are in, see if all this still fits.
+# #REVIEW(tests) Once the new tests are in, see if all this still fits.
 jobs:
   changes:
     name: Detect changes

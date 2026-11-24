@@ -101,7 +101,7 @@ QString SymbolsBackend::outline(const QString &family, const QString &name, cons
         variations.push_back({ hb_tag_t(tag->value()), value });
     }
 
-    // #Hack(shaping): Qt's own shaping gives HarfBuzz no axes, so it misses
+    // #Hack(shaping) Qt's own shaping gives HarfBuzz no axes, so it misses
     // the glyphs a font's FeatureVariations swap in. Goes once Qt passes them.
     hb_font_set_variations(found->hbFont, variations.data(), unsigned(variations.size()));
     hb_buffer_t *buffer = hb_buffer_create();

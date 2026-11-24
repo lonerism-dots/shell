@@ -81,7 +81,7 @@ BarItem {
     function _openMenu() {
         if (!root.modelData.hasMenu)
             return;
-        // #TODO(popups): the application's menu as the shell's own
+        // #TODO(popups) the application's menu as the shell's own
         // popup; Qt draws this one as a window of its own.
         const at = root.mapToItem(null, root.width, 0);
         Tray.openMenu(root.modelData, root.QsWindow.window, at.x, at.y);

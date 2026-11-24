@@ -25,7 +25,7 @@ Item {
             "GRAD": root._onDarkSurface ? Appearance.icons.darkGrade : Appearance.icons.lightGrade,
             "opsz": root.iconStyle.size
         })
-    // #Hack(shaping): Qt 6.12 shapes text at a variable font's default axes,
+    // #Hack(shaping) Qt 6.12 shapes text at a variable font's default axes,
     // so at FILL 1 it keeps Material Symbols' outlined glyph, whose fill shows
     // seams. Goes once Qt shapes with the axes, with Symbols and its backend.
     readonly property string _outlined: Symbols.outline(Appearance.icons.family, root.name, Object.assign({

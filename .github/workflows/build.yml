@@ -53,7 +53,7 @@ jobs:
       - name: Build the package
         run: nix build -L
 
-  # #REVIEW(tests): Once the new tests are in, see if all this still fits.
+  # #REVIEW(tests) Once the new tests are in, see if all this still fits.
   shaders:
     name: Shaders
     needs: changes

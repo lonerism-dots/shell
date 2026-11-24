@@ -37,14 +37,14 @@ body:
       description: Attach `report.txt` from the folder the crash window opens. It includes details about your system and part of your environment, so check it before you send it.
     validations:
       required: true
-  # #TODO(cli): Name the CLI's command for reading a log in place of qs log.
+  # #TODO(cli) Name the CLI's command for reading a log in place of qs log.
   - type: upload
     attributes:
       label: 5. Log file
       description: Attach `log.qslog.log` from the same folder. If it's too big to upload, zip it first. To read it yourself, run `qs log log.qslog.log -r '*=true'` in that folder.
     validations:
       required: true
-  # #TODO(cli): Ask for the output of the CLI's version command instead.
+  # #TODO(cli) Ask for the output of the CLI's version command instead.
   - type: markdown
     attributes:
       value: |

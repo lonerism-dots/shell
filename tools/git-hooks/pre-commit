@@ -5,7 +5,7 @@ carries() {
     ! git diff --cached --quiet -- "$@"
 }
 
-# #REVIEW(tests): Once the new tests are in, decide what's worth running before
+# #REVIEW(tests) Once the new tests are in, decide what's worth running before
 # every commit.
 
 # The checks whose files the commit carries, by the filters of

@@ -7,7 +7,7 @@ import Quickshell.Bluetooth as Bluez
 Singleton {
     id: root
 
-    // #Hack(qmltypes): Quickshell types defaultAdapter by a name its qmltypes
+    // #Hack(qmltypes) Quickshell types defaultAdapter by a name its qmltypes
     // do not declare; the disable goes once the names match.
     readonly property var _adapter: Bluez.Bluetooth.defaultAdapter // qmllint disable unresolved-type
 
