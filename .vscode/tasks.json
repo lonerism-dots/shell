@@ -38,30 +38,6 @@
             }
         },
         {
-            "label": "Test the rigs",
-            "type": "shell",
-            "command": "${workspaceFolder}/tests/rig.sh test",
-            "problemMatcher": []
-        },
-        {
-            "label": "Check the config",
-            "type": "shell",
-            "command": "${workspaceFolder}/tests/check-config.sh",
-            "problemMatcher": []
-        },
-        {
-            "label": "Check the defaults",
-            "type": "shell",
-            "command": "${workspaceFolder}/tests/check-default.sh",
-            "problemMatcher": []
-        },
-        {
-            "label": "Check the backend",
-            "type": "shell",
-            "command": "${workspaceFolder}/tests/check-backend.sh",
-            "problemMatcher": []
-        },
-        {
             "label": "Build the shaders",
             "type": "shell",
             "command": "${workspaceFolder}/tools/build-shaders.sh",

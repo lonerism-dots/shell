@@ -4,26 +4,14 @@ set -euo pipefail
 tools_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repo="$(cd "$tools_dir/.." && pwd)"
 shell_dir="$repo/shell"
-stubs_dir="$repo/tests/rigs/stubs"
 out_dir="$repo/.cache/qml-vfs"
-rigs=false
 # Each file of the tree and its source, as `<file><tab><source>`.
 resources=()
 
-if [[ "${1:-}" == "--rigs" ]]; then
-    rigs=true
-    out_dir="$repo/.cache/qml-vfs-rigs"
-    shift
-fi
-
 if [[ $# -gt 0 ]]; then
-    echo "usage: build-qml-vfs.sh [--rigs]" >&2
+    echo "usage: build-qml-vfs.sh" >&2
     exit 2
 fi
-
-shell_only() {
-    grep -qE '^import (Quickshell|Lonerism)' "$1"
-}
 
 is_excluded() {
     case "$1" in
@@ -66,7 +54,7 @@ generate_qmldir() {
 }
 
 walk() {
-    local real="$1" vfs="$2" module="$3" entry name stub
+    local real="$1" vfs="$2" module="$3" entry name
     mkdir -p "$vfs"
 
     for entry in "$real"/*; do
@@ -77,15 +65,6 @@ walk() {
             holds_qml "$entry" || continue
             walk "$entry" "$vfs/$name" "$module.$name"
         elif [[ "$name" == *.qml || "$name" == *.js ]]; then
-            # Quickshell and the backend load only inside the shell, and one
-            # file that imports them breaks every rig that imports its module.
-            # In a rig, such a file becomes its stand-in at the same path under
-            # tests/rigs/stubs/, or is left out.
-            if "$rigs" && shell_only "$entry"; then
-                stub="$stubs_dir/${vfs#"$out_dir"/}/$name"
-                [[ -f "$stub" ]] && place "$stub" "$vfs/$name"
-                continue
-            fi
             # Copied, not linked: a link resolves back to a directory without a
             # qmldir, where a singleton reads as undeclared.
             place "$entry" "$vfs/$name"
@@ -103,15 +82,6 @@ mkdir -p "$out_dir"
 walk "$shell_dir" "$out_dir/qs" "qs"
 # Components reach their shaders through ../assets, as in the shell.
 cp -r "$shell_dir/assets" "$out_dir/qs/assets"
-
-if "$rigs"; then
-    mkdir -p "$out_dir/Rigs"
-    for file in "$repo"/tests/rigs/lib/*.qml; do
-        place "$file" "$out_dir/Rigs/$(basename "$file")"
-    done
-    generate_qmldir "$out_dir/Rigs" Rigs > "$out_dir/Rigs/qmldir"
-    resources+=("$out_dir/Rigs/qmldir"$'\t'"$out_dir/Rigs/qmldir")
-fi
 
 # qmlls ties a source file to its module only through a resource file in its
 # build directory that lists the module's qmldir too.

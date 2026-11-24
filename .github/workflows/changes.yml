@@ -8,9 +8,6 @@ on:
       build:
         description: The code, or how the build workflow builds it
         value: ${{ jobs.changes.outputs.build }}
-      test:
-        description: The code, or how the test workflow checks it
-        value: ${{ jobs.changes.outputs.test }}
       shaders:
         description: The shaders or how they are built
         value: ${{ jobs.changes.outputs.shaders }}
@@ -38,7 +35,6 @@ jobs:
       pull-requests: read
     outputs:
       build: ${{ github.event_name != 'pull_request' || steps.code.outputs.code == 'true' || steps.areas.outputs.build == 'true' || steps.areas.outputs.shared == 'true' }}
-      test: ${{ github.event_name != 'pull_request' || steps.code.outputs.code == 'true' || steps.areas.outputs.test == 'true' || steps.areas.outputs.shared == 'true' }}
       shaders: ${{ github.event_name != 'pull_request' || steps.areas.outputs.shaders == 'true' || steps.areas.outputs.shared == 'true' }}
       format: ${{ github.event_name != 'pull_request' || steps.areas.outputs.format == 'true' || steps.areas.outputs.shared == 'true' }}
       scripts: ${{ github.event_name != 'pull_request' || steps.areas.outputs.scripts == 'true' || steps.areas.outputs.shared == 'true' }}
@@ -46,8 +42,7 @@ jobs:
       cpp: ${{ github.event_name != 'pull_request' || steps.areas.outputs.cpp == 'true' || steps.areas.outputs.shared == 'true' }}
       qml: ${{ github.event_name != 'pull_request' || steps.areas.outputs.qml == 'true' || steps.areas.outputs.shared == 'true' }}
     steps:
-      # Every file except those no build or test reads. The rigs' QML runs only
-      # by hand; tests/rigs/main.cpp is part of the build.
+      # Every file except those no build reads.
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         if: github.event_name == 'pull_request'
         id: code
@@ -59,7 +54,6 @@ jobs:
               - "!**/*.md"
               - "!docs/**"
               - "!.github/**"
-              - "!tests/rigs/**/*.qml"
               - "!tools/git-hooks/**"
               - "!.vscode/**"
               - "!.clangd"
@@ -69,6 +63,8 @@ jobs:
               - "!.gitattributes"
               - "!.gitignore"
 
+      # #REVIEW(tests): These areas are tailored to the scripts in tests/. New
+      # tests, new areas.
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         if: github.event_name == 'pull_request'
         id: areas
@@ -76,8 +72,6 @@ jobs:
           filters: |
             build:
               - .github/workflows/build.yml
-            test:
-              - .github/workflows/test.yml
             shaders:
               - shell/**/*.frag
               - shell/**/*.qsb

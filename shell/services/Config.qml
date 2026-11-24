@@ -26,7 +26,6 @@ Singleton {
     property var _userText: null
 
     // `check` tests the value; `allowed` tells the user what `check` takes.
-    // tests/check-default.sh wants each key written out and read in one place.
     // Bindings call this, so it assigns no property: that would rerun them.
     function value(key, rules = {}) {
         const fallback = root._at(root._defaults, key);

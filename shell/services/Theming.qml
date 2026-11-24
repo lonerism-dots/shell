@@ -235,7 +235,7 @@ Singleton {
     }
 
     // Not at once: called directly, the chosen theme does not apply at the
-    // start, as the Restart checks in tests/check-config.sh show.
+    // start.
     on_ChosenIdChanged: Qt.callLater(root._followChosen)
     Component.onCompleted: {
         root._scan();

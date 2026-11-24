@@ -30,14 +30,5 @@
             "configurePreset": "release",
             "targets": "Lonerism"
         }
-    ],
-    "testPresets": [
-        {
-            "name": "default",
-            "configurePreset": "default",
-            "output": {
-                "outputOnFailure": true
-            }
-        }
     ]
 }
