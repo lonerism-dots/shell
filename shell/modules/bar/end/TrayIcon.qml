@@ -14,10 +14,15 @@ BarItem {
     // The glyphs' live area at this size: Material Symbols draw within 20 of
     // their 24. The margin rounds half down, so a tie gives the larger icon.
     readonly property int _margin: Math.ceil(root.size * 2 / 24 - 0.5)
+
+    // #TODO(monochrome) Create something like a single monochrome setting in
+    // the config file, so that the entire interface, including icons, becomes
+    // monochrome. But this setting can be left as is. Actually, it would be
+    // possible to create several personalized spaces. Several scales with
+    // different thresholds.
     readonly property bool monochrome: Config.value("bar.trayMonochrome") ?? false
 
-    // The tray may destroy an item it drops before its place has left, so the
-    // last icon stays.
+    // The tray may destroy the item before its place has left the bar.
     property string _icon: ""
 
     Binding on _icon {

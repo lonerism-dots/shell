@@ -4,7 +4,6 @@ import qs.components
 import qs.modules.bar
 import qs.services
 
-// #TODO(commandpalette): open the command palette on a click.
 BarItem {
     id: root
 
@@ -12,6 +11,9 @@ BarItem {
 
     readonly property list<string> _shipped: ["arch", "artix", "fedora", "linux", "nixos", "void"]
     readonly property string _choice: Config.value("bar.logo")
+
+    // #TODO(monochrome) The description is in the comment with the same marker
+    // in shell/modules/bar/end/TrayIcon.qml.
     readonly property bool _monochrome: Config.value("bar.logoMonochrome")
     readonly property string _path: root._choice.startsWith("/") ? root._choice : `${Paths.appConfig}/${root._choice}`
     readonly property bool _own: root._choice !== "distro" && Files.isFile(root._path)
