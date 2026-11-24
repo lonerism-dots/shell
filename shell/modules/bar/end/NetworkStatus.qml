@@ -14,7 +14,7 @@ BarItem {
     Icon {
         name: {
             if (Network.kind === Network.Wired)
-                return "cable";
+                return "lan";
             if (Network.kind === Network.Disconnected)
                 return "signal_wifi_off";
             if (!Network.online)
