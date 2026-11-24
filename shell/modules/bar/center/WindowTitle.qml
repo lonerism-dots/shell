@@ -12,7 +12,7 @@ BarItem {
         weight: Appearance.type.weight.regular
         color: Theme.content.secondary
     }
-    readonly property string text: Compositor.hasActiveWindow ? Compositor.activeWindowTitle : [Os.user, Os.host].filter(part => part).join("@")
+    readonly property string text: Compositor.hasActiveWindow ? Compositor.activeWindowTitle : [SysInfo.user, SysInfo.host].filter(part => part).join("@")
 
     readonly property bool _vertical: root.orientation === Qt.Vertical
     // Whole pixels, so a turned line keeps them.

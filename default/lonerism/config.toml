@@ -24,6 +24,9 @@ enabled = true
 clockDate = false
 clockSeconds = false
 
+logo = "distro"
+logoMonochrome = false
+
 trayMonochrome = false
 
 workspacesStyle = "dots"

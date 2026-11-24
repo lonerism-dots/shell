@@ -53,8 +53,8 @@ qt_add_qml_module(Lonerism
         backend/system/FileWatcher.cpp
         backend/system/FilesBackend.h
         backend/system/FilesBackend.cpp
-        backend/system/OsRelease.h
-        backend/system/OsRelease.cpp
+        backend/system/SysInfoBackend.h
+        backend/system/SysInfoBackend.cpp
 )
 
 target_include_directories(Lonerism PRIVATE ${lonerism_backend_dirs})
@@ -97,7 +97,7 @@ lonerism_add_test(backend/formats/SymbolsBackend LIBRARIES Qt6::Gui harfbuzz::ha
 lonerism_add_test(backend/formats/Toml LIBRARIES tomlplusplus::tomlplusplus)
 lonerism_add_test(backend/system/FileWatcher)
 lonerism_add_test(backend/system/FilesBackend)
-lonerism_add_test(backend/system/OsRelease)
+lonerism_add_test(backend/system/SysInfoBackend)
 
 # Every tests/rigs/**/tst_*.qml under Qt Quick Test. Not registered with
 # ctest: tests/rig.sh runs it against the qs.* tree, which only
