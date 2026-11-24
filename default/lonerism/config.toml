@@ -1,3 +1,6 @@
+# #TODO Sort it all shit: the order of the keys, their names and the formatting
+# are all unintuitive.
+
 [appearance]
 scale = 1.0
 theme = "flexoki-dark"
