@@ -22,8 +22,6 @@ Singleton {
 
     // A later call with the same key replaces the notification of this one.
     function send(key, title, body) {
-        if (!root._found)
-            return;
         root._waiting[key] = {
             title,
             body
@@ -59,7 +57,10 @@ Singleton {
             }
         }
 
-        onStarted: root._started = true
+        onStarted: {
+            root._started = true;
+            root._found = true;
+        }
         // Without the program there is no `started`, `exited` or stream.
         onRunningChanged: {
             if (running)
@@ -69,6 +70,7 @@ Singleton {
                 return;
             }
             root._sending = "";
+            root._waiting = {};
             root._found = false;
         }
     }

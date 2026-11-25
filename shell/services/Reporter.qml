@@ -86,6 +86,6 @@ Singleton {
 
     on_CanNotifyChanged: {
         if (!root._canNotify)
-            root.report("other", "noNotifier");
+            root.log("other", "noNotifier");
     }
 }
