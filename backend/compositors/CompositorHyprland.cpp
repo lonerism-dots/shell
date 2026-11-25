@@ -75,6 +75,9 @@ void CompositorHyprland::setKeyboardLayout(int index)
 void CompositorHyprland::setLayerBlur(const QString &layerNamespace, bool blur, qreal ignoreAlpha)
 {
     const QByteArray rule = layerBlurRequest(layerNamespace, blur, ignoreAlpha);
+    // #FIXME Every instance of the shell sends this same rule, so a second one
+    // overwrites the blur of the first, which sends it again only when
+    // Hyprland reloads its config.
     if (rule.isEmpty() || m_layerRules.value(layerNamespace) == rule)
         return;
     m_layerRules.insert(layerNamespace, rule);
