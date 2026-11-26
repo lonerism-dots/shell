@@ -3,7 +3,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
-import Lonerism
+import Lonerism as Plugin
 import qs.services
 
 Singleton {
@@ -53,7 +53,7 @@ Singleton {
     property var _colors: ({})
 
     function _shellColors(text) {
-        const document = Toml.read(text);
+        const document = Plugin.Toml.read(text);
         if (!document.ok) {
             Reporter.report("shellTheme", "invalidFile", {
                 reason: document.reason

@@ -1,4 +1,4 @@
-#include "SymbolsBackend.h"
+#include "Symbols.h"
 
 #include <QFont>
 #include <QPainterPath>
@@ -9,7 +9,7 @@
 #include <optional>
 #include <vector>
 
-struct SymbolsBackend::Face {
+struct Symbols::Face {
     QRawFont tables;
     hb_face_t *hbFace = nullptr;
     hb_font_t *hbFont = nullptr;
@@ -53,11 +53,11 @@ QString number(qreal value)
 
 } // namespace
 
-SymbolsBackend::SymbolsBackend(QObject *parent) : QObject(parent) { }
+Symbols::Symbols(QObject *parent) : QObject(parent) { }
 
-SymbolsBackend::~SymbolsBackend() = default;
+Symbols::~Symbols() = default;
 
-SymbolsBackend::Face *SymbolsBackend::face(const QString &family)
+Symbols::Face *Symbols::face(const QString &family)
 {
     const auto found = m_faces.find(family);
     if (found != m_faces.end())
@@ -74,8 +74,8 @@ SymbolsBackend::Face *SymbolsBackend::face(const QString &family)
     return m_faces.emplace(family, std::move(face)).first->second.get();
 }
 
-QString SymbolsBackend::outline(const QString &family, const QString &name, const QVariantMap &axes,
-                                qreal size)
+QString Symbols::outline(const QString &family, const QString &name, const QVariantMap &axes,
+                         qreal size)
 {
     Face *found = face(family);
     if (!found || name.isEmpty() || size <= 0)
@@ -143,10 +143,10 @@ QString SymbolsBackend::outline(const QString &family, const QString &name, cons
     return svg;
 }
 
-void SymbolsBackend::warnOnce(const QString &message)
+void Symbols::warnOnce(const QString &message)
 {
     if (m_warned.contains(message))
         return;
     m_warned.insert(message);
-    qWarning().noquote() << "SymbolsBackend:" << message;
+    qWarning().noquote() << "Symbols:" << message;
 }

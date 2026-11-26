@@ -10,7 +10,7 @@ class CompositorHyprland;
 // The compositor's window options and keyboard layouts, from the
 // implementation for the compositor whose socket location the service gives.
 // A value is -1 while the compositor does not tell it.
-class CompositorBackend : public QObject {
+class Compositor : public QObject {
     Q_OBJECT
     QML_ELEMENT
 
@@ -35,7 +35,7 @@ class CompositorBackend : public QObject {
     Q_PROPERTY(int keyboardLayoutIndex READ keyboardLayoutIndex NOTIFY keyboardLayoutsChanged)
 
 public:
-    explicit CompositorBackend(QObject *parent = nullptr);
+    explicit Compositor(QObject *parent = nullptr);
 
     QString hyprlandDirectory() const;
     void setHyprlandDirectory(const QString &directory);

@@ -1,23 +1,23 @@
-#include "FilesBackend.h"
+#include "FileSystem.h"
 
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
 #include <QSaveFile>
 
-FilesBackend::FilesBackend(QObject *parent) : QObject(parent) { }
+FileSystem::FileSystem(QObject *parent) : QObject(parent) { }
 
-QStringList FilesBackend::directories(const QString &path) const
+QStringList FileSystem::directories(const QString &path) const
 {
     return QDir(path).entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name);
 }
 
-QStringList FilesBackend::files(const QString &path) const
+QStringList FileSystem::files(const QString &path) const
 {
     return QDir(path).entryList(QDir::Files, QDir::Name);
 }
 
-QVariantMap FilesBackend::read(const QString &path) const
+QVariantMap FileSystem::read(const QString &path) const
 {
     QFile file(path);
     const bool ok = file.open(QIODevice::ReadOnly);
@@ -29,7 +29,7 @@ QVariantMap FilesBackend::read(const QString &path) const
     };
 }
 
-QVariantMap FilesBackend::write(const QString &path, const QString &text) const
+QVariantMap FileSystem::write(const QString &path, const QString &text) const
 {
     const QString directory = QFileInfo(path).absolutePath();
     QSaveFile file(path);
@@ -44,7 +44,7 @@ QVariantMap FilesBackend::write(const QString &path, const QString &text) const
     };
 }
 
-bool FilesBackend::remove(const QString &path) const
+bool FileSystem::remove(const QString &path) const
 {
     const QFileInfo info(path);
     if (info.isDir())
@@ -55,7 +55,7 @@ bool FilesBackend::remove(const QString &path) const
     return !info.exists() || QFile::remove(path);
 }
 
-bool FilesBackend::rename(const QString &path, const QString &newPath) const
+bool FileSystem::rename(const QString &path, const QString &newPath) const
 {
     // exists() follows a symlink, so a broken one would look missing.
     if (QFileInfo::exists(newPath) || QFileInfo(newPath).isSymLink())
@@ -65,7 +65,7 @@ bool FilesBackend::rename(const QString &path, const QString &newPath) const
     return QDir().rename(path, newPath);
 }
 
-bool FilesBackend::removeDirectory(const QString &path) const
+bool FileSystem::removeDirectory(const QString &path) const
 {
     const QFileInfo info(path);
     if (info.isSymLink())
@@ -75,7 +75,7 @@ bool FilesBackend::removeDirectory(const QString &path) const
     return info.isDir() && QDir(path).removeRecursively();
 }
 
-bool FilesBackend::isFile(const QString &path) const
+bool FileSystem::isFile(const QString &path) const
 {
     return QFileInfo(path).isFile();
 }

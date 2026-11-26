@@ -8,12 +8,12 @@
 
 // Reads, writes and removes small text files. Lists what directories hold,
 // and moves and removes directories. Works on the thread that draws.
-class FilesBackend : public QObject {
+class FileSystem : public QObject {
     Q_OBJECT
     QML_ELEMENT
 
 public:
-    explicit FilesBackend(QObject *parent = nullptr);
+    explicit FileSystem(QObject *parent = nullptr);
 
     // The names of the directories directly in `path`, sorted by name.
     Q_INVOKABLE QStringList directories(const QString &path) const;

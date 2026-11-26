@@ -4,7 +4,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import Lonerism
+import Lonerism as Plugin
 import qs.services
 
 // Thematization of User Applications.
@@ -61,7 +61,7 @@ Singleton {
         const invalid = reason => ({
                     reason
                 });
-        const document = Json.read(text);
+        const document = Plugin.Json.read(text);
         if (!document.ok)
             return invalid(`line ${document.errorLine}: ${document.reason}`);
         const manifest = document.value;
@@ -95,7 +95,7 @@ Singleton {
         const file = Files.read(path);
         if (!file.ok)
             return "";
-        const document = Json.read(file.text);
+        const document = Plugin.Json.read(file.text);
         const id = document.ok && root._isTable(document.value) ? document.value.id : undefined;
         return typeof id === "string" && root._idPattern.test(id) ? id : "";
     }
@@ -262,7 +262,7 @@ Singleton {
         const file = Files.read(path);
         if (!file.ok)
             return {};
-        const document = Toml.read(file.text);
+        const document = Plugin.Toml.read(file.text);
         if (!document.ok) {
             Reporter.report("theme", "invalidColors", {
                 file: path,

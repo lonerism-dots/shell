@@ -2,12 +2,12 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
-import Lonerism
+import Lonerism as Plugin
 
 Singleton {
     id: root
 
-    readonly property var _messages: Json.read(Files.read(Quickshell.shellDir + "/assets/messages.json").text).value ?? ({})
+    readonly property var _messages: Plugin.Json.read(Files.read(Quickshell.shellDir + "/assets/messages.json").text).value ?? ({})
     // Reported texts in the order they came, by category.
     readonly property var _reported: ({})
     // Texts only logged, by category.

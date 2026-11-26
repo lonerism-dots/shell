@@ -2,7 +2,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
-import Lonerism
+import Lonerism as Plugin
 
 Singleton {
     id: root
@@ -12,8 +12,8 @@ Singleton {
     // y down, the em from (0, 0) to (size, size). Empty when the font or the
     // icon is missing.
     function outline(family, name, axes, size) {
-        return root._backend.outline(family, name, axes, size);
+        return root._symbols.outline(family, name, axes, size);
     }
 
-    readonly property SymbolsBackend _backend: SymbolsBackend {}
+    readonly property Plugin.Symbols _symbols: Plugin.Symbols {}
 }

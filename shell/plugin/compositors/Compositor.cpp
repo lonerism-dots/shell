@@ -1,15 +1,15 @@
-#include "CompositorBackend.h"
+#include "Compositor.h"
 
 #include "CompositorHyprland.h"
 
-CompositorBackend::CompositorBackend(QObject *parent) : QObject(parent) { }
+Compositor::Compositor(QObject *parent) : QObject(parent) { }
 
-QString CompositorBackend::hyprlandDirectory() const
+QString Compositor::hyprlandDirectory() const
 {
     return m_hyprlandDirectory;
 }
 
-void CompositorBackend::setHyprlandDirectory(const QString &directory)
+void Compositor::setHyprlandDirectory(const QString &directory)
 {
     if (directory == m_hyprlandDirectory)
         return;
@@ -20,73 +20,72 @@ void CompositorBackend::setHyprlandDirectory(const QString &directory)
     m_hyprland = nullptr;
     if (!directory.isEmpty()) {
         m_hyprland = new CompositorHyprland(directory, this);
-        connect(m_hyprland, &CompositorHyprland::optionsChanged, this,
-                &CompositorBackend::optionsChanged);
+        connect(m_hyprland, &CompositorHyprland::optionsChanged, this, &Compositor::optionsChanged);
         connect(m_hyprland, &CompositorHyprland::keyboardLayoutsChanged, this,
-                &CompositorBackend::keyboardLayoutsChanged);
+                &Compositor::keyboardLayoutsChanged);
     }
     emit nameChanged();
     emit optionsChanged();
     emit keyboardLayoutsChanged();
 }
 
-QString CompositorBackend::name() const
+QString Compositor::name() const
 {
     return m_hyprland ? QStringLiteral("Hyprland") : QString();
 }
 
-int CompositorBackend::windowRadius() const
+int Compositor::windowRadius() const
 {
     return m_hyprland ? m_hyprland->options().radius : -1;
 }
 
-qreal CompositorBackend::windowRoundingPower() const
+qreal Compositor::windowRoundingPower() const
 {
     return m_hyprland ? m_hyprland->options().roundingPower : -1;
 }
 
-int CompositorBackend::outerGapTop() const
+int Compositor::outerGapTop() const
 {
     return m_hyprland ? m_hyprland->options().gapTop : -1;
 }
 
-int CompositorBackend::outerGapRight() const
+int Compositor::outerGapRight() const
 {
     return m_hyprland ? m_hyprland->options().gapRight : -1;
 }
 
-int CompositorBackend::outerGapBottom() const
+int Compositor::outerGapBottom() const
 {
     return m_hyprland ? m_hyprland->options().gapBottom : -1;
 }
 
-int CompositorBackend::outerGapLeft() const
+int Compositor::outerGapLeft() const
 {
     return m_hyprland ? m_hyprland->options().gapLeft : -1;
 }
 
-int CompositorBackend::windowBorderSize() const
+int Compositor::windowBorderSize() const
 {
     return m_hyprland ? m_hyprland->options().borderSize : -1;
 }
 
-QStringList CompositorBackend::keyboardLayouts() const
+QStringList Compositor::keyboardLayouts() const
 {
     return m_hyprland ? m_hyprland->keyboardLayouts().codes : QStringList();
 }
 
-int CompositorBackend::keyboardLayoutIndex() const
+int Compositor::keyboardLayoutIndex() const
 {
     return m_hyprland ? m_hyprland->keyboardLayouts().activeIndex : -1;
 }
 
-void CompositorBackend::setLayerBlur(const QString &layerNamespace, bool blur, qreal ignoreAlpha)
+void Compositor::setLayerBlur(const QString &layerNamespace, bool blur, qreal ignoreAlpha)
 {
     if (m_hyprland)
         m_hyprland->setLayerBlur(layerNamespace, blur, ignoreAlpha);
 }
 
-void CompositorBackend::nextKeyboardLayout()
+void Compositor::nextKeyboardLayout()
 {
     if (!m_hyprland)
         return;

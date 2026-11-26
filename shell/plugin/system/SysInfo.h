@@ -4,7 +4,7 @@
 #include <QString>
 #include <QtQmlIntegration>
 
-class SysInfoBackend : public QObject {
+class SysInfo : public QObject {
     Q_OBJECT
     QML_ELEMENT
 
@@ -12,7 +12,7 @@ class SysInfoBackend : public QObject {
     Q_PROPERTY(QString machineHostName READ machineHostName CONSTANT)
 
 public:
-    explicit SysInfoBackend(QObject *parent = nullptr);
+    explicit SysInfo(QObject *parent = nullptr);
 
     QString productType() const;
     QString machineHostName() const;

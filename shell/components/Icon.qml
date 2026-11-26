@@ -27,7 +27,8 @@ Item {
         })
     // #Hack(shaping) Qt 6.12 shapes text at a variable font's default axes,
     // so at FILL 1 it keeps Material Symbols' outlined glyph, whose fill shows
-    // seams. Goes once Qt shapes with the axes, with Symbols and its backend.
+    // seams. Goes once Qt shapes with the axes, with the Symbols service and
+    // its plugin type.
     readonly property string _outlined: Symbols.outline(Appearance.icons.family, root.name, Object.assign({
         "FILL": 0
     }, root._axes), root.iconStyle.size)

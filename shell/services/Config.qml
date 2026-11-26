@@ -2,7 +2,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
-import Lonerism
+import Lonerism as Plugin
 
 // The user's config.toml over default/lonerism/config.toml, which lists the
 // keys and their defaults.
@@ -136,7 +136,7 @@ Singleton {
             });
             return;
         }
-        const document = Toml.read(file.text);
+        const document = Plugin.Toml.read(file.text);
         if (!document.ok) {
             Reporter.report("config", "invalidFile", {
                 reason: `${root._defaultsPath}:${document.errorLine}: ${document.reason}`
@@ -173,7 +173,7 @@ Singleton {
             return;
         root._userText = text;
         Reporter.forget("config");
-        const document = Toml.read(text ?? "");
+        const document = Plugin.Toml.read(text ?? "");
         if (!document.ok) {
             Reporter.report("config", "invalidFile", {
                 reason: `${root._userPath}:${document.errorLine}: ${document.reason}`

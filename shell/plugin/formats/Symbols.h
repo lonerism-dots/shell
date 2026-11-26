@@ -11,13 +11,13 @@
 
 // The icons of a symbol font, such as Material Symbols: the glyph an icon's
 // name shapes to at the font's variable axes, drawn as an SVG path.
-class SymbolsBackend : public QObject {
+class Symbols : public QObject {
     Q_OBJECT
     QML_ELEMENT
 
 public:
-    explicit SymbolsBackend(QObject *parent = nullptr);
-    ~SymbolsBackend() override;
+    explicit Symbols(QObject *parent = nullptr);
+    ~Symbols() override;
 
     // In pixels of an em `size` high, y down, the em from (0, 0) to
     // (size, size) with its bottom edge on the baseline. `axes` holds a value

@@ -3,22 +3,22 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
-import Lonerism
+import Lonerism as Plugin
 
 // A value is -1 while the compositor does not tell it.
 Singleton {
     id: root
 
     // Empty without a supported compositor.
-    readonly property string name: backend.name
-    readonly property int windowRadius: backend.windowRadius
+    readonly property string name: compositor.name
+    readonly property int windowRadius: compositor.windowRadius
     // 2 draws a quarter circle, more draws a squarer corner.
-    readonly property real windowRoundingPower: backend.windowRoundingPower
-    readonly property int outerGapTop: backend.outerGapTop
-    readonly property int outerGapRight: backend.outerGapRight
-    readonly property int outerGapBottom: backend.outerGapBottom
-    readonly property int outerGapLeft: backend.outerGapLeft
-    readonly property int windowBorderSize: backend.windowBorderSize
+    readonly property real windowRoundingPower: compositor.windowRoundingPower
+    readonly property int outerGapTop: compositor.outerGapTop
+    readonly property int outerGapRight: compositor.outerGapRight
+    readonly property int outerGapBottom: compositor.outerGapBottom
+    readonly property int outerGapLeft: compositor.outerGapLeft
+    readonly property int windowBorderSize: compositor.windowBorderSize
 
     // Each { id, name, monitor, active, focused, occupied, urgent }: `active`
     // on its monitor, `focused` across all; special workspaces left out.
@@ -36,8 +36,8 @@ Singleton {
     readonly property bool hasActiveWindow: !root._noFocus && Hyprland.activeToplevel !== null
     readonly property string activeWindowTitle: root.hasActiveWindow ? (Hyprland.activeToplevel.title ?? "") : ""
     // XKB codes, such as "us", and the one in use; empty while unknown.
-    readonly property list<string> keyboardLayouts: backend.keyboardLayouts
-    readonly property string keyboardLayout: backend.keyboardLayouts[backend.keyboardLayoutIndex] ?? ""
+    readonly property list<string> keyboardLayouts: compositor.keyboardLayouts
+    readonly property string keyboardLayout: compositor.keyboardLayouts[compositor.keyboardLayoutIndex] ?? ""
 
     // #Hack Quickshell keeps Hyprland.activeToplevel on an activewindowv2
     // event without an address; goes once Quickshell clears it.
@@ -69,25 +69,25 @@ Singleton {
     }
 
     function nextKeyboardLayout() {
-        backend.nextKeyboardLayout();
+        compositor.nextKeyboardLayout();
     }
 
     // Only under pixels more opaque than `ignoreAlpha`; kept across reloads of
     // the compositor's configuration.
     function setLayerBlur(layerNamespace, blur, ignoreAlpha) {
-        backend.setLayerBlur(layerNamespace, blur, ignoreAlpha);
+        compositor.setLayerBlur(layerNamespace, blur, ignoreAlpha);
     }
 
     readonly property string _hyprlandSignature: String(Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") ?? "")
 
-    readonly property CompositorBackend _backend: CompositorBackend {
-        id: backend
+    readonly property Plugin.Compositor _compositor: Plugin.Compositor {
+        id: compositor
 
         hyprlandDirectory: root._hyprlandSignature ? `${Paths.runtime}/hypr/${root._hyprlandSignature}` : ""
     }
 
     Component.onCompleted: {
-        if (!backend.name)
+        if (!compositor.name)
             Reporter.report("other", "noCompositor");
     }
 }

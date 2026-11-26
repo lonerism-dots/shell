@@ -39,22 +39,22 @@ qt_add_qml_module(lonerism-plugin
     OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/bin/qml/Lonerism
     PLUGIN_TARGET lonerism-plugin
     SOURCES
-        shell/plugin/compositors/CompositorBackend.h
-        shell/plugin/compositors/CompositorBackend.cpp
+        shell/plugin/compositors/Compositor.h
+        shell/plugin/compositors/Compositor.cpp
         shell/plugin/compositors/CompositorHyprland.h
         shell/plugin/compositors/CompositorHyprland.cpp
         shell/plugin/formats/Json.h
         shell/plugin/formats/Json.cpp
-        shell/plugin/formats/SymbolsBackend.h
-        shell/plugin/formats/SymbolsBackend.cpp
+        shell/plugin/formats/Symbols.h
+        shell/plugin/formats/Symbols.cpp
         shell/plugin/formats/Toml.h
         shell/plugin/formats/Toml.cpp
+        shell/plugin/system/FileSystem.h
+        shell/plugin/system/FileSystem.cpp
         shell/plugin/system/FileWatcher.h
         shell/plugin/system/FileWatcher.cpp
-        shell/plugin/system/FilesBackend.h
-        shell/plugin/system/FilesBackend.cpp
-        shell/plugin/system/SysInfoBackend.h
-        shell/plugin/system/SysInfoBackend.cpp
+        shell/plugin/system/SysInfo.h
+        shell/plugin/system/SysInfo.cpp
 )
 
 target_include_directories(lonerism-plugin PRIVATE ${lonerism_plugin_dirs})

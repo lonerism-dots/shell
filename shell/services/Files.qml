@@ -3,7 +3,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
-import Lonerism
+import Lonerism as Plugin
 
 Singleton {
     id: root
@@ -11,35 +11,35 @@ Singleton {
     signal changed(string key, list<string> changedPaths)
 
     function directories(path) {
-        return root._backend.directories(path);
+        return root._fileSystem.directories(path);
     }
 
     function files(path) {
-        return root._backend.files(path);
+        return root._fileSystem.files(path);
     }
 
     function read(path) {
-        return root._backend.read(path);
+        return root._fileSystem.read(path);
     }
 
     function write(path, text) {
-        return root._backend.write(path, text);
+        return root._fileSystem.write(path, text);
     }
 
     function remove(path) {
-        return root._backend.remove(path);
+        return root._fileSystem.remove(path);
     }
 
     function rename(path, newPath) {
-        return root._backend.rename(path, newPath);
+        return root._fileSystem.rename(path, newPath);
     }
 
     function removeDirectory(path) {
-        return root._backend.removeDirectory(path);
+        return root._fileSystem.removeDirectory(path);
     }
 
     function isFile(path) {
-        return root._backend.isFile(path);
+        return root._fileSystem.isFile(path);
     }
 
     // Each key has a watcher of its own, so callers keep their own quiet
@@ -60,9 +60,9 @@ Singleton {
 
     property var _watchers: ({})
 
-    readonly property FilesBackend _backend: FilesBackend {}
+    readonly property Plugin.FileSystem _fileSystem: Plugin.FileSystem {}
     readonly property Component _watcher: Component {
-        FileWatcher {
+        Plugin.FileWatcher {
             id: watcher
 
             required property string key
