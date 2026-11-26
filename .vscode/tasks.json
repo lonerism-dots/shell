@@ -8,15 +8,15 @@
             "problemMatcher": []
         },
         {
-            "label": "Build the backend",
+            "label": "Build the plugin",
             "type": "shell",
-            "command": "${workspaceFolder}/tools/build-backend.sh",
+            "command": "${workspaceFolder}/tools/build-plugin.sh",
             "problemMatcher": []
         },
         {
-            "label": "Build the backend, optimized",
+            "label": "Build the plugin, optimized",
             "type": "shell",
-            "command": "${workspaceFolder}/tools/build-backend.sh release",
+            "command": "${workspaceFolder}/tools/build-plugin.sh release",
             "problemMatcher": []
         },
         {

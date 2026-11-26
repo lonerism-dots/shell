@@ -8,6 +8,6 @@ look      the shared visual language of the shell
 default   the defaults the user's configs override
 config    the initial user configs for other programs
 services  what the shell takes from the system
-backend   the C++ backend
+plugin    the QML plugin the services import
 shaders   the shaders
 nix       the Nix flake

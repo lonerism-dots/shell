@@ -75,7 +75,7 @@ jobs:
 
       - uses: actions/checkout@v7
 
-      - name: Build the backend
+      - name: Build the plugin
         run: |
           cmake --preset default
           cmake --build --preset default
@@ -98,8 +98,8 @@ jobs:
 
       - uses: actions/checkout@v7
 
-      - name: Build the backend
-        run: tools/build-backend.sh
+      - name: Build the plugin
+        run: tools/build-plugin.sh
 
       - name: QML
         run: tests/check-qml.sh

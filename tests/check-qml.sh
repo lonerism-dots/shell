@@ -24,7 +24,7 @@ if ! command -v jq >/dev/null; then
     exit 1
 fi
 if [[ ! -d "$repo/bin/qml/Lonerism" ]]; then
-    echo "check-qml.sh: no backend in bin/qml — run tools/build-backend.sh first." >&2
+    echo "check-qml.sh: no plugin in bin/qml — run tools/build-plugin.sh first." >&2
     exit 1
 fi
 

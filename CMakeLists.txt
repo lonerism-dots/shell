@@ -22,43 +22,43 @@ add_compile_options(
     -Wunreachable-code
 )
 
-# --- BACKEND MODULE ---
+# --- PLUGIN ---
 
 # The C++ types the services import with `import Lonerism`, built as one plugin
 # into bin/qml/Lonerism and found through QML2_IMPORT_PATH=<repo>/bin/qml. The
 # rest of the build stays in the build directory.
-set(lonerism_backend_dirs
-    ${CMAKE_CURRENT_SOURCE_DIR}/backend/compositors
-    ${CMAKE_CURRENT_SOURCE_DIR}/backend/formats
-    ${CMAKE_CURRENT_SOURCE_DIR}/backend/system
+set(lonerism_plugin_dirs
+    ${CMAKE_CURRENT_SOURCE_DIR}/shell/plugin/compositors
+    ${CMAKE_CURRENT_SOURCE_DIR}/shell/plugin/formats
+    ${CMAKE_CURRENT_SOURCE_DIR}/shell/plugin/system
 )
 
-qt_add_qml_module(Lonerism
+qt_add_qml_module(lonerism-plugin
     URI Lonerism
     VERSION 1.0
     OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/bin/qml/Lonerism
-    PLUGIN_TARGET Lonerism
+    PLUGIN_TARGET lonerism-plugin
     SOURCES
-        backend/compositors/CompositorBackend.h
-        backend/compositors/CompositorBackend.cpp
-        backend/compositors/CompositorHyprland.h
-        backend/compositors/CompositorHyprland.cpp
-        backend/formats/Json.h
-        backend/formats/Json.cpp
-        backend/formats/SymbolsBackend.h
-        backend/formats/SymbolsBackend.cpp
-        backend/formats/Toml.h
-        backend/formats/Toml.cpp
-        backend/system/FileWatcher.h
-        backend/system/FileWatcher.cpp
-        backend/system/FilesBackend.h
-        backend/system/FilesBackend.cpp
-        backend/system/SysInfoBackend.h
-        backend/system/SysInfoBackend.cpp
+        shell/plugin/compositors/CompositorBackend.h
+        shell/plugin/compositors/CompositorBackend.cpp
+        shell/plugin/compositors/CompositorHyprland.h
+        shell/plugin/compositors/CompositorHyprland.cpp
+        shell/plugin/formats/Json.h
+        shell/plugin/formats/Json.cpp
+        shell/plugin/formats/SymbolsBackend.h
+        shell/plugin/formats/SymbolsBackend.cpp
+        shell/plugin/formats/Toml.h
+        shell/plugin/formats/Toml.cpp
+        shell/plugin/system/FileWatcher.h
+        shell/plugin/system/FileWatcher.cpp
+        shell/plugin/system/FilesBackend.h
+        shell/plugin/system/FilesBackend.cpp
+        shell/plugin/system/SysInfoBackend.h
+        shell/plugin/system/SysInfoBackend.cpp
 )
 
-target_include_directories(Lonerism PRIVATE ${lonerism_backend_dirs})
-target_link_libraries(Lonerism PRIVATE
+target_include_directories(lonerism-plugin PRIVATE ${lonerism_plugin_dirs})
+target_link_libraries(lonerism-plugin PRIVATE
     Qt6::Core
     Qt6::Gui
     Qt6::Network

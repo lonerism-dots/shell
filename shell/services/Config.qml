@@ -115,7 +115,7 @@ Singleton {
                     key
                 });
             } else if (typeof reference === "object") {
-                // Array.isArray is false for a list from the backend.
+                // Array.isArray is false for a list from the plugin.
                 if (typeof table[name] === "object" && table[name].constructor !== Array)
                     root._reportUnknown(table[name], reference, lines, key);
                 else

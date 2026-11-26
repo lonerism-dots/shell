@@ -12,12 +12,12 @@ if ! command -v run-clang-tidy >/dev/null; then
     exit 1
 fi
 if [[ ! -f "$repo/.cache/build/compile_commands.json" ]]; then
-    echo "check-cpp.sh: no build — run tools/build-backend.sh first." >&2
+    echo "check-cpp.sh: no build — run tools/build-plugin.sh first." >&2
     exit 1
 fi
 
 # Qt adds -mno-direct-extern-access for GCC, and clang rejects it.
 run-clang-tidy -p "$repo/.cache/build" -quiet -j "$(nproc)" -removed-arg=-mno-direct-extern-access \
-    -source-filter="$repo/backend/.*\.cpp$" || fail "clang-tidy found problems"
+    -source-filter="$repo/shell/plugin/.*\.cpp$" || fail "clang-tidy found problems"
 
 finish

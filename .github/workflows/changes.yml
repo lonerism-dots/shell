@@ -24,7 +24,7 @@ on:
         description: A C++ file, or how it is built or linted
         value: ${{ jobs.changes.outputs.cpp }}
       qml:
-        description: The shell's QML, the backend it imports, or how it is linted
+        description: The shell's QML, the plugin it imports, or how it is linted
         value: ${{ jobs.changes.outputs.qml }}
 
 jobs:
@@ -109,10 +109,10 @@ jobs:
             qml:
               - shell/**/*.qml
               - shell/**/*.js
-              - backend/**
+              - shell/plugin/**
               - CMakeLists.txt
               - CMakePresets.json
-              - tools/build-backend.sh
+              - tools/build-plugin.sh
               - tools/build-qml-vfs.sh
               - tests/check-qml.sh
               - tests/lib.sh

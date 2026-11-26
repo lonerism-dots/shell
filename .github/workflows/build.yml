@@ -16,8 +16,8 @@ jobs:
       contents: read
       pull-requests: read
 
-  backend:
-    name: Backend (Release)
+  plugin:
+    name: Plugin (Release)
     needs: changes
     if: needs.changes.outputs.build == 'true'
     runs-on: ubuntu-latest
@@ -31,8 +31,8 @@ jobs:
 
       - uses: actions/checkout@v7
 
-      - name: Build the backend in Release
-        run: tools/build-backend.sh release
+      - name: Build the plugin in Release
+        run: tools/build-plugin.sh release
 
   package-nix:
     name: Package (Nix)
@@ -75,11 +75,11 @@ jobs:
   build-check:
     name: Build check
     if: always()
-    needs: [changes, backend, package-nix, shaders]
+    needs: [changes, plugin, package-nix, shaders]
     runs-on: ubuntu-latest
     permissions: {}
     steps:
       - uses: $/.github/actions/verify-checks
         with:
           needs: ${{ toJSON(needs) }}
-          checks: '{"backend": "build", "package-nix": "build", "shaders": "shaders"}'
+          checks: '{"plugin": "build", "package-nix": "build", "shaders": "shaders"}'
