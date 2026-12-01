@@ -1,0 +1,94 @@
+# Configuration
+
+Your config lives in `$XDG_CONFIG_HOME/lonerism/`, which is `~/.config/lonerism/` unless you've set `XDG_CONFIG_HOME`:
+
+```text
+lonerism/
+├── config.toml   - your settings
+├── themes/       - your own themes and templates, see Themes
+└── snippets/
+    └── themes/   - scripts that run when a theme is applied, see Themes
+```
+
+Since this wrapper won’t create the files for you, just make your own config.toml and drop in whatever settings you need, atomically:
+
+```toml
+[appearance]
+theme = "gruvbox-dark"
+
+[surface]
+opacity = 0.65
+
+[bar]
+trayMonochrome = true
+# It's my everyday settings btw.
+```
+
+## When Changes Apply
+
+As soon as you save the file. No restart needed.
+
+If a value is wrong for its key, you get a notification, and the key takes its default. A misspelled or unknown key gets you a notification too. If the file isn't valid TOML at all, the notification says why, and every key takes its default.
+
+## Keys
+
+The frame around the screen and the bar along one edge are a single shape, the surface, with an opening in the middle for your windows.
+
+### Appearance
+
+| Name | Description | Type | Default | Limits |
+|---|---|---|---|---|
+| scale | Scales every size in the shell except corner radii | float | `1.0` | [0.5 - 2] |
+| theme | The theme, by its ID, see [Themes](themes.md) | string | `"flexoki-dark"` | |
+| colorStyle | The color of active elements, like the current workspace: `neutral` for the text color, `accent` for the theme's accent | string | `"neutral"` | |
+| font | The font for all text, or empty for Qt's default font | string | `"Google Sans Flex"` | |
+| elementCorners | The corner radius of shapes like the workspace dots: `round`, `auto` or a radius in pixels, see below | string or float | `"round"` | [0 - ...] |
+
+**elementCorners**
+
+- `round` rounds the corners fully, so a square becomes a circle and a longer shape a pill.
+- `auto` takes 30% of Hyprland's `decoration:rounding`.
+
+### Locale
+
+| Name | Description | Type | Default |
+|---|---|---|---|
+| hourFormat | The clock format: `12`, `24`, or `auto` to follow your locale | string | `"auto"` |
+
+### Surface
+
+| Name | Description | Type | Default | Limits |
+|---|---|---|---|---|
+| orientation | The screen edge the bar sits on: `top`, `right`, `bottom` or `left` | string | `"left"` | |
+| opacity | How opaque the surface is: `theme` for the theme's own value, or a number | string or float | `"theme"` | [0 - 1] |
+| blur | Blurs what's behind the surface | bool | `true` | |
+| panelCorners | Also rounds the opening's corners at the ends of the bar when the frame is off | bool | `false` | |
+
+### Frame
+
+| Name | Description | Type | Default | Limits |
+|---|---|---|---|---|
+| enabled | Draws the frame around the screen | bool | `true` | |
+| width | The frame's width in pixels, no thicker than the bar | int | `6` | [1 - 40] |
+
+### Bar
+
+| Name | Description | Type | Default | Limits |
+|---|---|---|---|---|
+| enabled | Draws the bar | bool | `true` | |
+| clockDate | Shows the day of the month after the time | bool | `false` | |
+| clockSeconds | Shows the seconds | bool | `false` | |
+| logo | The logo at the start of the bar: `distro` for your system's, or the path of an image, see below | string | `"distro"` | |
+| logoMonochrome | Draws your own logo image in a single theme color | bool | `false` | |
+| trayMonochrome | Draws tray icons in a single theme color | bool | `false` | |
+| workspacesStyle | How workspaces look: `dots` | string | `"dots"` | |
+| workspacesShown | How many workspaces the bar shows at once, paging to the active one, or `0` to hide them | int | `5` | [0 - 20] |
+| workspacesTotal | The highest workspace number the bar shows, or `0` for no limit, though an active workspace past it still shows | int | `10` | [0 - ...] |
+| workspacesDotsAnimation | How the active dot moves: `caterpillar` crawls to the new dot, `expand` stretches the active dot into a pill | string | `"caterpillar"` | |
+
+**logo**
+
+- `distro` draws the logo of the system Lonerism runs on, found by the `ID` in its os-release, or Tux when Lonerism has no logo for that system.
+- A path draws your own image: an absolute one, like `/home/you/logo.svg`, or one relative to `~/.config/lonerism`, like `logo.svg`. `~` isn't expanded. Without a file there, the logo is Tux.
+
+Lonerism's logos are drawn in a single theme color. Your own image keeps its colors and gets the corners of `elementCorners`; with `logoMonochrome`, it is drawn in the theme color instead, and only its shape shows.
