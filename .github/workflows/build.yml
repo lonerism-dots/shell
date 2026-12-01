@@ -27,7 +27,7 @@ jobs:
         shell: bash
     steps:
       - name: Install the packages
-        run: pacman -Syu --noconfirm --needed base-devel cmake ninja qt6-base qt6-declarative tomlplusplus harfbuzz
+        run: pacman -Syu --noconfirm --needed base-devel rust pkgconf jq qt6-base qt6-declarative fontconfig
 
       - uses: actions/checkout@v7
 

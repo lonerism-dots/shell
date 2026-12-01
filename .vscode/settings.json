@@ -13,12 +13,14 @@
         "-I",
         "${workspaceFolder}/.cache/qml-vfs",
         "-I",
-        "${workspaceFolder}/bin/qml",
-        "--no-cmake-calls"
+        "${workspaceFolder}/bin/qml"
     ],
     "search.exclude": {
         "bin/": true,
-        ".cache/": true,
-        "build/": true
+        ".cache/": true
+    },
+    "files.watcherExclude": {
+        "**/bin/**": true,
+        "**/.cache/**": true
     }
 }

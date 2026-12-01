@@ -1,4 +1,3 @@
-pragma ComponentBehavior: Bound
 pragma Singleton
 
 import QtQuick
@@ -42,32 +41,15 @@ Singleton {
         return root._fileSystem.isFile(path);
     }
 
-    // Each key has a watcher of its own, so callers keep their own quiet
-    // moment and comparison.
     function watch(key, paths, compareContent = false) {
-        const watcher = root._watchers[key] ?? root._watcher.createObject(root, {
-            key
-        });
-        root._watchers[key] = watcher;
-        watcher.compareContent = compareContent;
-        watcher.paths = paths;
+        root._fileSystem.watch(key, paths, compareContent);
     }
 
     function unwatch(key) {
-        root._watchers[key]?.destroy();
-        delete root._watchers[key];
+        root._fileSystem.unwatch(key);
     }
 
-    property var _watchers: ({})
-
-    readonly property Plugin.FileSystem _fileSystem: Plugin.FileSystem {}
-    readonly property Component _watcher: Component {
-        Plugin.FileWatcher {
-            id: watcher
-
-            required property string key
-
-            onChanged: changedPaths => root.changed(watcher.key, changedPaths)
-        }
+    readonly property Plugin.FileSystem _fileSystem: Plugin.FileSystem {
+        onChanged: (key, changedPaths) => root.changed(key, changedPaths)
     }
 }

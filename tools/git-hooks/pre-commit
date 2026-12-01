@@ -11,7 +11,7 @@ carries() {
 # The checks whose files the commit carries, by the filters of
 # .github/workflows/changes.yml.
 checks=()
-if carries '*.cpp' '*.h' '*.qml' .clang-format .qmlformat.ini tests/check-format.sh tests/lib.sh; then
+if carries '*.cpp' '*.h' '*.qml' shell/plugin/.clang-format .qmlformat.ini tests/check-format.sh tests/lib.sh; then
     checks+=(check-format.sh)
 fi
 if carries '*.sh' 'tools/git-hooks/*'; then

@@ -33,6 +33,7 @@
         "title": "Problem",
         "missingTextFont": "The font {family} is missing: text falls back to another.",
         "missingIconFont": "The font {family} is missing: icons are not drawn.",
+        "iconNotDrawn": "The icon {name} is not drawn: {reason}.",
         "noCompositor": "No supported compositor. Some features might behave strangely.",
         "noNotifier": "notify-send is missing. You will not receive certain notifications until you fix this."
     }

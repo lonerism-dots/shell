@@ -56,8 +56,8 @@ jobs:
               - "!.github/**"
               - "!tools/git-hooks/**"
               - "!.vscode/**"
-              - "!.clangd"
-              - "!.clang-format"
+              - "!shell/plugin/.clangd"
+              - "!shell/plugin/.clang-format"
               - "!.qmlformat.ini"
               - "!.editorconfig"
               - "!.gitattributes"
@@ -83,7 +83,7 @@ jobs:
               - "**/*.cpp"
               - "**/*.h"
               - "**/*.qml"
-              - .clang-format
+              - shell/plugin/.clang-format
               - .qmlformat.ini
               - tests/check-format.sh
               - tests/lib.sh
@@ -100,9 +100,12 @@ jobs:
             cpp:
               - "**/*.cpp"
               - "**/*.h"
-              - CMakeLists.txt
-              - CMakePresets.json
-              - .clang-tidy
+              - "**/Cargo.toml"
+              - Cargo.lock
+              - .cargo/**
+              - shell/plugin/build.rs
+              - shell/plugin/.clang-tidy
+              - tools/build-plugin.sh
               - tests/check-cpp.sh
               - tests/lib.sh
               - .github/workflows/lint.yml
@@ -110,8 +113,9 @@ jobs:
               - shell/**/*.qml
               - shell/**/*.js
               - shell/plugin/**
-              - CMakeLists.txt
-              - CMakePresets.json
+              - "**/Cargo.toml"
+              - Cargo.lock
+              - .cargo/**
               - tools/build-plugin.sh
               - tools/build-qml-vfs.sh
               - tests/check-qml.sh

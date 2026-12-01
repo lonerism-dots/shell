@@ -3,8 +3,6 @@ Checks: >
   clang-analyzer-*,
   portability-restrict-system-includes
 WarningsAsErrors: "*"
-# What moc generates includes Qt by file names.
-ExcludeHeaderFilterRegex: "_autogen/"
 CheckOptions:
   # Qt headers by their capitalized names, such as <QObject>, not by their file
   # names, such as <qobject.h> or <QtCore/qobject.h>.

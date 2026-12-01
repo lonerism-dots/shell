@@ -71,14 +71,12 @@ jobs:
         shell: bash
     steps:
       - name: Install the packages
-        run: pacman -Syu --noconfirm --needed base-devel cmake ninja clang qt6-base qt6-declarative tomlplusplus harfbuzz
+        run: pacman -Syu --noconfirm --needed base-devel rust pkgconf jq clang qt6-base qt6-declarative fontconfig
 
       - uses: actions/checkout@v7
 
       - name: Build the plugin
-        run: |
-          cmake --preset default
-          cmake --build --preset default
+        run: tools/build-plugin.sh
 
       - name: C++
         run: tests/check-cpp.sh
@@ -94,7 +92,7 @@ jobs:
         shell: bash
     steps:
       - name: Install the packages
-        run: pacman -Syu --noconfirm --needed base-devel cmake ninja qt6-base qt6-declarative tomlplusplus harfbuzz quickshell jq
+        run: pacman -Syu --noconfirm --needed base-devel rust pkgconf jq qt6-base qt6-declarative fontconfig quickshell
 
       - uses: actions/checkout@v7
 
