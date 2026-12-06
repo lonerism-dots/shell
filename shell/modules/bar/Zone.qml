@@ -1,5 +1,9 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
+import QtQuick.Effects
 import qs.components
+import qs.services
 
 Item {
     id: root
@@ -20,6 +24,15 @@ Item {
     readonly property int _margin: Appearance.spacing.regular
     readonly property int _available: (root._vertical ? root.width : root.height) - 2 * root._margin
 
+    readonly property real _startEdge: startStack.along + startStack.length
+    readonly property real _endEdge: Math.max(root._startEdge, endStack.along)
+    readonly property real _between: (root._startEdge + root._endEdge) / 2
+    readonly property int _fadingEdgeLength: Appearance.scaled(16)
+
+    function _stop(along) {
+        return root._length > 0 ? along / root._length : 0;
+    }
+
     Stack {
         id: startStack
 
@@ -33,19 +46,31 @@ Item {
         items: root.start
     }
 
-    Stack {
-        id: centerStack
+    Item {
+        anchors.fill: parent
+        layer.enabled: true
+        layer.effect: MultiEffect {
+            maskEnabled: true
+            maskSource: fadingEdges
+            // Follows the mask's alpha on a smoothstep curve.
+            maskThresholdMin: 0.5
+            maskSpreadAtMin: 1
+        }
 
-        // Settled on a whole pixel, and off it by half of what the length
-        // still has to change.
-        readonly property real along: Math.round((root._length - centerStack.settledLength) / 2) + (centerStack.settledLength - centerStack.length) / 2
+        Stack {
+            id: centerStack
 
-        x: root._vertical ? root._margin : centerStack.along
-        y: root._vertical ? centerStack.along : root._margin
-        orientation: root.orientation
-        available: root._available
-        screenName: root.screenName
-        items: root.center
+            // Settled on a whole pixel, and off it by half of what the length
+            // still has to change.
+            readonly property real along: Math.round((root._length - centerStack.settledLength) / 2) + (centerStack.settledLength - centerStack.length) / 2
+
+            x: root._vertical ? root._margin : centerStack.along
+            y: root._vertical ? centerStack.along : root._margin
+            orientation: root.orientation
+            available: root._available
+            screenName: root.screenName
+            items: root.center
+        }
     }
 
     Stack {
@@ -59,5 +84,34 @@ Item {
         available: root._available
         screenName: root.screenName
         items: root.end
+    }
+
+    Rectangle {
+        id: fadingEdges
+
+        anchors.fill: parent
+        visible: false
+        layer.enabled: true
+
+        gradient: Gradient {
+            orientation: root._vertical ? Gradient.Vertical : Gradient.Horizontal
+
+            GradientStop {
+                position: root._stop(root._startEdge)
+                color: "transparent"
+            }
+            GradientStop {
+                position: root._stop(Math.min(root._startEdge + root._fadingEdgeLength, root._between))
+                color: Theme.content.primary
+            }
+            GradientStop {
+                position: root._stop(Math.max(root._endEdge - root._fadingEdgeLength, root._between))
+                color: Theme.content.primary
+            }
+            GradientStop {
+                position: root._stop(root._endEdge)
+                color: "transparent"
+            }
+        }
     }
 }
