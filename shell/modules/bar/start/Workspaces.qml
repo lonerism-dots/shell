@@ -85,8 +85,11 @@ BarItem {
 
     Component.onCompleted: root._previous = root._active
 
-    // The room the mark takes beyond a dot, before the dot at `index`.
-    function _extraBefore(index) {
+    // The room the mark takes beyond a dot, before the dot at `index`. A
+    // swallowed dot waits in the middle, to come out alike to either side.
+    function _extraBefore(index, swallowed) {
+        if (swallowed)
+            return Math.floor(root._extra / 2);
         return index > root._active || (index === root._active && root._cameDown) ? root._extra : 0;
     }
 
@@ -139,13 +142,16 @@ BarItem {
                 readonly property int index: slot.modelData
                 readonly property bool active: drawn.index === root._active
                 readonly property real _top: slot.offset + extra.value
+                readonly property real _inactiveStart: drawn._top + root._ring
+                readonly property real _inactiveEnd: drawn._inactiveStart + root._inactive
                 // From 0 to 1; a covered dot goes into the mark.
-                readonly property real _covered: mark.visible ? Math.max(0, Math.min(1, (Math.min(drawn._top + root._ring + root._inactive, mark._end) - Math.max(drawn._top + root._ring, mark._start)) / root._inactive)) : 0
+                readonly property real _covered: mark.visible ? Math.max(0, Math.min(1, (Math.min(drawn._inactiveEnd, mark._end) - Math.max(drawn._inactiveStart, mark._start)) / root._inactive)) : 0
+                readonly property bool _swallowed: drawn.active && drawn._covered === 1
                 readonly property real _share: slot.presenceScale * (1 - drawn._covered)
                 readonly property real _alongSize: root._inactive + (root.pill - root._inactive) * growth.value
                 readonly property real _acrossSize: root._inactive + (root.dot - root._inactive) * growth.value
                 // Grown, it starts where the mark's room does.
-                readonly property real _along: drawn._top + root._ring - (extra.value + root._ring) * growth.value
+                readonly property real _along: drawn._inactiveStart - (extra.value + root._ring) * growth.value
                 readonly property real _acrossAt: root._ring * (1 - growth.value)
 
                 to: root._rect(drawn._along + drawn._alongSize * (1 - drawn._share) / 2, drawn._acrossAt + drawn._acrossSize * (1 - drawn._share) / 2, drawn._alongSize * drawn._share, drawn._acrossSize * drawn._share)
@@ -156,7 +162,7 @@ BarItem {
                 Animatable {
                     id: extra
 
-                    to: root._extraBefore(drawn.index)
+                    to: root._extraBefore(drawn.index, drawn._swallowed)
                 }
 
                 Animatable {
