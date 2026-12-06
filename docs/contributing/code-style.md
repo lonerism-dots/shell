@@ -63,6 +63,7 @@ Example:
 - One explicit state with a clear priority beats several booleans that can contradict each other.
 - Check the lifetime of every `Loader`, signal connection, timer and asynchronous callback.
 - Don't let loose typing hide a type or import error.
+- A click target is always a rectangle, never clipped to the rounding of the shape drawn. Clipping only takes area away, and a small target is harder to hit for people with fine motor difficulties ([WCAG 2.2 SC 2.5.8](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html); the note in [CSS Backgrounds 3, §4.3](https://www.w3.org/TR/css-backgrounds-3/#corner-clipping)).
 
 ## The Plugin
 
