@@ -8,7 +8,7 @@ import qs.services
 
 // #TODO Highlight the dots of workspaces with an urgent window.
 
-// #TODO Add a scratchpad view.
+// #TODO(scratchpad) Add a scratchpad view.
 // Toggle: click the active dot, or a Hyprland keybinding; the same action
 // exits.
 // On enter: the dots shrink, grow more transparent and blur; the mark moves to
@@ -169,7 +169,7 @@ BarItem {
                     anchors.centerIn: parent
                     width: root._vertical ? root.width : parent.width + root.gap
                     height: root._vertical ? parent.height + root.gap : root.height
-                    enabled: slot.enabled
+                    enabled: slot.enabled && drawn._covered < 1
                     cursorShape: Qt.PointingHandCursor
                     onClicked: Compositor.focusWorkspace(root._ids[drawn.index])
                 }
@@ -209,6 +209,14 @@ BarItem {
             to: root._rect(mark._start, 0, Math.max(root.dot, mark._end - mark._start), root.dot)
             spring: null
             color: Theme.content.active
+
+            // #TODO(scratchpad) Toggle the scratchpad view.
+            MouseArea {
+                anchors.centerIn: parent
+                width: root._vertical ? root.width : parent.width + root.gap
+                height: root._vertical ? parent.height + root.gap : root.height
+                cursorShape: Qt.PointingHandCursor
+            }
         }
     }
 }
