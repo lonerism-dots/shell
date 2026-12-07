@@ -6,8 +6,6 @@ import qs.components
 import qs.modules.bar
 import qs.services
 
-// #TODO Highlight the dots of workspaces with an urgent window.
-
 // #TODO(scratchpad) Add a scratchpad view.
 // Toggle: click the active dot, or a Hyprland keybinding; the same action
 // exits.
@@ -54,6 +52,7 @@ BarItem {
     readonly property bool _expand: Config.value("bar.workspacesDotsAnimation", {
         choices: ["caterpillar", "expand"]
     }) === "expand"
+    readonly property bool _urgentHighlight: Config.value("bar.workspacesUrgentHighlight") ?? true
     readonly property var _activeWorkspace: Compositor.workspaces.find(workspace => workspace.monitor === root.screenName && workspace.active)
     readonly property int _activeId: root._activeWorkspace?.id ?? 1
     readonly property int _first: root.shown > 0 ? Math.floor((root._activeId - 1) / root.shown) * root.shown : 0
@@ -63,6 +62,7 @@ BarItem {
         length: root._last - root._first
     }, (_, index) => root._first + index + 1)
     readonly property int _active: root._ids.indexOf(root._activeId)
+    readonly property var _urgentIds: root._urgentHighlight ? Compositor.workspaces.filter(workspace => workspace.urgent).map(workspace => workspace.id) : []
 
     // The mark takes its room on the side it came from, so its target stays.
     property bool _cameDown: false
@@ -141,6 +141,7 @@ BarItem {
 
                 readonly property int index: slot.modelData
                 readonly property bool active: drawn.index === root._active
+                readonly property bool urgent: root._urgentIds.includes(root._ids[drawn.index])
                 readonly property real _top: slot.offset + extra.value
                 readonly property real _inactiveStart: drawn._top + root._ring
                 readonly property real _inactiveEnd: drawn._inactiveStart + root._inactive
@@ -156,7 +157,7 @@ BarItem {
 
                 to: root._rect(drawn._along + drawn._alongSize * (1 - drawn._share) / 2, drawn._acrossAt + drawn._acrossSize * (1 - drawn._share) / 2, drawn._alongSize * drawn._share, drawn._acrossSize * drawn._share)
                 spring: null
-                color: root._expand && drawn.active ? Theme.content.active : Theme.content.tertiary
+                color: drawn.urgent ? Theme.critical.fill : root._expand && drawn.active ? Theme.content.active : Theme.content.tertiary
                 opacity: slot.presence
 
                 Animatable {
@@ -214,7 +215,7 @@ BarItem {
 
             to: root._rect(mark._start, 0, Math.max(root.dot, mark._end - mark._start), root.dot)
             spring: null
-            color: Theme.content.active
+            color: root._urgentIds.includes(root._activeId) ? Theme.critical.fill : Theme.content.active
 
             // #TODO(scratchpad) Toggle the scratchpad view.
             MouseArea {

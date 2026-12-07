@@ -85,6 +85,7 @@ The frame around the screen and the bar along one edge are a single shape, the s
 | workspacesShown | How many workspaces the bar shows at once, paging to the active one, or `0` to hide them | int | `5` | [0 - 20] |
 | workspacesTotal | The highest workspace number the bar shows, or `0` for no limit, though an active workspace past it still shows | int | `10` | [0 - ...] |
 | workspacesDotsAnimation | How the active dot moves: `caterpillar` crawls to the new dot, `expand` stretches the active dot into a pill | string | `"caterpillar"` | |
+| workspacesUrgentHighlight | Highlights workspaces with a window that asks for attention | bool | `true` | |
 
 **logo**
 
