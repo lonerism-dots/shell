@@ -29,6 +29,7 @@ Singleton {
         readonly property color primary: root._primary
         readonly property color secondary: root._colors.contentSecondary ?? "transparent"
         readonly property color tertiary: root._colors.contentTertiary ?? "transparent"
+        readonly property color quaternary: root._colors.contentQuaternary ?? "transparent"
     }
 
     component Backdrop: QtObject {
@@ -42,7 +43,7 @@ Singleton {
         required property color content
     }
 
-    readonly property list<string> _roles: ["surface", "contentPrimary", "contentSecondary", "contentTertiary", "backdropHover", "backdropPress", "backdropActive", "accent", "accentContent", "critical", "criticalContent"]
+    readonly property list<string> _roles: ["surface", "contentPrimary", "contentSecondary", "contentTertiary", "contentQuaternary", "backdropHover", "backdropPress", "backdropActive", "accent", "accentContent", "critical", "criticalContent"]
     readonly property string _shellFile: "lonerism.toml"
     readonly property color _primary: root._colors.contentPrimary ?? "transparent"
     readonly property string _colorStyle: Config.value("appearance.colorStyle", {

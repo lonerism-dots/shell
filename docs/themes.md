@@ -107,6 +107,7 @@ surface = { color = "{{ background }}", alpha = 0.95 }
 contentPrimary = "{{ foreground }}"
 contentSecondary = "{{ foregroundDim }}"
 contentTertiary = { color = "{{ foreground }}", alpha = 0.5 }
+contentQuaternary = { color = "{{ foreground }}", alpha = 0.25 }
 
 backdropHover = { color = "{{ foreground }}", alpha = 0.08 }
 backdropPress = { color = "{{ foreground }}", alpha = 0.1 }
@@ -126,7 +127,8 @@ It has to give every role:
 | surface | The fill of the frame and the bar |
 | contentPrimary | Text and icons, like the clock |
 | contentSecondary | Less important text and icons, like the window title and the status icons |
-| contentTertiary | The least important marks, like inactive workspace dots |
+| contentTertiary | Quiet marks, like inactive workspace dots |
+| contentQuaternary | Marks quieter than `contentTertiary`, like empty workspace dots when `[bar] workspacesEmpty` is `dim` |
 | backdropHover | The background of a hovered item |
 | backdropPress | The background of a pressed item |
 | backdropActive | The background of an active item |
