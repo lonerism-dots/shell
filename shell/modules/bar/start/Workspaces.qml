@@ -28,6 +28,8 @@ BarItem {
     readonly property int pill: 2 * root.dot + root.gap
     readonly property int _step: root.dot + root.gap
     readonly property int _extra: root.pill - root.dot
+    readonly property int _swallowInset: Appearance.scaled(1)
+    readonly property real _swallowDepth: Math.min(1, 2 * root._swallowInset / root._inactive)
 
     readonly property int _maxShown: 20
     readonly property string _style: Config.value("bar.workspacesStyle", {
@@ -199,6 +201,10 @@ BarItem {
         return order.indexOf(key) > order.indexOf(root._activeKey) ? root._extra : 0;
     }
 
+    function _passRoom(slot) {
+        return (mark._start + mark._end) / 2 < root._roomStart(slot) + root.dot / 2 ? root._extra : 0;
+    }
+
     // A rect in the bar's own axes: along it and across it.
     function _rect(along, across, alongSize, acrossSize) {
         return root._vertical ? Qt.rect(across, along, acrossSize, alongSize) : Qt.rect(along, across, alongSize, acrossSize);
@@ -227,8 +233,7 @@ BarItem {
         screenName: root.screenName
         spacing: root.gap
         model: root._keys
-        // Holds the dot's room; the dot itself is drawn in the shape, which
-        // joins only its own children.
+        // Holds the dot's room; the dot itself is drawn in the dot layer.
         delegate: BarItem {
             id: slot
 
@@ -247,7 +252,7 @@ BarItem {
             Morph {
                 id: drawn
 
-                parent: shape
+                parent: dotLayer
 
                 readonly property int workspaceId: root._keyIds[slot.modelData] ?? 0
                 readonly property bool active: drawn.workspaceId === root._activeId
@@ -255,15 +260,17 @@ BarItem {
                 readonly property bool urgent: root._urgentIds.includes(drawn.workspaceId)
                 readonly property bool _going: !root._keys.includes(slot.modelData)
                 property bool _goneInside: false
+                readonly property bool _taken: drawn.active || drawn._leaving
+                property bool _leaving: false
                 readonly property real _top: slot.offset + extra.value
                 readonly property real _inactiveStart: drawn._top + root._ring
                 readonly property real _inactiveEnd: drawn._inactiveStart + root._inactive
-                // From 0 to 1; a covered dot goes into the mark.
+                // From 0 to 1.
                 readonly property real _covered: mark.visible ? Math.max(0, Math.min(1, (Math.min(drawn._inactiveEnd, mark._end) - Math.max(drawn._inactiveStart, mark._start)) / root._inactive)) : 0
                 // By edges: _covered can miss 1 by rounding.
                 readonly property bool _inside: mark.visible && mark._start <= drawn._inactiveStart && drawn._inactiveEnd <= mark._end
                 readonly property bool _swallowed: drawn.active && drawn._inside
-                readonly property real _share: drawn._goneInside ? 0 : slot.presenceScale * (1 - drawn._covered)
+                readonly property real _share: drawn._goneInside ? 0 : slot.presenceScale * (drawn._taken ? 1 - drawn._covered * root._swallowDepth : 1)
                 readonly property real _alongSize: root._inactive + (root.pill - root._inactive) * growth.value
                 readonly property real _acrossSize: root._inactive + (root.dot - root._inactive) * growth.value
                 // Grown, it starts where the mark's room does.
@@ -282,11 +289,24 @@ BarItem {
                 opacity: slot.presence
 
                 on_GoingChanged: drawn._goneInside = drawn._going && drawn._inside
+                onActiveChanged: drawn._leaving = !drawn.active && drawn._covered > 0
+
+                // Mid-_update the mark is misplaced, so release on a frame.
+                Connections {
+                    target: FrameTicker
+                    enabled: drawn._leaving
+
+                    function onTicked() {
+                        if (drawn._covered === 0)
+                            drawn._leaving = false;
+                    }
+                }
 
                 Animatable {
                     id: extra
 
-                    to: root._extraBefore(slot.modelData, drawn._swallowed)
+                    to: !root._expand && !drawn.active ? root._passRoom(slot) : root._extraBefore(slot.modelData, drawn._swallowed)
+                    spring: !root._expand && !drawn.active ? Motion.quick : Motion.smooth
                 }
 
                 Animatable {
@@ -319,6 +339,13 @@ BarItem {
         id: back
 
         to: root._activeIndex * root._step + (root._cameDown ? 0 : root.pill)
+    }
+
+    Item {
+        id: dotLayer
+
+        x: shape.x
+        y: shape.y
     }
 
     Morph {
