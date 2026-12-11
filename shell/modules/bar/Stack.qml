@@ -28,6 +28,8 @@ Item {
     readonly property real length: Math.max(0, root._start(root._places.length, false) - root.spacing * root.presence)
     // Along the stack, once its places settle.
     readonly property real settledLength: Math.max(0, root._start(root._places.length, true) - root.spacing)
+    // Of all places in order, going ones included.
+    readonly property list<var> keys: root._places.map(place => place.key)
 
     // In order along the stack, going ones included.
     property list<Place> _places: []
