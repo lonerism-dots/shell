@@ -147,7 +147,9 @@ BarItem {
                 readonly property real _inactiveEnd: drawn._inactiveStart + root._inactive
                 // From 0 to 1; a covered dot goes into the mark.
                 readonly property real _covered: mark.visible ? Math.max(0, Math.min(1, (Math.min(drawn._inactiveEnd, mark._end) - Math.max(drawn._inactiveStart, mark._start)) / root._inactive)) : 0
-                readonly property bool _swallowed: drawn.active && drawn._covered === 1
+                // By edges: _covered can miss 1 by rounding.
+                readonly property bool _inside: mark.visible && mark._start <= drawn._inactiveStart && drawn._inactiveEnd <= mark._end
+                readonly property bool _swallowed: drawn.active && drawn._inside
                 readonly property real _share: slot.presenceScale * (1 - drawn._covered)
                 readonly property real _alongSize: root._inactive + (root.pill - root._inactive) * growth.value
                 readonly property real _acrossSize: root._inactive + (root.dot - root._inactive) * growth.value
