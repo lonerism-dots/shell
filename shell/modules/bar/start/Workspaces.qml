@@ -13,11 +13,6 @@ import qs.services
 // the start of the dots.
 // Open question: one special workspace, or one per regular workspace?
 
-// #TODO Add [bar] workspacesEmpty = "show" | "hide" | "dim":
-// "show" - all workspaces, as now (default);
-// "hide" - only occupied workspaces and the active one;
-// "dim"  - all workspaces, empty ones dimmed.
-
 BarItem {
     id: root
 
@@ -53,44 +48,155 @@ BarItem {
         choices: ["caterpillar", "expand"]
     }) === "expand"
     readonly property bool _urgentHighlight: Config.value("bar.workspacesUrgentHighlight") ?? true
-    readonly property var _activeWorkspace: Compositor.workspaces.find(workspace => workspace.monitor === root.screenName && workspace.active)
-    readonly property int _activeId: root._activeWorkspace?.id ?? 1
-    readonly property int _first: root.shown > 0 ? Math.floor((root._activeId - 1) / root.shown) * root.shown : 0
-    // The active one stays in view beyond `total`.
-    readonly property int _last: root.total > 0 ? Math.min(root._first + root.shown, Math.max(root.total, root._activeId)) : root._first + root.shown
-    readonly property var _ids: Array.from({
-        length: root._last - root._first
-    }, (_, index) => root._first + index + 1)
-    readonly property int _active: root._ids.indexOf(root._activeId)
+    readonly property string _emptyStyle: Config.value("bar.workspacesEmpty", {
+        choices: ["show", "hide", "dim"]
+    }) ?? "show"
+    readonly property var _view: {
+        const workspaces = Compositor.workspaces;
+        const activeId = workspaces.find(workspace => workspace.monitor === root.screenName && workspace.active)?.id ?? 1;
+        const occupied = workspaces.filter(workspace => workspace.occupied).map(workspace => workspace.id);
+        return {
+            activeId: activeId,
+            occupied: occupied,
+            ids: root._emptyStyle === "hide" ? root._pageByList(activeId, occupied) : root._pageByNumber(activeId)
+        };
+    }
     readonly property var _urgentIds: root._urgentHighlight ? Compositor.workspaces.filter(workspace => workspace.urgent).map(workspace => workspace.id) : []
+
+    // Not bindings: _update sets them before _keys.
+    property int _activeId: 1
+    property int _activeKey: -1
+    property var _shownIds: []
+    property var _keys: []
+    property var _keyIds: ({})
+    property var _slots: ({})
+    property int _nextKey: 0
+    property int _activeIndex: -1
+    property BarItem _activeSlot: null
+    readonly property real _drift: root._driftOf(root._activeSlot, root._activeIndex)
 
     // The mark takes its room on the side it came from, so its target stays.
     property bool _cameDown: false
-    property int _previous: -1
 
-    on_ActiveChanged: {
-        if (root._previous >= 0 && root._active >= 0 && root._active !== root._previous) {
-            const down = root._active > root._previous;
-            // Turning, the ends swap, so the front always faces the new place.
-            if (down !== root._cameDown) {
-                const frontAt = front.value;
-                const frontSpeed = front.velocity;
-                front.launch(back.value, back.velocity);
-                back.launch(frontAt, frontSpeed);
-            }
-            root._cameDown = down;
+    on_ViewChanged: root._update()
+    Component.onCompleted: root._update()
+
+    // Every change goes through here in one order: the places first, so the
+    // new active one is laid out before the mark is moved to it.
+    function _update() {
+        const view = root._view;
+        const ids = view.ids;
+        const keys = root._placeKeys(ids);
+        const keyIds = {};
+        for (const key in root._slots)
+            keyIds[key] = root._keyIds[key];
+        ids.forEach((id, index) => keyIds[keys[index]] = id);
+        const previous = root._activeSlot;
+        const drift = root._drift;
+        const activeIndex = ids.indexOf(view.activeId);
+
+        root._activeId = view.activeId;
+        root._activeKey = keys[activeIndex] ?? -1;
+        root._keyIds = keyIds;
+        root._shownIds = ids;
+        root._keys = keys;
+        root._activeIndex = activeIndex;
+        root._activeSlot = root._slots[keys[activeIndex]] ?? null;
+
+        if (previous === null) {
+            front.snap();
+            back.snap();
+            return;
         }
-        root._previous = root._active;
+        const shift = drift - root._driftOf(root._activeSlot, root._activeIndex);
+        front.launch(front.value + shift, front.velocity);
+        back.launch(back.value + shift, back.velocity);
+        if (root._activeSlot === null || root._activeSlot === previous)
+            return;
+        const down = root._roomStart(root._activeSlot) > root._roomStart(previous);
+        // Turning, the ends swap, so the front always faces the new place.
+        if (down !== root._cameDown) {
+            const frontAt = front.value;
+            const frontSpeed = front.velocity;
+            front.launch(back.value, back.velocity);
+            back.launch(frontAt, frontSpeed);
+        }
+        root._cameDown = down;
     }
 
-    Component.onCompleted: root._previous = root._active
+    function _pageByNumber(activeId) {
+        const first = root.shown > 0 ? Math.floor((activeId - 1) / root.shown) * root.shown : 0;
+        // The active one stays in view beyond `total`.
+        const last = root.total > 0 ? Math.min(first + root.shown, Math.max(root.total, activeId)) : first + root.shown;
+        return Array.from({
+            length: last - first
+        }, (_, index) => first + index + 1);
+    }
 
-    // The room the mark takes beyond a dot, before the dot at `index`. A
-    // swallowed dot waits in the middle, to come out alike to either side.
-    function _extraBefore(index, swallowed) {
+    function _pageByList(activeId, occupied) {
+        const listed = occupied.filter(id => root.total === 0 || id <= root.total);
+        if (!listed.includes(activeId))
+            listed.push(activeId);
+        listed.sort((first, second) => first - second);
+        const first = root.shown > 0 ? Math.floor(listed.indexOf(activeId) / root.shown) * root.shown : 0;
+        return listed.slice(first, first + root.shown);
+    }
+
+    // Reuses keys so dots stay put; the stack never reorders places.
+    function _placeKeys(ids) {
+        const order = dots.keys;
+        const going = order.filter(key => !root._keys.includes(key));
+        const keys = [];
+        let gapStart = 0;
+        let next = 0;
+        let lastAt = -1;
+        while (next < ids.length) {
+            let end = next;
+            while (end < ids.length && !root._shownIds.includes(ids[end]))
+                end++;
+            const keptAt = end < ids.length ? root._shownIds.indexOf(ids[end]) : root._shownIds.length;
+            const limit = keptAt < root._keys.length ? order.indexOf(root._keys[keptAt]) : order.length;
+            const freed = root._keys.slice(gapStart, keptAt);
+            for (let index = next; index < end; index++) {
+                const back = going.find(key => root._keyIds[key] === ids[index]);
+                const backAt = back === undefined ? -1 : order.indexOf(back);
+                let key = back;
+                if (backAt <= lastAt || backAt >= limit) {
+                    while (freed.length > 0 && order.indexOf(freed[0]) < lastAt)
+                        freed.shift();
+                    key = freed.length > 0 ? freed.shift() : root._nextKey++;
+                }
+                lastAt = Math.max(lastAt, order.indexOf(key));
+                keys.push(key);
+            }
+            if (end < ids.length) {
+                keys.push(root._keys[keptAt]);
+                lastAt = order.indexOf(root._keys[keptAt]);
+                gapStart = keptAt + 1;
+            }
+            next = end + 1;
+        }
+        return keys;
+    }
+
+    function _roomStart(slot) {
+        return slot.offset + (1 - slot.presence) * root.dot / 2;
+    }
+
+    function _driftOf(slot, index) {
+        return slot ? root._roomStart(slot) - index * root._step : 0;
+    }
+
+    // The room the mark takes beyond a dot, before the dot of `key`.
+    // A swallowed dot waits in the middle, to come out alike to either side.
+    function _extraBefore(key, swallowed) {
         if (swallowed)
             return Math.floor(root._extra / 2);
-        return index > root._active || (index === root._active && root._cameDown) ? root._extra : 0;
+        if (key === root._activeKey)
+            return root._cameDown ? root._extra : 0;
+        // A going key is only in dots.keys, a new one only in _keys.
+        const order = root._keys.includes(key) ? root._keys : dots.keys;
+        return order.indexOf(key) > order.indexOf(root._activeKey) ? root._extra : 0;
     }
 
     // A rect in the bar's own axes: along it and across it.
@@ -101,13 +207,13 @@ BarItem {
     readonly property bool _vertical: root.orientation === Qt.Vertical
     // Along the bar, what the dots and the mark's room open now.
     readonly property real _length: dots.length + root._extra * dots.presence
-    readonly property real _settled: root._ids.length > 0 ? dots.settledLength + root._extra : 0
+    readonly property real _settled: root._view.ids.length > 0 ? dots.settledLength + root._extra : 0
     // Where the open part starts along the item, so it stays in the middle
     // while the item's place grows or shrinks to it.
     readonly property real _lead: (root._settled - root._length) / 2
     readonly property real _across: root._vertical ? root.width : root.height
 
-    present: root.shown > 0 && root._ids.length > 0
+    present: root.shown > 0 && root._view.ids.length > 0
     implicitWidth: root._vertical ? (root.shown > 0 ? root.available : 0) : root._settled
     implicitHeight: root._vertical ? root._settled : (root.shown > 0 ? root.available : 0)
 
@@ -120,10 +226,7 @@ BarItem {
         available: root.available
         screenName: root.screenName
         spacing: root.gap
-        // A place on the page, so a dot stays when the page changes.
-        model: Array.from({
-            length: root._ids.length
-        }, (_, index) => index)
+        model: root._keys
         // Holds the dot's room; the dot itself is drawn in the shape, which
         // joins only its own children.
         delegate: BarItem {
@@ -134,14 +237,24 @@ BarItem {
             implicitWidth: root.dot
             implicitHeight: root.dot
 
+            Component.onCompleted: {
+                root._slots[slot.modelData] = slot;
+                if (root._activeSlot === null && slot.modelData === root._keys[root._activeIndex])
+                    root._activeSlot = slot;
+            }
+            Component.onDestruction: delete root._slots[slot.modelData]
+
             Morph {
                 id: drawn
 
                 parent: shape
 
-                readonly property int index: slot.modelData
-                readonly property bool active: drawn.index === root._active
-                readonly property bool urgent: root._urgentIds.includes(root._ids[drawn.index])
+                readonly property int workspaceId: root._keyIds[slot.modelData] ?? 0
+                readonly property bool active: drawn.workspaceId === root._activeId
+                readonly property bool occupied: root._view.occupied.includes(drawn.workspaceId)
+                readonly property bool urgent: root._urgentIds.includes(drawn.workspaceId)
+                readonly property bool _going: !root._keys.includes(slot.modelData)
+                property bool _goneInside: false
                 readonly property real _top: slot.offset + extra.value
                 readonly property real _inactiveStart: drawn._top + root._ring
                 readonly property real _inactiveEnd: drawn._inactiveStart + root._inactive
@@ -150,7 +263,7 @@ BarItem {
                 // By edges: _covered can miss 1 by rounding.
                 readonly property bool _inside: mark.visible && mark._start <= drawn._inactiveStart && drawn._inactiveEnd <= mark._end
                 readonly property bool _swallowed: drawn.active && drawn._inside
-                readonly property real _share: slot.presenceScale * (1 - drawn._covered)
+                readonly property real _share: drawn._goneInside ? 0 : slot.presenceScale * (1 - drawn._covered)
                 readonly property real _alongSize: root._inactive + (root.pill - root._inactive) * growth.value
                 readonly property real _acrossSize: root._inactive + (root.dot - root._inactive) * growth.value
                 // Grown, it starts where the mark's room does.
@@ -159,13 +272,21 @@ BarItem {
 
                 to: root._rect(drawn._along + drawn._alongSize * (1 - drawn._share) / 2, drawn._acrossAt + drawn._acrossSize * (1 - drawn._share) / 2, drawn._alongSize * drawn._share, drawn._acrossSize * drawn._share)
                 spring: null
-                color: drawn.urgent ? Theme.critical.fill : root._expand && drawn.active ? Theme.content.active : Theme.content.tertiary
+                color: {
+                    if (drawn.urgent)
+                        return Theme.critical.fill;
+                    if (root._expand && drawn.active)
+                        return Theme.content.active;
+                    return root._emptyStyle === "dim" && !drawn.occupied ? Theme.content.quaternary : Theme.content.tertiary;
+                }
                 opacity: slot.presence
+
+                on_GoingChanged: drawn._goneInside = drawn._going && drawn._inside
 
                 Animatable {
                     id: extra
 
-                    to: root._extraBefore(drawn.index, drawn._swallowed)
+                    to: root._extraBefore(slot.modelData, drawn._swallowed)
                 }
 
                 Animatable {
@@ -180,7 +301,7 @@ BarItem {
                     height: root._vertical ? parent.height + root.gap : root.height
                     enabled: slot.enabled && drawn._covered < 1
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: Compositor.focusWorkspace(root._ids[drawn.index])
+                    onClicked: Compositor.focusWorkspace(drawn.workspaceId)
                 }
             }
         }
@@ -190,14 +311,14 @@ BarItem {
     Animatable {
         id: front
 
-        to: root._active * root._step + (root._cameDown ? root.pill : 0)
+        to: root._activeIndex * root._step + (root._cameDown ? root.pill : 0)
         spring: Motion.quick
     }
 
     Animatable {
         id: back
 
-        to: root._active * root._step + (root._cameDown ? 0 : root.pill)
+        to: root._activeIndex * root._step + (root._cameDown ? 0 : root.pill)
     }
 
     Morph {
@@ -210,10 +331,10 @@ BarItem {
             id: mark
 
             z: 1
-            visible: !root._expand && root._active >= 0
+            visible: !root._expand && root._activeIndex >= 0
             // The front outruns the dots' growth; both ends stay in it.
-            readonly property real _start: Math.min(Math.min(front.value, back.value), root._length - root.dot)
-            readonly property real _end: Math.min(Math.max(front.value, back.value), root._length)
+            readonly property real _start: Math.min(Math.min(front.value, back.value) + root._drift, root._length - root.dot)
+            readonly property real _end: Math.min(Math.max(front.value, back.value) + root._drift, root._length)
 
             to: root._rect(mark._start, 0, Math.max(root.dot, mark._end - mark._start), root.dot)
             spring: null

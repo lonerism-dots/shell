@@ -35,5 +35,6 @@ trayMonochrome = false
 workspacesStyle = "dots"
 workspacesShown = 5
 workspacesTotal = 10
+workspacesEmpty = "show"
 workspacesDotsAnimation = "caterpillar"
 workspacesUrgentHighlight = true
