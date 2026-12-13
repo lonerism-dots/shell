@@ -7,6 +7,7 @@ mod formats {
     pub mod json;
     pub mod symbols;
     pub mod toml;
+    pub mod value_writer;
 }
 mod panics;
 mod system {

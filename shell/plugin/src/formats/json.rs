@@ -2,6 +2,7 @@ use std::pin::Pin;
 
 use serde_json::Value;
 
+use super::value_writer::ValueWriter;
 use crate::bridge::ffi::{JsonRead, VariantWriter};
 use crate::panics;
 
@@ -9,36 +10,40 @@ pub struct Json;
 
 impl Json {
     pub fn read(text: &str, mut value: Pin<&mut VariantWriter>) -> JsonRead {
-        let read = panics::catch(|| match serde_json::from_str::<Value>(text) {
-            Ok(document) => {
-                write_value(value.as_mut(), &document);
-                JsonRead {
-                    ok: true,
-                    error_line: 0,
-                    reason: String::new(),
-                }
+        read_into(text, &mut value)
+    }
+}
+
+fn read_into(text: &str, writer: &mut impl ValueWriter) -> JsonRead {
+    let read = panics::catch(|| match serde_json::from_str::<Value>(text) {
+        Ok(document) => {
+            write_value(writer, &document);
+            JsonRead {
+                ok: true,
+                error_line: 0,
+                reason: String::new(),
             }
-            Err(error) => JsonRead {
+        }
+        Err(error) => JsonRead {
+            ok: false,
+            error_line: error.line(),
+            reason: reason(&error),
+        },
+    });
+    match read {
+        Ok(read) => read,
+        Err(reason) => {
+            writer.clear();
+            JsonRead {
                 ok: false,
-                error_line: error.line(),
-                reason: reason(&error),
-            },
-        });
-        match read {
-            Ok(read) => read,
-            Err(reason) => {
-                value.as_mut().clear();
-                JsonRead {
-                    ok: false,
-                    error_line: 0,
-                    reason,
-                }
+                error_line: 0,
+                reason,
             }
         }
     }
 }
 
-fn write_value(mut writer: Pin<&mut VariantWriter>, value: &Value) {
+fn write_value(writer: &mut impl ValueWriter, value: &Value) {
     match value {
         Value::Null => writer.append_null(),
         Value::Bool(value) => writer.append_bool(*value),
@@ -52,17 +57,17 @@ fn write_value(mut writer: Pin<&mut VariantWriter>, value: &Value) {
         },
         Value::String(text) => writer.append_str(text),
         Value::Array(items) => {
-            writer.as_mut().start_array(items.len());
+            writer.start_array(items.len());
             for item in items {
-                write_value(writer.as_mut(), item);
+                write_value(writer, item);
             }
             writer.end_array();
         }
         Value::Object(entries) => {
-            writer.as_mut().start_map();
+            writer.start_map();
             for (key, item) in entries {
-                writer.as_mut().append_str(key);
-                write_value(writer.as_mut(), item);
+                writer.append_str(key);
+                write_value(writer, item);
             }
             writer.end_map();
         }

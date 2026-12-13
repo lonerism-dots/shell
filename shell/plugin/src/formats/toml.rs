@@ -3,6 +3,7 @@ use std::pin::Pin;
 use toml::Spanned;
 use toml::de::{DeTable, DeValue};
 
+use super::value_writer::ValueWriter;
 use crate::bridge::ffi::{TomlKeyLine, TomlRead, VariantWriter};
 use crate::panics;
 
@@ -10,30 +11,34 @@ pub struct Toml;
 
 impl Toml {
     pub fn read(text: &str, mut value: Pin<&mut VariantWriter>) -> TomlRead {
-        match panics::catch(|| read_document(text, value.as_mut())) {
-            Ok(Ok(lines)) => TomlRead {
-                ok: true,
-                error_line: 0,
-                reason: String::new(),
-                lines,
-            },
-            Ok(Err(error)) => {
-                value.as_mut().clear();
-                TomlRead {
-                    ok: false,
-                    error_line: error.line,
-                    reason: error.reason,
-                    lines: Vec::new(),
-                }
+        read_into(text, &mut value)
+    }
+}
+
+fn read_into(text: &str, writer: &mut impl ValueWriter) -> TomlRead {
+    match panics::catch(|| read_document(text, writer)) {
+        Ok(Ok(lines)) => TomlRead {
+            ok: true,
+            error_line: 0,
+            reason: String::new(),
+            lines,
+        },
+        Ok(Err(error)) => {
+            writer.clear();
+            TomlRead {
+                ok: false,
+                error_line: error.line,
+                reason: error.reason,
+                lines: Vec::new(),
             }
-            Err(reason) => {
-                value.as_mut().clear();
-                TomlRead {
-                    ok: false,
-                    error_line: 0,
-                    reason,
-                    lines: Vec::new(),
-                }
+        }
+        Err(reason) => {
+            writer.clear();
+            TomlRead {
+                ok: false,
+                error_line: 0,
+                reason,
+                lines: Vec::new(),
             }
         }
     }
@@ -44,7 +49,7 @@ struct Error {
     reason: String,
 }
 
-fn read_document(text: &str, writer: Pin<&mut VariantWriter>) -> Result<Vec<TomlKeyLine>, Error> {
+fn read_document(text: &str, writer: &mut impl ValueWriter) -> Result<Vec<TomlKeyLine>, Error> {
     let document = DeTable::parse(text).map_err(|error| Error {
         line: error.span().map_or(0, |span| line_at(text, span.start)),
         reason: error.message().to_string(),
@@ -55,15 +60,11 @@ fn read_document(text: &str, writer: Pin<&mut VariantWriter>) -> Result<Vec<Toml
     Ok(lines)
 }
 
-fn write_table(
-    mut writer: Pin<&mut VariantWriter>,
-    table: &DeTable,
-    text: &str,
-) -> Result<(), Error> {
-    writer.as_mut().start_map();
+fn write_table(writer: &mut impl ValueWriter, table: &DeTable, text: &str) -> Result<(), Error> {
+    writer.start_map();
     for (key, item) in table {
-        writer.as_mut().append_str(key.get_ref());
-        write_value(writer.as_mut(), item, text)?;
+        writer.append_str(key.get_ref());
+        write_value(writer, item, text)?;
     }
     writer.end_map();
     Ok(())
@@ -71,7 +72,7 @@ fn write_table(
 
 // Dates and times are written as their TOML text.
 fn write_value(
-    mut writer: Pin<&mut VariantWriter>,
+    writer: &mut impl ValueWriter,
     value: &Spanned<DeValue>,
     text: &str,
 ) -> Result<(), Error> {
@@ -94,9 +95,9 @@ fn write_value(
         DeValue::Boolean(flag) => writer.append_bool(*flag),
         DeValue::Datetime(datetime) => writer.append_str(&datetime.to_string()),
         DeValue::Array(items) => {
-            writer.as_mut().start_array(items.len());
+            writer.start_array(items.len());
             for item in items {
-                write_value(writer.as_mut(), item, text)?;
+                write_value(writer, item, text)?;
             }
             writer.end_array();
         }
