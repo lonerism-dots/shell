@@ -199,3 +199,6 @@ impl PathSink for SvgPath {
         self.text.push_str("Z ");
     }
 }
+
+#[cfg(test)]
+mod tests;

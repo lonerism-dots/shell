@@ -46,3 +46,6 @@ fn kernel_host_name() -> String {
         .map(|name| name.trim_end_matches('\n').to_string())
         .unwrap_or_default()
 }
+
+#[cfg(test)]
+mod tests;

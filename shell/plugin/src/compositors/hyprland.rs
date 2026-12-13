@@ -292,3 +292,6 @@ fn layer_blur_request(layer_namespace: &str, blur: bool, ignore_alpha: f64) -> O
         "eval hl.layer_rule({{ name = \"{layer_namespace}-blur\", match = {{ namespace = \"^{layer_namespace}$\" }}, blur = {blur}, ignore_alpha = {ignore_alpha:.3} }})"
     ))
 }
+
+#[cfg(test)]
+mod tests;

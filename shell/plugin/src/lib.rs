@@ -14,3 +14,8 @@ mod system {
     pub mod file_system;
     pub mod sys_info;
 }
+#[cfg(test)]
+mod test_support {
+    pub mod hyprland;
+    pub mod value_writer;
+}

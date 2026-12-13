@@ -422,3 +422,6 @@ fn unique_suffix() -> String {
         COUNT.fetch_add(1, Ordering::Relaxed)
     )
 }
+
+#[cfg(test)]
+mod tests;

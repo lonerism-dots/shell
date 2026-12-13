@@ -86,6 +86,7 @@ fn write_value(
             i64::from_str_radix(integer.as_str(), integer.radix())
                 .map_err(|error| invalid(error.to_string()))?,
         ),
+        // #FIXME Reject a float beyond f64's range: 1e400 reads as infinity.
         DeValue::Float(float) => writer.append_f64(
             float
                 .as_str()
@@ -109,6 +110,8 @@ fn write_value(
 // Tables nested in arrays get no lines.
 fn collect_lines(lines: &mut Vec<TomlKeyLine>, table: &DeTable, text: &str, path: &str) {
     for (key, item) in table {
+        // #FIXME Tell a quoted key with a dot from a nested key: "a.b" and b
+        // under [a] both get the path a.b.
         let key_path = if path.is_empty() {
             key.get_ref().to_string()
         } else {
@@ -129,3 +132,6 @@ fn line_at(text: &str, offset: usize) -> usize {
     let before = &text.as_bytes()[..offset.min(text.len())];
     before.iter().filter(|&&byte| byte == b'\n').count() + 1
 }
+
+#[cfg(test)]
+mod tests;

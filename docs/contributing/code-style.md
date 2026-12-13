@@ -76,6 +76,8 @@ Example:
 - Nothing may block the thread that draws the interface. While it waits, the shell freezes.
 - Validate external input, and report a failure as an explicit error, never as made-up fallback data.
 - Before you change a public property, signal, invokable, enum or model role, find every QML and C++ consumer of it.
+- A test fakes only what lies outside the plugin's Rust side: the C++ side of the bridge and the compositor's sockets.
+- A test never reads the machine it runs on: no system path, installed font or running compositor. Its files go in a temporary directory.
 
 ## Shaders
 

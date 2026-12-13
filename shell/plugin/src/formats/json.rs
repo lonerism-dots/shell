@@ -80,3 +80,6 @@ fn reason(error: &serde_json::Error) -> String {
     let position = format!(" at line {} column {}", error.line(), error.column());
     text.strip_suffix(&position).unwrap_or(&text).to_string()
 }
+
+#[cfg(test)]
+mod tests;
