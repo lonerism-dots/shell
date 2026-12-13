@@ -11,14 +11,12 @@ mod checks {
 }
 mod programs;
 mod repo;
-mod staged;
 
 use std::process::ExitCode;
 use std::time::{Duration, Instant};
 
 use argh::FromArgs;
 
-use crate::areas::Area;
 use crate::checks::{cpp, qml, rust, scripts, shaders, workflows};
 use crate::repo::Repo;
 
@@ -40,7 +38,6 @@ enum Command {
     Check(CheckCommand),
     Test(TestCommand),
     Build(BuildCommand),
-    Staged(StagedCommand),
     Changed(ChangedCommand),
 }
 
@@ -171,14 +168,6 @@ struct ShadersBuild {}
 #[derive(FromArgs)]
 #[argh(
     subcommand,
-    name = "staged",
-    description = "the checks for the paths the index changes"
-)]
-struct StagedCommand {}
-
-#[derive(FromArgs)]
-#[argh(
-    subcommand,
     name = "changed",
     description = "the areas the commits after a revision change"
 )]
@@ -236,23 +225,6 @@ impl Check {
             Check::Cpp => "cpp",
             Check::Qml => "qml",
             Check::Test => "test",
-        }
-    }
-
-    pub fn builds(self) -> bool {
-        matches!(self, Check::Rust | Check::Cpp | Check::Qml | Check::Test)
-    }
-
-    pub fn area(self) -> Area {
-        match self {
-            Check::Format => Area::Format,
-            Check::Scripts => Area::Scripts,
-            Check::Workflows => Area::Workflows,
-            Check::Shaders => Area::Shaders,
-            Check::Rust => Area::Rust,
-            Check::Cpp => Area::Cpp,
-            Check::Qml => Area::Qml,
-            Check::Test => Area::Test,
         }
     }
 
@@ -454,7 +426,7 @@ fn main() -> ExitCode {
         Ok(repo) => repo,
         Err(message) => return fail(&message),
     };
-    let mut keep_going = arguments.keep_going;
+    let keep_going = arguments.keep_going;
     let mut filter = None;
     let checks = match arguments.command {
         None => Check::ALL.to_vec(),
@@ -480,13 +452,6 @@ fn main() -> ExitCode {
                 }
                 Err(message) => fail(&message),
             };
-        }
-        Some(Command::Staged(_)) => {
-            keep_going = true;
-            match staged::checks(&repo) {
-                Ok(checks) => checks,
-                Err(message) => return fail(&message),
-            }
         }
         Some(Command::Changed(changed)) => {
             return match changed::areas(&repo, &changed.base) {

@@ -26,5 +26,11 @@ else
 fi
 
 cd "$copy"
-GIT_DIR="$git_dir" GIT_WORK_TREE="$copy" GIT_INDEX_FILE="$index" CARGO_TARGET_DIR="$target" \
-    cargo run --quiet --locked --manifest-path "$manifest" --package lonerism-ci -- staged
+failed=0
+# The checks that build nothing.
+for check in format scripts workflows shaders; do
+    GIT_DIR="$git_dir" GIT_WORK_TREE="$copy" GIT_INDEX_FILE="$index" CARGO_TARGET_DIR="$target" \
+        cargo run --quiet --locked --manifest-path "$manifest" --package lonerism-ci -- check "$check" ||
+        failed=1
+done
+exit "$failed"
