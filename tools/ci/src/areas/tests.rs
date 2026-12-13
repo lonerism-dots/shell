@@ -25,7 +25,10 @@ fn documentation_needs_nothing() {
 
 #[test]
 fn the_lock_file_needs_every_rust_build() {
-    assert_eq!(areas_of("Cargo.lock"), ["build", "cpp", "qml", "rust"]);
+    assert_eq!(
+        areas_of("Cargo.lock"),
+        ["build", "cpp", "qml", "rust", "test"]
+    );
 }
 
 #[test]
@@ -34,7 +37,14 @@ fn a_workflow_needs_its_own_jobs() {
         areas_of(".github/workflows/build.yml"),
         ["build", "shaders", "workflows"]
     );
-    assert_eq!(areas_of(".github/workflows/test.yml"), ["workflows"]);
+    assert_eq!(
+        areas_of(".github/workflows/lint.yml"),
+        ["scripts", "workflows", "cpp", "qml", "rust"]
+    );
+    assert_eq!(
+        areas_of(".github/workflows/test.yml"),
+        ["workflows", "test"]
+    );
 }
 
 #[test]
@@ -46,6 +56,12 @@ fn tools_ci_needs_every_area() {
 #[test]
 fn the_rust_side_of_the_bridge_needs_clang_tidy() {
     assert!(areas_of("shell/plugin/src/bridge.rs").contains(&"cpp"));
+}
+
+#[test]
+fn the_cpp_side_of_the_bridge_needs_the_tests() {
+    assert!(areas_of("shell/plugin/Bridge.cpp").contains(&"test"));
+    assert!(areas_of("shell/plugin/Bridge.h").contains(&"test"));
 }
 
 #[test]

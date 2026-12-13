@@ -252,7 +252,7 @@ impl Check {
             Check::Rust => Area::Rust,
             Check::Cpp => Area::Cpp,
             Check::Qml => Area::Qml,
-            Check::Test => Area::Rust,
+            Check::Test => Area::Test,
         }
     }
 

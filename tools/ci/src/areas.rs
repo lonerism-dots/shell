@@ -8,10 +8,11 @@ pub enum Area {
     Cpp,
     Qml,
     Rust,
+    Test,
 }
 
 impl Area {
-    pub const ALL: [Area; 8] = [
+    pub const ALL: [Area; 9] = [
         Area::Build,
         Area::Shaders,
         Area::Format,
@@ -20,6 +21,7 @@ impl Area {
         Area::Cpp,
         Area::Qml,
         Area::Rust,
+        Area::Test,
     ];
 
     pub fn name(self) -> &'static str {
@@ -32,6 +34,7 @@ impl Area {
             Area::Cpp => "cpp",
             Area::Qml => "qml",
             Area::Rust => "rust",
+            Area::Test => "test",
         }
     }
 
@@ -70,6 +73,12 @@ impl Area {
             }
             Area::Rust => {
                 has_extension(path, &["rs"]) || cargo || path == ".github/workflows/lint.yml"
+            }
+            Area::Test => {
+                has_extension(path, &["rs"])
+                    || path.starts_with("shell/plugin/")
+                    || cargo
+                    || path == ".github/workflows/test.yml"
             }
         }
     }

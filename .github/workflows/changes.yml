@@ -29,6 +29,9 @@ on:
       rust:
         description: A Rust file, or how it is built or linted
         value: ${{ jobs.changes.outputs.rust }}
+      test:
+        description: A Rust file, or how the tests are run
+        value: ${{ jobs.changes.outputs.test }}
 
 jobs:
   changes:
@@ -49,6 +52,7 @@ jobs:
       cpp: ${{ github.event_name != 'pull_request' || steps.areas.outputs.cpp == 'true' }}
       qml: ${{ github.event_name != 'pull_request' || steps.areas.outputs.qml == 'true' }}
       rust: ${{ github.event_name != 'pull_request' || steps.areas.outputs.rust == 'true' }}
+      test: ${{ github.event_name != 'pull_request' || steps.areas.outputs.test == 'true' }}
     env:
       IMAGE_MAX_AGE_DAYS: 14
     steps:
