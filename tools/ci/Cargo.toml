@@ -1,0 +1,9 @@
+[package]
+name = "lonerism-ci"
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+argh = "0.1"
+serde_json = "1.0"

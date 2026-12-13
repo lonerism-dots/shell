@@ -7,7 +7,7 @@ For now, Lonerism runs only from a clone of the repository.
 - Hyprland 0.56.0 or newer
 - Quickshell
 - Qt 6.7 or newer, with Qt Declarative
-- Rust 1.99 or newer, a C++20 compiler, pkg-config and jq
+- Rust 1.99 or newer, a C++20 compiler and pkg-config
 - fontconfig
 - the Material Symbols Rounded font, in its variable version
 - git

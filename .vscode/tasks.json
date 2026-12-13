@@ -42,6 +42,12 @@
             "type": "shell",
             "command": "${workspaceFolder}/tools/build-shaders.sh",
             "problemMatcher": []
+        },
+        {
+            "label": "Run the checks",
+            "type": "shell",
+            "command": "cargo ci --keep-going",
+            "problemMatcher": []
         }
     ]
 }

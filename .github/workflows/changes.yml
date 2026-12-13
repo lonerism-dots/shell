@@ -12,7 +12,7 @@ on:
         description: The shaders or how they are built
         value: ${{ jobs.changes.outputs.shaders }}
       format:
-        description: A C++ or QML file, or how they are formatted
+        description: A C++, QML or Rust file, or how they are formatted
         value: ${{ jobs.changes.outputs.format }}
       scripts:
         description: A shell script, or how scripts are linted
@@ -26,101 +26,74 @@ on:
       qml:
         description: The shell's QML, the plugin it imports, or how it is linted
         value: ${{ jobs.changes.outputs.qml }}
+      rust:
+        description: A Rust file, or how it is built or linted
+        value: ${{ jobs.changes.outputs.rust }}
 
 jobs:
   changes:
     name: Files
     runs-on: ubuntu-latest
+    container: ghcr.io/${{ github.repository_owner }}/lonerism-ci-env:latest
     permissions:
-      pull-requests: read
+      contents: read
+    defaults:
+      run:
+        shell: bash
     outputs:
-      build: ${{ github.event_name != 'pull_request' || steps.code.outputs.code == 'true' || steps.areas.outputs.build == 'true' || steps.areas.outputs.shared == 'true' }}
-      shaders: ${{ github.event_name != 'pull_request' || steps.areas.outputs.shaders == 'true' || steps.areas.outputs.shared == 'true' }}
-      format: ${{ github.event_name != 'pull_request' || steps.areas.outputs.format == 'true' || steps.areas.outputs.shared == 'true' }}
-      scripts: ${{ github.event_name != 'pull_request' || steps.areas.outputs.scripts == 'true' || steps.areas.outputs.shared == 'true' }}
+      build: ${{ github.event_name != 'pull_request' || steps.areas.outputs.build == 'true' }}
+      shaders: ${{ github.event_name != 'pull_request' || steps.areas.outputs.shaders == 'true' }}
+      format: ${{ github.event_name != 'pull_request' || steps.areas.outputs.format == 'true' }}
+      scripts: ${{ github.event_name != 'pull_request' || steps.areas.outputs.scripts == 'true' }}
       workflows: ${{ github.event_name != 'pull_request' || steps.areas.outputs.workflows == 'true' }}
-      cpp: ${{ github.event_name != 'pull_request' || steps.areas.outputs.cpp == 'true' || steps.areas.outputs.shared == 'true' }}
-      qml: ${{ github.event_name != 'pull_request' || steps.areas.outputs.qml == 'true' || steps.areas.outputs.shared == 'true' }}
+      cpp: ${{ github.event_name != 'pull_request' || steps.areas.outputs.cpp == 'true' }}
+      qml: ${{ github.event_name != 'pull_request' || steps.areas.outputs.qml == 'true' }}
+      rust: ${{ github.event_name != 'pull_request' || steps.areas.outputs.rust == 'true' }}
+    env:
+      IMAGE_MAX_AGE_DAYS: 14
     steps:
-      # Every file except those no build reads.
-      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
-        if: github.event_name == 'pull_request'
-        id: code
-        with:
-          predicate-quantifier: every
-          filters: |
-            code:
-              - "**"
-              - "!**/*.md"
-              - "!docs/**"
-              - "!.github/**"
-              - "!tools/git-hooks/**"
-              - "!.vscode/**"
-              - "!shell/plugin/.clangd"
-              - "!shell/plugin/.clang-format"
-              - "!.qmlformat.ini"
-              - "!.editorconfig"
-              - "!.gitattributes"
-              - "!.gitignore"
+      - name: Image revision
+        run: cat /etc/lonerism-ci-env
 
-      # #REVIEW(tests) These areas are tailored to the scripts in tests/. New
-      # tests, new areas.
-      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+      - name: Image packages
+        run: |
+          echo "::group::pacman -Q"
+          cat /etc/lonerism-ci-packages
+          echo "::endgroup::"
+
+      - name: Image age
+        run: |
+          built="$(sed -n 's/^built=//p' /etc/lonerism-ci-env)"
+          age=$((($(date -u +%s) - $(date -u -d "$built" +%s)) / 86400))
+          echo "The image was built $age days ago."
+          if ((age > IMAGE_MAX_AGE_DAYS)); then
+            echo "::error::The CI image is $age days old; run the CI image workflow."
+            exit 1
+          fi
+
+      # HEAD^1 is the base the pull request merges into.
+      - uses: actions/checkout@v7
         if: github.event_name == 'pull_request'
-        id: areas
         with:
-          filters: |
-            build:
-              - .github/workflows/build.yml
-            shaders:
-              - shell/**/*.frag
-              - shell/**/*.qsb
-              - tools/build-shaders.sh
-              - tests/check-shaders.sh
-              - tests/lib.sh
-              - .github/workflows/build.yml
-            format:
-              - "**/*.cpp"
-              - "**/*.h"
-              - "**/*.qml"
-              - shell/plugin/.clang-format
-              - .qmlformat.ini
-              - tests/check-format.sh
-              - tests/lib.sh
-              - .github/workflows/check-format.yml
-            scripts:
-              - "**/*.sh"
-              - tools/git-hooks/**
-              - .github/workflows/lint.yml
-            workflows:
-              - .github/workflows/**
-              - .github/actions/**
-              - tests/check-workflows.sh
-              - tests/lib.sh
-            cpp:
-              - "**/*.cpp"
-              - "**/*.h"
-              - "**/Cargo.toml"
-              - Cargo.lock
-              - .cargo/**
-              - shell/plugin/build.rs
-              - shell/plugin/.clang-tidy
-              - tools/build-plugin.sh
-              - tests/check-cpp.sh
-              - tests/lib.sh
-              - .github/workflows/lint.yml
-            qml:
-              - shell/**/*.qml
-              - shell/**/*.js
-              - shell/plugin/**
-              - "**/Cargo.toml"
-              - Cargo.lock
-              - .cargo/**
-              - tools/build-plugin.sh
-              - tools/build-qml-vfs.sh
-              - tests/check-qml.sh
-              - tests/lib.sh
-              - .github/workflows/lint.yml
-            shared:
-              - .github/workflows/changes.yml
-              - .github/actions/**
+          fetch-depth: 2
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        if: github.event_name == 'pull_request'
+        with:
+          workspaces: ". -> .cache/cargo"
+          shared-key: tools-ci
+          save-if: false
+
+      - name: Image Dockerfile
+        if: github.event_name == 'pull_request'
+        run: |
+          built="$(sed -n 's/^dockerfile=//p' /etc/lonerism-ci-env)"
+          current="$(sha256sum tools/ci/Dockerfile | cut -d ' ' -f 1)"
+          if [[ "$built" != "$current" ]]; then
+            echo "::notice::The CI image is built from another tools/ci/Dockerfile."
+          fi
+
+      - name: Areas
+        id: areas
+        if: github.event_name == 'pull_request'
+        run: cargo ci changed HEAD^1 >>"$GITHUB_OUTPUT"

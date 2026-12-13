@@ -8,108 +8,138 @@ on:
 permissions:
   contents: read
 
-# #REVIEW(tests) Once the new tests are in, see if all this still fits.
 jobs:
   changes:
     name: Detect changes
     uses: ./.github/workflows/changes.yml
     permissions:
       contents: read
-      pull-requests: read
 
   scripts:
     name: Shell scripts
     needs: changes
     if: needs.changes.outputs.scripts == 'true'
     runs-on: ubuntu-latest
-    container: archlinux:latest
+    container: ghcr.io/${{ github.repository_owner }}/lonerism-ci-env:latest
     defaults:
       run:
         shell: bash
     steps:
-      - name: Install the tools
-        run: pacman -Syu --noconfirm --needed git shellcheck
+      - name: Image revision
+        run: cat /etc/lonerism-ci-env
 
       - uses: actions/checkout@v7
 
-      # Checkout marks the workspace safe only in its own temporary git config,
-      # and git in a container refuses a repository another user owns.
-      - name: Trust the workspace
-        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: ". -> .cache/cargo"
+          save-if: ${{ github.ref == 'refs/heads/master' }}
 
       - name: Shell scripts
-        run: tests/check-scripts.sh
+        run: cargo ci check scripts
 
   workflows:
     name: Workflows
     needs: changes
     if: needs.changes.outputs.workflows == 'true'
     runs-on: ubuntu-latest
-    container: archlinux:latest
+    container: ghcr.io/${{ github.repository_owner }}/lonerism-ci-env:latest
     defaults:
       run:
         shell: bash
     steps:
-      # With git, checkout makes a repository, which actionlint needs to read
-      # the reusable workflows the workflows call.
-      - name: Install the tools
-        run: pacman -Syu --noconfirm --needed git actionlint shellcheck
+      - name: Image revision
+        run: cat /etc/lonerism-ci-env
 
       - uses: actions/checkout@v7
 
+      # The changes job takes this cache: both build only tools/ci.
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: ". -> .cache/cargo"
+          shared-key: tools-ci
+          save-if: ${{ github.ref == 'refs/heads/master' }}
+
       - name: Workflows
-        run: tests/check-workflows.sh
+        run: cargo ci check workflows
+
+  rust:
+    name: Rust
+    needs: changes
+    if: needs.changes.outputs.rust == 'true'
+    runs-on: ubuntu-latest
+    container: ghcr.io/${{ github.repository_owner }}/lonerism-ci-env:latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Image revision
+        run: cat /etc/lonerism-ci-env
+
+      - uses: actions/checkout@v7
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: ". -> .cache/cargo"
+          save-if: ${{ github.ref == 'refs/heads/master' }}
+
+      - name: Rust
+        run: cargo ci check rust
 
   cpp:
     name: C++
     needs: changes
     if: needs.changes.outputs.cpp == 'true'
     runs-on: ubuntu-latest
-    container: archlinux:latest
+    container: ghcr.io/${{ github.repository_owner }}/lonerism-ci-env:latest
     defaults:
       run:
         shell: bash
     steps:
-      - name: Install the packages
-        run: pacman -Syu --noconfirm --needed base-devel rust pkgconf jq clang qt6-base qt6-declarative fontconfig
+      - name: Image revision
+        run: cat /etc/lonerism-ci-env
 
       - uses: actions/checkout@v7
 
-      - name: Build the plugin
-        run: tools/build-plugin.sh
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: ". -> .cache/cargo"
+          save-if: ${{ github.ref == 'refs/heads/master' }}
 
       - name: C++
-        run: tests/check-cpp.sh
+        run: cargo ci check cpp
 
   qml:
     name: QML
     needs: changes
     if: needs.changes.outputs.qml == 'true'
     runs-on: ubuntu-latest
-    container: archlinux:latest
+    container: ghcr.io/${{ github.repository_owner }}/lonerism-ci-env:latest
     defaults:
       run:
         shell: bash
     steps:
-      - name: Install the packages
-        run: pacman -Syu --noconfirm --needed base-devel rust pkgconf jq qt6-base qt6-declarative fontconfig quickshell
+      - name: Image revision
+        run: cat /etc/lonerism-ci-env
 
       - uses: actions/checkout@v7
 
-      - name: Build the plugin
-        run: tools/build-plugin.sh
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: ". -> .cache/cargo"
+          save-if: ${{ github.ref == 'refs/heads/master' }}
 
       - name: QML
-        run: tests/check-qml.sh
+        run: cargo ci check qml
 
   lint-check:
     name: Lint check
     if: always()
-    needs: [changes, scripts, workflows, cpp, qml]
+    needs: [changes, scripts, workflows, rust, cpp, qml]
     runs-on: ubuntu-latest
     permissions: {}
     steps:
       - uses: $/.github/actions/verify-checks
         with:
           needs: ${{ toJSON(needs) }}
-          checks: '{"scripts": "scripts", "workflows": "workflows", "cpp": "cpp", "qml": "qml"}'
+          checks: '{"scripts": "scripts", "workflows": "workflows", "rust": "rust", "cpp": "cpp", "qml": "qml"}'

@@ -14,25 +14,29 @@ jobs:
     uses: ./.github/workflows/changes.yml
     permissions:
       contents: read
-      pull-requests: read
 
   plugin:
     name: Plugin (Release)
     needs: changes
     if: needs.changes.outputs.build == 'true'
     runs-on: ubuntu-latest
-    container: archlinux:latest
+    container: ghcr.io/${{ github.repository_owner }}/lonerism-ci-env:latest
     defaults:
       run:
         shell: bash
     steps:
-      - name: Install the packages
-        run: pacman -Syu --noconfirm --needed base-devel rust pkgconf jq qt6-base qt6-declarative fontconfig
+      - name: Image revision
+        run: cat /etc/lonerism-ci-env
 
       - uses: actions/checkout@v7
 
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: ". -> .cache/cargo"
+          save-if: ${{ github.ref == 'refs/heads/master' }}
+
       - name: Build the plugin in Release
-        run: tools/build-plugin.sh release
+        run: cargo build --locked --release --package lonerism-plugin
 
   package-nix:
     name: Package (Nix)
@@ -53,24 +57,28 @@ jobs:
       - name: Build the package
         run: nix build -L
 
-  # #REVIEW(tests) Once the new tests are in, see if all this still fits.
   shaders:
     name: Shaders
     needs: changes
     if: needs.changes.outputs.shaders == 'true'
     runs-on: ubuntu-latest
-    container: archlinux:latest
+    container: ghcr.io/${{ github.repository_owner }}/lonerism-ci-env:latest
     defaults:
       run:
         shell: bash
     steps:
-      - name: Install the tools
-        run: pacman -Syu --noconfirm --needed qt6-shadertools diffutils
+      - name: Image revision
+        run: cat /etc/lonerism-ci-env
 
       - uses: actions/checkout@v7
 
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: ". -> .cache/cargo"
+          save-if: ${{ github.ref == 'refs/heads/master' }}
+
       - name: Shaders match their sources
-        run: tests/check-shaders.sh
+        run: cargo ci check shaders
 
   build-check:
     name: Build check

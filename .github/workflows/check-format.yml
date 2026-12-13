@@ -8,37 +8,35 @@ on:
 permissions:
   contents: read
 
-# #REVIEW(tests) Once the new tests are in, see if all this still fits.
 jobs:
   changes:
     name: Detect changes
     uses: ./.github/workflows/changes.yml
     permissions:
       contents: read
-      pull-requests: read
 
   format:
-    name: C++ and QML
+    name: C++, QML and Rust
     needs: changes
     if: needs.changes.outputs.format == 'true'
     runs-on: ubuntu-latest
-    container: archlinux:latest
+    container: ghcr.io/${{ github.repository_owner }}/lonerism-ci-env:latest
     defaults:
       run:
         shell: bash
     steps:
-      - name: Install the tools
-        run: pacman -Syu --noconfirm --needed git clang qt6-declarative diffutils
+      - name: Image revision
+        run: cat /etc/lonerism-ci-env
 
       - uses: actions/checkout@v7
 
-      # Checkout marks the workspace safe only in its own temporary git config,
-      # and git in a container refuses a repository another user owns.
-      - name: Trust the workspace
-        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: ". -> .cache/cargo"
+          save-if: ${{ github.ref == 'refs/heads/master' }}
 
-      - name: C++ and QML
-        run: tests/check-format.sh
+      - name: C++, QML and Rust
+        run: cargo ci check format
 
   format-check:
     name: Format check

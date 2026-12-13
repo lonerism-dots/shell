@@ -17,8 +17,8 @@ lonerism/
 ├── default/          - the defaults the user's configs override, one directory per program
 ├── config/           - the user's starting configs for other programs, one directory per program
 ├── assets/           - files the repository itself uses
-├── tests/            - the checks
-├── tools/            - scripts for building and running
+├── tests/            - the tests
+├── tools/            - helps develop and check this project
 ├── docs/             - these pages
 └── VERSION           - the version
 ```

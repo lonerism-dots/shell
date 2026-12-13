@@ -14,18 +14,38 @@ jobs:
     uses: ./.github/workflows/changes.yml
     permissions:
       contents: read
-      pull-requests: read
 
-  # #TODO(tests) Empty for now, so Test check is green no matter what. Time to
-  # write some tests.
+  rust:
+    name: Rust
+    needs: changes
+    if: needs.changes.outputs.rust == 'true'
+    runs-on: ubuntu-latest
+    container: ghcr.io/${{ github.repository_owner }}/lonerism-ci-env:latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Image revision
+        run: cat /etc/lonerism-ci-env
+
+      - uses: actions/checkout@v7
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: ". -> .cache/cargo"
+          save-if: ${{ github.ref == 'refs/heads/master' }}
+
+      - name: Rust
+        run: cargo ci test
+
   test-check:
     name: Test check
     if: always()
-    needs: [changes]
+    needs: [changes, rust]
     runs-on: ubuntu-latest
     permissions: {}
     steps:
       - uses: $/.github/actions/verify-checks
         with:
           needs: ${{ toJSON(needs) }}
-          checks: '{}'
+          checks: '{"rust": "rust"}'

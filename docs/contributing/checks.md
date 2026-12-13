@@ -1,16 +1,17 @@
 # Checks
 
-Before you send a change, run the checks for every area it touches. "After the build" means after [Building the Plugin](building.md#building-the-plugin).
+Before you send a change, run the checks for every area it touches. A check that needs the plugin builds it first.
 
 | Changed area | Run | Needs |
 |---|---|---|
-| A C++ file, `.clang-tidy` | `tests/check-cpp.sh`, after the build | `clang-tidy` |
-| A Rust file, a `Cargo.toml` | `cargo fmt --check` and `cargo clippy` | |
-| A `.frag` under `shell/` | `tests/check-shaders.sh` | Qt Shader Tools |
-| QML or JavaScript under `shell/` | `tests/check-qml.sh`, after the build | `jq` |
-| A C++ or QML file, `.clang-format`, `.qmlformat.ini` | `tests/check-format.sh` | `clang-format` |
-| A shell script | `tests/check-scripts.sh` | `shellcheck` |
-| `.github/` | `tests/check-workflows.sh`, and `.github/scripts/release-notes.sh <version>` for the release notes | `actionlint` |
+| Anything | `cargo ci`, which runs every `cargo ci` command below | what those commands need |
+| A C++ file, `.clang-tidy` | `cargo ci check cpp` | `clang-tidy` |
+| A Rust file, a `Cargo.toml` | `cargo ci check rust`, `cargo ci test` and `cargo ci check format` | |
+| A `.frag` under `shell/` | `cargo ci check shaders` | Qt Shader Tools |
+| QML or JavaScript under `shell/` | `cargo ci check qml` | Qt 6's `qmllint` |
+| A C++, QML or Rust file, `.clang-format`, `.qmlformat.ini` | `cargo ci check format` | `clang-format`, Qt 6's `qmlformat` |
+| A `.sh` file | `cargo ci check scripts` | `shellcheck` |
+| `.github/` | `cargo ci check workflows`, and `.github/scripts/release-notes.sh <version>` for the release notes | `actionlint` |
 | `flake.nix`, `flake.lock`, `nix/` | `nix flake check` and `nix build`, or the Package (Nix) job on GitHub | Nix |
 | Documentation | make sure its paths and examples still work | |
 | A commit subject or a pull request title | `.github/scripts/check-subject.sh '<subject>'` | |
@@ -31,3 +32,5 @@ Before each commit, the hooks run those checks on the files the commit carries. 
 ## On GitHub
 
 Every push to `master` or a release branch, and every pull request, runs the Build, Test, Lint and Check formatting workflows. On a pull request, they run only for the areas the pull request changes. The Check pull request workflow checks its title. Release notes run only by hand.
+
+The jobs that build and check the code run in an image built from `tools/ci/Dockerfile` every week, and Package (Nix) runs with Nix. A package a check starts to need goes into that file in a commit of its own on `master`, before the check uses it.
