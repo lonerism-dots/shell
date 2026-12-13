@@ -8,5 +8,5 @@ if [[ $# -gt 0 ]]; then
     exit 2
 fi
 
-"$repo/tools/build-plugin.sh"
+(cd "$repo" && cargo ci build plugin)
 QML2_IMPORT_PATH="$repo/bin/qml" exec qs -n -p "$repo/shell" -d

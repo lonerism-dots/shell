@@ -80,5 +80,5 @@ fn a_shader_needs_its_check_and_the_build() {
 
 #[test]
 fn a_developer_script_needs_only_its_lint_and_the_build() {
-    assert_eq!(areas_of("tools/build-shaders.sh"), ["build", "scripts"]);
+    assert_eq!(areas_of("tools/run.sh"), ["build", "scripts"]);
 }

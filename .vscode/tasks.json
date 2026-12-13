@@ -10,13 +10,13 @@
         {
             "label": "Build the plugin",
             "type": "shell",
-            "command": "${workspaceFolder}/tools/build-plugin.sh",
+            "command": "cargo ci build plugin",
             "problemMatcher": []
         },
         {
             "label": "Build the plugin, optimized",
             "type": "shell",
-            "command": "${workspaceFolder}/tools/build-plugin.sh release",
+            "command": "cargo ci build plugin --release",
             "problemMatcher": []
         },
         {
@@ -28,7 +28,7 @@
         {
             "label": "Build the QML module tree",
             "type": "shell",
-            "command": "${workspaceFolder}/tools/build-qml-vfs.sh",
+            "command": "cargo ci build qml-tree",
             "problemMatcher": [],
             "presentation": {
                 "reveal": "never"
@@ -40,7 +40,7 @@
         {
             "label": "Build the shaders",
             "type": "shell",
-            "command": "${workspaceFolder}/tools/build-shaders.sh",
+            "command": "cargo ci build shaders",
             "problemMatcher": []
         },
         {
