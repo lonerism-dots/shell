@@ -52,6 +52,7 @@ Example:
 - A long file is a hint, nothing more. Don't chop a file into fragments just to make it shorter.
 - Giving a file a new job is a structural change, the same as adding a module.
 - Stretch an existing boundary before you build a parallel hierarchy next to it.
+- A Rust module's unit tests are its child module `tests`, included by `#[cfg(test)] mod tests;` at the end of the module's file, never a block inside that file.
 
 ## QML and JavaScript
 
