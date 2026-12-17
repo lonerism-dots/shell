@@ -32,7 +32,7 @@ pub fn check(repo: &Repo) -> Result<Findings, String> {
             .push(Problem::in_file(&name, message, "qsb"));
     }
     if !findings.problems.is_empty() {
-        findings.fixes.push("cargo ci build shaders".to_string());
+        findings.fixes.push("cargo ci --build shaders".to_string());
     }
     for shader in repo::files_under(&repo.path("shell"), "qsb") {
         if !shader.with_extension("").is_file() {

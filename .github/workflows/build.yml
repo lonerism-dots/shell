@@ -78,7 +78,7 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/master' }}
 
       - name: Shaders match their sources
-        run: cargo ci check shaders
+        run: cargo ci --check shaders
 
   build-check:
     name: Build check

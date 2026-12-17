@@ -7,10 +7,10 @@ This page assumes you have a clone and everything [Installation](../installation
 From the repository's root:
 
 ```sh
-cargo ci build plugin
+cargo ci -B plugin
 ```
 
-That's a debug build. Cargo builds it in `.cache/cargo`, and `cargo ci` puts the plugin in `bin/qml/Lonerism`, where the shell finds it through `QML2_IMPORT_PATH`. `cargo ci build plugin --release` builds it optimized.
+That's a debug build. Cargo builds it in `.cache/cargo`, and `cargo ci` puts the plugin in `bin/qml/Lonerism`, where the shell finds it through `QML2_IMPORT_PATH`. `cargo ci -B --release plugin` builds it optimized.
 
 ## Running
 
@@ -34,5 +34,5 @@ Quickshell reloads the QML the moment you save it. It doesn't reload a shader or
 Every shader's `.qsb` is in git, so a fresh clone runs without building any. After changing a `.frag`, rebuild them:
 
 ```sh
-cargo ci build shaders
+cargo ci --build shaders
 ```

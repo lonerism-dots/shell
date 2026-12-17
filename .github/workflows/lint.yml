@@ -36,7 +36,7 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/master' }}
 
       - name: Shell scripts
-        run: cargo ci check scripts
+        run: cargo ci --check scripts
 
   workflows:
     name: Workflows
@@ -61,7 +61,7 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/master' }}
 
       - name: Workflows
-        run: cargo ci check workflows
+        run: cargo ci --check workflows
 
   rust:
     name: Rust
@@ -84,7 +84,7 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/master' }}
 
       - name: Rust
-        run: cargo ci check rust
+        run: cargo ci --check rust
 
   cpp:
     name: C++
@@ -107,7 +107,7 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/master' }}
 
       - name: C++
-        run: cargo ci check cpp
+        run: cargo ci --check cpp
 
   qml:
     name: QML
@@ -130,7 +130,7 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/master' }}
 
       - name: QML
-        run: cargo ci check qml
+        run: cargo ci --check qml
 
   lint-check:
     name: Lint check

@@ -16,183 +16,446 @@ mod repo;
 use std::process::ExitCode;
 use std::time::{Duration, Instant};
 
-use argh::FromArgs;
-
 use crate::checks::{cpp, qml, qml_tests, rust, scripts, shaders, workflows};
 use crate::repo::Repo;
 
-#[derive(FromArgs)]
-#[argh(
-    description = "checks, tests and builds the repository; without a command, runs every check and test"
-)]
-struct Arguments {
-    #[argh(switch, description = "keep running after a check fails")]
-    keep_going: bool,
-
-    #[argh(subcommand)]
-    command: Option<Command>,
+#[derive(Clone, Copy, PartialEq, Eq)]
+struct Flag {
+    short: Option<char>,
+    long: &'static str,
 }
 
-#[derive(FromArgs)]
-#[argh(subcommand)]
-enum Command {
-    Check(CheckCommand),
-    Test(TestCommand),
-    Build(BuildCommand),
-    Changed(ChangedCommand),
+impl Flag {
+    const fn new(short: char, long: &'static str) -> Self {
+        Self {
+            short: Some(short),
+            long,
+        }
+    }
+
+    fn matches(self, argument: &str) -> bool {
+        argument == self.long
+            || self.short.is_some_and(|short| {
+                argument.len() == 2 && argument.starts_with('-') && argument.ends_with(short)
+            })
+    }
+
+    fn notation(self) -> String {
+        match self.short {
+            Some(short) => format!("{{-{short} {}}}", self.long),
+            None => self.long.to_string(),
+        }
+    }
+
+    fn option(self, description: &str) -> String {
+        let name = match self.short {
+            Some(short) => format!("-{short}, {}", self.long),
+            None => self.long.to_string(),
+        };
+        format!("    {name:<16}  {description}\n")
+    }
 }
 
-#[derive(FromArgs)]
-#[argh(subcommand, name = "check", description = "one check, or all of them")]
-struct CheckCommand {
-    #[argh(subcommand)]
-    check: Option<CheckName>,
+const HELP: Flag = Flag::new('h', "--help");
+const KEEP_GOING: Flag = Flag::new('k', "--keep-going");
+const RELEASE: Flag = Flag {
+    short: None,
+    long: "--release",
+};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Operation {
+    Check,
+    Test,
+    Build,
+    Changed,
 }
 
-#[derive(FromArgs)]
-#[argh(subcommand)]
-enum CheckName {
-    Format(FormatCheck),
-    Scripts(ScriptsCheck),
-    Workflows(WorkflowsCheck),
-    Shaders(ShadersCheck),
-    Rust(RustCheck),
-    Cpp(CppCheck),
-    Qml(QmlCheck),
+impl Operation {
+    const ALL: [Self; 4] = [Self::Check, Self::Test, Self::Build, Self::Changed];
+
+    const fn flag(self) -> Flag {
+        match self {
+            Self::Check => Flag::new('C', "--check"),
+            Self::Test => Flag::new('T', "--test"),
+            Self::Build => Flag::new('B', "--build"),
+            Self::Changed => Flag::new('D', "--changed"),
+        }
+    }
+
+    const fn syntax(self) -> &'static str {
+        match self {
+            Self::Check => "[options] [checks...]",
+            Self::Test => "[suites...] [-- <filter>]",
+            Self::Build => "[options] <target> [...]",
+            Self::Changed => "<revision>",
+        }
+    }
+
+    fn options(operation: Option<Self>) -> &'static [(Flag, &'static str)] {
+        const HELP_OPTION: (Flag, &str) = (HELP, "display this help");
+        const KEEP_GOING_OPTION: (Flag, &str) =
+            (KEEP_GOING, "continue after a check or build fails");
+        const RELEASE_OPTION: (Flag, &str) = (RELEASE, "build the plugin with optimizations");
+        match operation {
+            Some(Self::Build) => &[RELEASE_OPTION, KEEP_GOING_OPTION, HELP_OPTION],
+            None | Some(Self::Check) => &[KEEP_GOING_OPTION, HELP_OPTION],
+            Some(Self::Test | Self::Changed) => &[HELP_OPTION],
+        }
+    }
+
+    fn help(operation: Option<Self>) -> String {
+        use std::fmt::Write as _;
+
+        let mut help = String::new();
+        if let Some(operation) = operation {
+            let _ = writeln!(
+                help,
+                "usage:  cargo ci {} {}",
+                operation.flag().notation(),
+                operation.syntax()
+            );
+            match operation {
+                Self::Check => {
+                    let _ = writeln!(
+                        help,
+                        "checks: {}",
+                        target_names(Check::selectable(), Check::name)
+                    );
+                }
+                Self::Test => {
+                    let _ = writeln!(
+                        help,
+                        "suites: {}",
+                        target_names(TestSuite::ALL, TestSuite::name)
+                    );
+                    help.push_str(
+                        "filter: match Rust test names. Select rust or omit the suite.\n",
+                    );
+                }
+                Self::Build => {
+                    let _ = writeln!(
+                        help,
+                        "targets: {}",
+                        target_names(BuildTarget::ALL, BuildTarget::name)
+                    );
+                }
+                Self::Changed => help.push_str("revision: the revision HEAD is compared with\n"),
+            }
+            help.push_str("options:\n");
+            for &(flag, description) in Self::options(Some(operation)) {
+                help.push_str(&flag.option(description));
+            }
+        } else {
+            help.push_str("usage:  cargo ci [operation] [...]\noperations:\n");
+            let _ = writeln!(help, "    cargo ci {}", HELP.notation());
+            for operation in Self::ALL {
+                let _ = writeln!(
+                    help,
+                    "    cargo ci {:<15} {}",
+                    operation.flag().notation(),
+                    operation.syntax()
+                );
+            }
+            let _ = writeln!(
+                help,
+                "\nwith no operation, run all checks and tests\nuse 'cargo ci {}' with an operation for its targets and options",
+                HELP.notation()
+            );
+        }
+        help
+    }
 }
 
-#[derive(FromArgs)]
-#[argh(
-    subcommand,
-    name = "format",
-    description = "the formatting of C++, QML and Rust"
-)]
-struct FormatCheck {}
-
-#[derive(FromArgs)]
-#[argh(subcommand, name = "scripts", description = "bash -n and shellcheck")]
-struct ScriptsCheck {}
-
-#[derive(FromArgs)]
-#[argh(
-    subcommand,
-    name = "workflows",
-    description = "actionlint, and that a workflow runs every check"
-)]
-struct WorkflowsCheck {}
-
-#[derive(FromArgs)]
-#[argh(
-    subcommand,
-    name = "shaders",
-    description = "that every .qsb matches its .frag"
-)]
-struct ShadersCheck {}
-
-#[derive(FromArgs)]
-#[argh(
-    subcommand,
-    name = "rust",
-    description = "cargo clippy on the whole workspace"
-)]
-struct RustCheck {}
-
-#[derive(FromArgs)]
-#[argh(
-    subcommand,
-    name = "cpp",
-    description = "clang-tidy, after building the plugin"
-)]
-struct CppCheck {}
-
-#[derive(FromArgs)]
-#[argh(
-    subcommand,
-    name = "qml",
-    description = "qmllint, after building the plugin and the module tree"
-)]
-struct QmlCheck {}
-
-#[derive(FromArgs)]
-#[argh(subcommand, name = "test", description = "run the Rust and QML tests")]
-struct TestCommand {
-    #[argh(switch, description = "run only the QML tests")]
-    qml: bool,
-
-    #[argh(positional, description = "run only Rust tests whose names contain it")]
-    filter: Option<String>,
+fn target_names<T>(
+    targets: impl IntoIterator<Item = T>,
+    name: impl Fn(T) -> &'static str,
+) -> String {
+    targets.into_iter().map(name).collect::<Vec<_>>().join(", ")
 }
 
-#[derive(Clone, Copy)]
-enum TestMode<'a> {
-    All,
-    Rust(&'a str),
+fn select_targets<T: Copy>(
+    names: &[&str],
+    targets: impl Iterator<Item = T> + Clone,
+    name: impl Fn(T) -> &'static str,
+    kind: &str,
+) -> Result<Vec<T>, String> {
+    if names.is_empty() {
+        return Ok(targets.collect());
+    }
+    names
+        .iter()
+        .map(|&requested| {
+            targets
+                .clone()
+                .find(|&target| name(target) == requested)
+                .ok_or_else(|| format!("unknown {kind} {requested:?}"))
+        })
+        .collect()
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum TestSuite {
+    Rust,
     Qml,
 }
 
-#[derive(FromArgs)]
-#[argh(
-    subcommand,
-    name = "build",
-    description = "builds a part of the shell for a run of it"
-)]
-struct BuildCommand {
-    #[argh(subcommand)]
-    part: BuildPart,
-}
+impl TestSuite {
+    const ALL: [Self; 2] = [Self::Rust, Self::Qml];
 
-#[derive(FromArgs)]
-#[argh(subcommand)]
-enum BuildPart {
-    Plugin(PluginBuild),
-    QmlTree(QmlTreeBuild),
-    Shaders(ShadersBuild),
-}
-
-#[derive(FromArgs)]
-#[argh(subcommand, name = "plugin", description = "the plugin, into bin/qml")]
-struct PluginBuild {
-    #[argh(switch, description = "build it optimized")]
-    release: bool,
-}
-
-#[derive(FromArgs)]
-#[argh(
-    subcommand,
-    name = "qml-tree",
-    description = "the QML module tree qmlls reads, into .cache/qml-vfs"
-)]
-struct QmlTreeBuild {}
-
-#[derive(FromArgs)]
-#[argh(
-    subcommand,
-    name = "shaders",
-    description = "a .qsb beside every .frag"
-)]
-struct ShadersBuild {}
-
-#[derive(FromArgs)]
-#[argh(
-    subcommand,
-    name = "changed",
-    description = "the areas the commits after a revision change"
-)]
-struct ChangedCommand {
-    #[argh(positional, description = "the revision HEAD is compared with")]
-    base: String,
-}
-
-impl CheckName {
-    fn check(&self) -> Check {
+    fn name(self) -> &'static str {
         match self {
-            CheckName::Format(_) => Check::Format,
-            CheckName::Scripts(_) => Check::Scripts,
-            CheckName::Workflows(_) => Check::Workflows,
-            CheckName::Shaders(_) => Check::Shaders,
-            CheckName::Rust(_) => Check::Rust,
-            CheckName::Cpp(_) => Check::Cpp,
-            CheckName::Qml(_) => Check::Qml,
+            Self::Rust => "rust",
+            Self::Qml => "qml",
+        }
+    }
+}
+
+struct TestPlan<'a> {
+    suites: Vec<TestSuite>,
+    rust_filter: Option<&'a str>,
+}
+
+impl TestPlan<'_> {
+    fn all() -> Self {
+        Self {
+            suites: TestSuite::ALL.to_vec(),
+            rust_filter: None,
+        }
+    }
+
+    fn label(&self) -> String {
+        match self.suites.as_slice() {
+            [suite] => format!("{} tests", suite.name()),
+            suites => suites
+                .iter()
+                .map(|suite| suite.name())
+                .collect::<Vec<_>>()
+                .join(", "),
+        }
+    }
+
+    fn run(&self, repo: &Repo) -> Findings {
+        let mut findings = Findings::default();
+        for suite in &self.suites {
+            let result = match suite {
+                TestSuite::Rust => rust::test(repo, self.rust_filter),
+                TestSuite::Qml => qml_tests::test(repo),
+            };
+            match result {
+                Ok(suite) => findings.merge(suite),
+                Err(error) => findings
+                    .problems
+                    .push(Problem::general(&error, suite.name())),
+            }
+        }
+        findings
+    }
+}
+
+struct BuildArgs {
+    release: bool,
+    targets: Vec<BuildTarget>,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum BuildTarget {
+    Plugin,
+    QmlTree,
+    Shaders,
+}
+
+impl BuildTarget {
+    const ALL: [Self; 3] = [Self::Plugin, Self::QmlTree, Self::Shaders];
+
+    fn name(self) -> &'static str {
+        match self {
+            Self::Plugin => "plugin",
+            Self::QmlTree => "qml-tree",
+            Self::Shaders => "shaders",
+        }
+    }
+}
+
+enum Invocation<'a> {
+    Run {
+        command: Command<'a>,
+        keep_going: bool,
+    },
+    Help(Option<Operation>),
+}
+
+enum Command<'a> {
+    All,
+    Check(Vec<Check>),
+    Test(TestPlan<'a>),
+    Build(BuildArgs),
+    Changed(&'a str),
+}
+
+impl<'a> Invocation<'a> {
+    fn parse(arguments: &'a [String]) -> Result<Self, String> {
+        let mut sections = arguments.splitn(2, |argument| argument == "--");
+        let before = sections.next().unwrap_or_default();
+        let after = sections.next().unwrap_or_default();
+        let mut targets = Vec::new();
+        let mut flags = Vec::new();
+        for argument in before {
+            if let Some(short) = argument.strip_prefix('-')
+                && !short.is_empty()
+                && short.bytes().all(|byte| byte.is_ascii_alphabetic())
+            {
+                flags.extend(short.chars().map(|flag| format!("-{flag}")));
+            } else if argument.starts_with('-') && argument != "-" {
+                flags.push(argument.clone());
+            } else {
+                targets.push(argument.as_str());
+            }
+        }
+
+        let mut operation = None;
+        let mut options = Vec::new();
+        for flag in &flags {
+            if let Some(selected) = Operation::ALL
+                .into_iter()
+                .find(|mode| mode.flag().matches(flag))
+            {
+                if operation.replace(selected).is_some() {
+                    return Err("select only one operation".to_string());
+                }
+            } else {
+                options.push(flag);
+            }
+        }
+        let options: Vec<Flag> = options
+            .into_iter()
+            .map(|option| {
+                Operation::options(operation)
+                    .iter()
+                    .find(|(flag, _)| flag.matches(option))
+                    .map(|&(flag, _)| flag)
+                    .ok_or_else(|| format!("unknown option {option:?} for this operation"))
+            })
+            .collect::<Result<_, _>>()?;
+        if options.contains(&HELP) {
+            return Ok(Self::Help(operation));
+        }
+        if operation != Some(Operation::Test) {
+            targets.extend(after.iter().map(String::as_str));
+        }
+
+        let command = match operation {
+            None if targets.is_empty() => Command::All,
+            None => {
+                return Err(format!(
+                    "select an operation before giving targets: {}",
+                    targets.join(" ")
+                ));
+            }
+            Some(Operation::Check) => Command::Check(select_targets(
+                &targets,
+                Check::selectable(),
+                Check::name,
+                "check",
+            )?),
+            Some(Operation::Test) => {
+                let rust_filter = match after {
+                    [] => None,
+                    [filter] => Some(filter.as_str()),
+                    _ => return Err("expected one Rust test-name filter after --".to_string()),
+                };
+                let suites = if targets.is_empty() && rust_filter.is_some() {
+                    vec![TestSuite::Rust]
+                } else {
+                    select_targets(
+                        &targets,
+                        TestSuite::ALL.into_iter(),
+                        TestSuite::name,
+                        "test suite",
+                    )?
+                };
+                if rust_filter.is_some() && suites != [TestSuite::Rust] {
+                    return Err("the test-name filter requires the Rust suite alone".to_string());
+                }
+                Command::Test(TestPlan {
+                    suites,
+                    rust_filter,
+                })
+            }
+            Some(Operation::Build) => {
+                let release = options.contains(&RELEASE);
+                if targets.is_empty() {
+                    return Err("name at least one build target".to_string());
+                }
+                let targets = select_targets(
+                    &targets,
+                    BuildTarget::ALL.into_iter(),
+                    BuildTarget::name,
+                    "build target",
+                )?;
+                if release && !targets.contains(&BuildTarget::Plugin) {
+                    return Err(format!("{} requires the plugin target", RELEASE.long));
+                }
+                Command::Build(BuildArgs { release, targets })
+            }
+            Some(Operation::Changed) => {
+                let [base] = targets.as_slice() else {
+                    return Err("give exactly one revision".to_string());
+                };
+                Command::Changed(base)
+            }
+        };
+        Ok(Self::Run {
+            command,
+            keep_going: options.contains(&KEEP_GOING),
+        })
+    }
+}
+
+impl Command<'_> {
+    fn run(self, repo: &Repo, keep_going: bool) -> ExitCode {
+        let (checks, tests) = match self {
+            Command::All => (Check::ALL.to_vec(), TestPlan::all()),
+            Command::Check(checks) => (checks, TestPlan::all()),
+            Command::Test(tests) => (vec![Check::Test], tests),
+            Command::Build(build) => {
+                let mut status = ExitCode::SUCCESS;
+                for target in build.targets {
+                    let result = match target {
+                        BuildTarget::Plugin => artifacts::install_plugin(repo, build.release),
+                        BuildTarget::QmlTree => artifacts::build_qml_tree(repo),
+                        BuildTarget::Shaders => artifacts::build_shaders(repo),
+                    };
+                    match result {
+                        Ok(lines) => print!("{lines}"),
+                        Err(message) => {
+                            status = fail(&message);
+                            if !keep_going {
+                                break;
+                            }
+                        }
+                    }
+                }
+                return status;
+            }
+            Command::Changed(base) => {
+                return match changed::areas(repo, base) {
+                    Ok(lines) => {
+                        print!("{lines}");
+                        ExitCode::SUCCESS
+                    }
+                    Err(message) => fail(&message),
+                };
+            }
+        };
+
+        let output = Output {
+            github: std::env::var("GITHUB_ACTIONS").is_ok_and(|value| value == "true"),
+        };
+        if run(repo, &output, &checks, keep_going, &tests) {
+            ExitCode::SUCCESS
+        } else {
+            ExitCode::FAILURE
         }
     }
 }
@@ -222,6 +485,10 @@ impl Check {
         Check::Test,
     ];
 
+    fn selectable() -> impl Iterator<Item = Self> + Clone {
+        Self::ALL.into_iter().filter(|&check| check != Self::Test)
+    }
+
     pub fn name(self) -> &'static str {
         match self {
             Check::Format => "format",
@@ -235,7 +502,7 @@ impl Check {
         }
     }
 
-    fn run(self, repo: &Repo, test_mode: TestMode<'_>) -> Result<Findings, String> {
+    fn run(self, repo: &Repo, tests: &TestPlan<'_>) -> Result<Findings, String> {
         match self {
             Check::Format => {
                 let mut findings = Findings::default();
@@ -250,18 +517,7 @@ impl Check {
             Check::Rust => rust::lint(repo),
             Check::Cpp => cpp::lint(repo),
             Check::Qml => qml::lint(repo),
-            Check::Test => match test_mode {
-                TestMode::All => {
-                    let mut findings = rust::test(repo, None)?;
-                    match qml_tests::test(repo) {
-                        Ok(qml) => findings.merge(qml),
-                        Err(error) => findings.problems.push(Problem::general(&error, "QtTest")),
-                    }
-                    Ok(findings)
-                }
-                TestMode::Rust(filter) => rust::test(repo, Some(filter)),
-                TestMode::Qml => qml_tests::test(repo),
-            },
+            Check::Test => Ok(tests.run(repo)),
         }
     }
 }
@@ -336,7 +592,13 @@ struct Output {
 }
 
 impl Output {
-    fn check(&self, check: Check, result: &Result<Findings, String>, elapsed: Duration) -> bool {
+    fn check(
+        &self,
+        check: Check,
+        tests: &TestPlan<'_>,
+        result: &Result<Findings, String>,
+        elapsed: Duration,
+    ) -> bool {
         let passed = matches!(result, Ok(findings) if findings.passed());
         if self.github
             && let Ok(findings) = result
@@ -346,13 +608,15 @@ impl Output {
             println!("{}", findings.log.trim_end());
             println!("::endgroup::");
         }
+        let test_label;
+        let name = if check == Check::Test {
+            test_label = tests.label();
+            &test_label
+        } else {
+            check.name()
+        };
         let status = if passed { "passed" } else { "failed" };
-        println!(
-            "{:<11}{:<8}{:.1}s",
-            check.name(),
-            status,
-            elapsed.as_secs_f64()
-        );
+        println!("{name:<10} {status:<8}{:.1}s", elapsed.as_secs_f64());
         match result {
             Err(message) => self.problem(check, &Problem::general(message, "cargo ci")),
             Ok(findings) => {
@@ -427,78 +691,23 @@ fn escape_property(text: &str) -> String {
 
 fn main() -> ExitCode {
     let arguments: Vec<String> = std::env::args().skip(1).collect();
-    let arguments: Vec<&str> = arguments.iter().map(String::as_str).collect();
-    let arguments = match Arguments::from_args(&["cargo ci"], &arguments) {
-        Ok(arguments) => arguments,
-        Err(exit) if exit.status.is_ok() => {
-            print!("{}", exit.output);
+    let (command, keep_going) = match Invocation::parse(&arguments) {
+        Ok(Invocation::Help(operation)) => {
+            print!("{}", Operation::help(operation));
             return ExitCode::SUCCESS;
         }
-        Err(exit) => {
-            eprintln!("cargo ci: {}, see cargo ci --help", exit.output.trim_end());
+        Ok(Invocation::Run {
+            command,
+            keep_going,
+        }) => (command, keep_going),
+        Err(message) => {
+            eprintln!("cargo ci: {message}, see cargo ci {}", HELP.long);
             return ExitCode::from(2);
         }
     };
-
-    let repo = match Repo::new() {
-        Ok(repo) => repo,
-        Err(message) => return fail(&message),
-    };
-    let keep_going = arguments.keep_going;
-    let mut test_mode = TestMode::All;
-    let filter;
-    let checks = match arguments.command {
-        None => Check::ALL.to_vec(),
-        Some(Command::Check(CheckCommand { check: Some(name) })) => vec![name.check()],
-        Some(Command::Check(CheckCommand { check: None })) => Check::ALL
-            .into_iter()
-            .filter(|&check| check != Check::Test)
-            .collect(),
-        Some(Command::Test(test)) => {
-            filter = test.filter;
-            test_mode = match (test.qml, filter.as_deref()) {
-                (true, Some(_)) => {
-                    eprintln!("cargo ci: --qml and a Rust test filter cannot be combined");
-                    return ExitCode::from(2);
-                }
-                (true, None) => TestMode::Qml,
-                (false, Some(filter)) => TestMode::Rust(filter),
-                (false, None) => TestMode::All,
-            };
-            vec![Check::Test]
-        }
-        Some(Command::Build(build)) => {
-            let built = match build.part {
-                BuildPart::Plugin(plugin) => artifacts::install_plugin(&repo, plugin.release),
-                BuildPart::QmlTree(_) => artifacts::build_qml_tree(&repo),
-                BuildPart::Shaders(_) => artifacts::build_shaders(&repo),
-            };
-            return match built {
-                Ok(lines) => {
-                    print!("{lines}");
-                    ExitCode::SUCCESS
-                }
-                Err(message) => fail(&message),
-            };
-        }
-        Some(Command::Changed(changed)) => {
-            return match changed::areas(&repo, &changed.base) {
-                Ok(lines) => {
-                    print!("{lines}");
-                    ExitCode::SUCCESS
-                }
-                Err(message) => fail(&message),
-            };
-        }
-    };
-
-    let output = Output {
-        github: std::env::var("GITHUB_ACTIONS").is_ok_and(|value| value == "true"),
-    };
-    if run(&repo, &output, &checks, keep_going, test_mode) {
-        ExitCode::SUCCESS
-    } else {
-        ExitCode::FAILURE
+    match Repo::new() {
+        Ok(repo) => command.run(&repo, keep_going),
+        Err(message) => fail(&message),
     }
 }
 
@@ -512,14 +721,14 @@ fn run(
     output: &Output,
     checks: &[Check],
     keep_going: bool,
-    test_mode: TestMode<'_>,
+    tests: &TestPlan<'_>,
 ) -> bool {
     let started = Instant::now();
     let mut failed = Vec::new();
     for (index, &check) in checks.iter().enumerate() {
         let start = Instant::now();
-        let result = check.run(repo, test_mode);
-        if output.check(check, &result, start.elapsed()) {
+        let result = check.run(repo, tests);
+        if output.check(check, tests, &result, start.elapsed()) {
             continue;
         }
         failed.push(check.name());

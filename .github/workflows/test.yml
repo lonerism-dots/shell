@@ -36,7 +36,7 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/master' }}
 
       - name: Test Rust and QML
-        run: cargo ci test
+        run: cargo ci --test
 
   test-check:
     name: Test check

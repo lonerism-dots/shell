@@ -36,7 +36,7 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/master' }}
 
       - name: C++, QML and Rust
-        run: cargo ci check format
+        run: cargo ci --check format
 
   format-check:
     name: Format check

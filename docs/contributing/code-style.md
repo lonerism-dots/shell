@@ -1,6 +1,6 @@
 # Code Style
 
-Code, identifiers, comments and config keys are in English, with American spelling. `.editorconfig` takes care of the character set, line endings and indentation. `.clang-format` and `.qmlformat.ini` decide how C++ and QML look, and `rustfmt` decides how Rust looks, with its defaults. `cargo ci check format` checks all three.
+Code, identifiers, comments and config keys are in English, with American spelling. `.editorconfig` takes care of the character set, line endings and indentation. `.clang-format` and `.qmlformat.ini` decide how C++ and QML look, and `rustfmt` decides how Rust looks, with its defaults. `cargo ci --check format` checks all three.
 
 The name is `lonerism` in code, paths and comments, and `Lonerism` wherever a name starts with a capital, like the QML module. It's `LONERISM` only where names of that kind are always in caps, like an environment variable: `LONERISM_<NAME>`. Text the user reads says Lonerism.
 
