@@ -76,7 +76,12 @@ impl Area {
             }
             Area::Test => {
                 has_extension(path, &["rs"])
+                    || (in_shell && has_extension(path, &["qml", "js"]))
+                    || path.starts_with("shell/assets/")
                     || path.starts_with("shell/plugin/")
+                    || path.starts_with("tests/auto/")
+                    || path.starts_with("tests/shared/")
+                    || path == "default/lonerism/config.toml"
                     || cargo
                     || path == ".github/workflows/test.yml"
             }

@@ -10,11 +10,24 @@ fn areas_of(path: &str) -> Vec<&'static str> {
 }
 
 #[test]
-fn a_qml_file_needs_the_build_its_format_and_qmllint() {
+fn a_qml_file_needs_the_build_format_lint_and_tests() {
     assert_eq!(
         areas_of("shell/modules/bar/Bar.qml"),
-        ["build", "format", "qml"]
+        ["build", "format", "qml", "test"]
     );
+}
+
+#[test]
+fn qml_test_inputs_need_the_tests() {
+    for path in [
+        "tests/auto/config/tst_Config.qml",
+        "tests/auto/config/tst_Config.toml",
+        "tests/shared/shell.qml",
+        "default/lonerism/config.toml",
+        "shell/assets/messages.json",
+    ] {
+        assert!(areas_of(path).contains(&"test"), "{path}");
+    }
 }
 
 #[test]
@@ -74,7 +87,7 @@ fn a_manifest_needs_the_format() {
 fn a_shader_needs_its_check_and_the_build() {
     assert_eq!(
         areas_of("shell/assets/shaders/box.frag"),
-        ["build", "shaders"]
+        ["build", "shaders", "test"]
     );
 }
 

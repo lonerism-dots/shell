@@ -4,6 +4,7 @@ mod changed;
 mod checks {
     pub mod cpp;
     pub mod qml;
+    pub mod qml_tests;
     pub mod rust;
     pub mod scripts;
     pub mod shaders;
@@ -17,7 +18,7 @@ use std::time::{Duration, Instant};
 
 use argh::FromArgs;
 
-use crate::checks::{cpp, qml, rust, scripts, shaders, workflows};
+use crate::checks::{cpp, qml, qml_tests, rust, scripts, shaders, workflows};
 use crate::repo::Repo;
 
 #[derive(FromArgs)]
@@ -113,14 +114,20 @@ struct CppCheck {}
 struct QmlCheck {}
 
 #[derive(FromArgs)]
-#[argh(
-    subcommand,
-    name = "test",
-    description = "cargo test on the whole workspace"
-)]
+#[argh(subcommand, name = "test", description = "run the Rust and QML tests")]
 struct TestCommand {
-    #[argh(positional, description = "run only the tests whose names contain it")]
+    #[argh(switch, description = "run only the QML tests")]
+    qml: bool,
+
+    #[argh(positional, description = "run only Rust tests whose names contain it")]
     filter: Option<String>,
+}
+
+#[derive(Clone, Copy)]
+enum TestMode<'a> {
+    All,
+    Rust(&'a str),
+    Qml,
 }
 
 #[derive(FromArgs)]
@@ -228,7 +235,7 @@ impl Check {
         }
     }
 
-    fn run(self, repo: &Repo, filter: Option<&str>) -> Result<Findings, String> {
+    fn run(self, repo: &Repo, test_mode: TestMode<'_>) -> Result<Findings, String> {
         match self {
             Check::Format => {
                 let mut findings = Findings::default();
@@ -243,7 +250,18 @@ impl Check {
             Check::Rust => rust::lint(repo),
             Check::Cpp => cpp::lint(repo),
             Check::Qml => qml::lint(repo),
-            Check::Test => rust::test(repo, filter),
+            Check::Test => match test_mode {
+                TestMode::All => {
+                    let mut findings = rust::test(repo, None)?;
+                    match qml_tests::test(repo) {
+                        Ok(qml) => findings.merge(qml),
+                        Err(error) => findings.problems.push(Problem::general(&error, "QtTest")),
+                    }
+                    Ok(findings)
+                }
+                TestMode::Rust(filter) => rust::test(repo, Some(filter)),
+                TestMode::Qml => qml_tests::test(repo),
+            },
         }
     }
 }
@@ -427,7 +445,8 @@ fn main() -> ExitCode {
         Err(message) => return fail(&message),
     };
     let keep_going = arguments.keep_going;
-    let mut filter = None;
+    let mut test_mode = TestMode::All;
+    let filter;
     let checks = match arguments.command {
         None => Check::ALL.to_vec(),
         Some(Command::Check(CheckCommand { check: Some(name) })) => vec![name.check()],
@@ -437,6 +456,15 @@ fn main() -> ExitCode {
             .collect(),
         Some(Command::Test(test)) => {
             filter = test.filter;
+            test_mode = match (test.qml, filter.as_deref()) {
+                (true, Some(_)) => {
+                    eprintln!("cargo ci: --qml and a Rust test filter cannot be combined");
+                    return ExitCode::from(2);
+                }
+                (true, None) => TestMode::Qml,
+                (false, Some(filter)) => TestMode::Rust(filter),
+                (false, None) => TestMode::All,
+            };
             vec![Check::Test]
         }
         Some(Command::Build(build)) => {
@@ -467,7 +495,7 @@ fn main() -> ExitCode {
     let output = Output {
         github: std::env::var("GITHUB_ACTIONS").is_ok_and(|value| value == "true"),
     };
-    if run(&repo, &output, &checks, keep_going, filter.as_deref()) {
+    if run(&repo, &output, &checks, keep_going, test_mode) {
         ExitCode::SUCCESS
     } else {
         ExitCode::FAILURE
@@ -484,13 +512,13 @@ fn run(
     output: &Output,
     checks: &[Check],
     keep_going: bool,
-    filter: Option<&str>,
+    test_mode: TestMode<'_>,
 ) -> bool {
     let started = Instant::now();
     let mut failed = Vec::new();
     for (index, &check) in checks.iter().enumerate() {
         let start = Instant::now();
-        let result = check.run(repo, filter);
+        let result = check.run(repo, test_mode);
         if output.check(check, &result, start.elapsed()) {
             continue;
         }

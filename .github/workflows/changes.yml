@@ -30,7 +30,7 @@ on:
         description: A Rust file, or how it is built or linted
         value: ${{ jobs.changes.outputs.rust }}
       test:
-        description: A Rust file, or how the tests are run
+        description: The Rust or QML code, test inputs, or how the tests are run
         value: ${{ jobs.changes.outputs.test }}
 
 jobs:

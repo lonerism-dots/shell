@@ -9,6 +9,7 @@ Before you send a change, run the checks for every area it touches. A check that
 | A Rust file, a `Cargo.toml` | `cargo ci check rust`, `cargo ci test` and `cargo ci check format` | |
 | A `.frag` under `shell/` | `cargo ci check shaders` | Qt Shader Tools |
 | QML or JavaScript under `shell/` | `cargo ci check qml` | Qt 6's `qmllint` |
+| QML tests, or the shell and configuration they exercise | `cargo ci test --qml` | Quickshell, Qt 6's QtTest QML module and GNU `timeout` |
 | A C++, QML or Rust file, `.clang-format`, `.qmlformat.ini` | `cargo ci check format` | `clang-format`, Qt 6's `qmlformat` |
 | A `.sh` file | `cargo ci check scripts` | `shellcheck` |
 | `.github/` | `cargo ci check workflows`, and `.github/scripts/release-notes.sh <version>` for the release notes | `actionlint` |
@@ -20,6 +21,8 @@ Before you send a change, run the checks for every area it touches. A check that
 `clang-format -i <file>` fixes a C++ file's formatting, and `qmlformat -i <file>` fixes a QML file's. It has to be Qt 6's `qmlformat`, so if Qt 5's comes first on your `PATH`, call Qt 6's by its full path.
 
 Adding a tool, a build step or a test suite? Its row goes into this table in the same commit.
+
+`cargo ci test` runs the Rust and QML suites. Give it a test-name filter to run matching Rust tests. QML tests in `tests/auto/` run in Quickshell with Qt's offscreen platform and temporary config directories. A TOML file next to a QML test with the same base name supplies that test's user configuration.
 
 To have the format, script, shader and workflow checks run by themselves, point git at the repository's hooks:
 
