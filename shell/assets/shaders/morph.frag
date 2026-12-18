@@ -13,6 +13,8 @@ layout(std140, binding = 0) uniform buf {
     vec2 size;
     // The exponent of the corner curve.
     float power;
+    // Above 0, the radius limit forces a circular corner.
+    float roundAtLimit;
     // Per box, by row: rect; inverted stretch; origin, radius and blend band;
     // color, premultiplied.
     mat4 shape0;
@@ -41,8 +43,15 @@ float boxDistance(vec2 point, vec4 rect, vec4 stretch, vec4 origin) {
     vec2 halfSize = rect.zw / 2.0;
     float shorter = min(halfSize.x, halfSize.y);
     float r = min(origin.z, shorter);
-    // A corner rounded to half the shorter side is a half circle, as in Box.
-    float exponent = origin.z >= shorter ? 2.0 : power;
+    float exponent = power;
+    if (roundAtLimit > 0.0 && origin.z >= shorter) {
+        exponent = 2.0;
+    } else if (roundAtLimit <= 0.0 && origin.z > shorter && power > 2.0) {
+        // Preserve the diagonal cut of the corner up to the circular limit.
+        float depth = origin.z * (1.0 - pow(0.5, 1.0 / power));
+        float maximumDepth = shorter * (1.0 - sqrt(0.5));
+        exponent = depth >= maximumDepth ? 2.0 : clamp(-log(2.0) / log(1.0 - depth / shorter), 2.0, power);
+    }
     // From the center of the nearest corner curve.
     vec2 q = abs(local - rect.xy - halfSize) - (halfSize - vec2(r));
 

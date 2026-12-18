@@ -11,9 +11,20 @@ ShaderEffect {
     property real power: Appearance.corner.power
 
     readonly property vector2d size: Qt.vector2d(root.width, root.height)
-    // A corner rounded to half the shorter side is a half circle, so a box that
-    // narrow ends round instead of square.
-    readonly property real exponent: root.radius >= Math.min(root.width, root.height) / 2 ? 2 : root.power
+    readonly property real exponent: {
+        const limit = Math.min(root.width, root.height) / 2;
+        if (!Appearance.corner.automatic)
+            return root.radius >= limit ? 2 : root.power;
+        if (limit <= 0 || root.radius <= limit || root.power <= 2)
+            return root.power;
+
+        // Preserve the diagonal cut of the corner up to the circular limit.
+        const depth = root.radius * (1 - Math.pow(0.5, 1 / root.power));
+        const maximumDepth = limit * (1 - 1 / Math.SQRT2);
+        if (depth >= maximumDepth)
+            return 2;
+        return Math.max(2, Math.min(root.power, -Math.LN2 / Math.log(1 - depth / limit)));
+    }
 
     fragmentShader: Qt.resolvedUrl("../assets/shaders/box.frag.qsb")
 }

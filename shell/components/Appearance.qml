@@ -38,14 +38,14 @@ QtObject {
         // 2 draws a quarter circle, more draws a squarer corner.
         readonly property real power: Math.max(1, Math.min(10, corner._windowPower))
 
-        readonly property real elementShare: 0.3
         readonly property var _element: Config.value("appearance.elementCorners", {
             choices: ["auto", "round"],
             min: 0
         })
+        readonly property bool automatic: typeof corner._element !== "number" && corner._element !== "round"
         // Box draws at most half its side, so this rounds fully.
         readonly property int _roundRadius: 1 << 30
-        readonly property int element: typeof corner._element === "number" ? Math.round(corner._element) : corner._element === "round" ? corner._roundRadius : Math.round(corner.windowRadius * corner.elementShare)
+        readonly property int element: typeof corner._element === "number" ? Math.round(corner._element) : corner._element === "round" ? corner._roundRadius : Math.round(corner.effectiveWindowRadius)
     }
 
     // --- SPACING ---

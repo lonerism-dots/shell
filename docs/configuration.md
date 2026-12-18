@@ -47,7 +47,7 @@ The frame around the screen and the bar along one edge are a single shape, the s
 **elementCorners**
 
 - `round` rounds the corners fully, so a square becomes a circle and a longer shape a pill.
-- `auto` takes 30% of Hyprland's `decoration:rounding`.
+- `auto` takes the window's corner radius as Hyprland draws it. When the element's size limits the radius, it reduces powers above 2 toward 2 to preserve the corner's diagonal cut.
 
 ### Locale
 

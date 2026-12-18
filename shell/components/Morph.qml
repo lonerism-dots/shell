@@ -200,6 +200,7 @@ Item {
 
         readonly property vector2d size: Qt.vector2d(canvas.width, canvas.height)
         readonly property real power: root.power
+        readonly property real roundAtLimit: Appearance.corner.automatic ? 0 : 1
         readonly property matrix4x4 shape0: root._pack(canvas._shapes[0])
         readonly property matrix4x4 shape1: root._pack(canvas._shapes[1])
         readonly property matrix4x4 shape2: root._pack(canvas._shapes[2])
