@@ -29,44 +29,47 @@ layout(std140, binding = 0) uniform buf {
 // The width of the antialiased edge, as Hyprland's rounding.glsl.
 const float SMOOTHING = 3.1415926535897932 / 5.34665792551;
 
+// The half of the curve from the axis to the diagonal, where the slope's
+// magnitude is at most one for power >= 1.
+vec2 cornerPoint(float minor) {
+    return radius * vec2(minor, pow(1.0 - pow(minor, power), 1.0 / power));
+}
+
 // The distance from `offset` to the window's corner curve: a superellipse
 // of `radius` with the exponent `power`, `offset` measured from its center
-// toward the corner. Negative inside the window. The curve is sampled and the
-// nearest sample refined, since a superellipse has no closed-form distance.
+// toward the corner. Negative inside the window. Symmetry places the nearest
+// point on the same half of the curve as the offset.
 float cornerDistance(vec2 offset) {
     const int SAMPLES = 24;
-    const float QUARTER = 1.5707963267948966;
-    float exponent = 2.0 / power;
+    offset = vec2(min(offset.x, offset.y), max(offset.x, offset.y));
+    float diagonal = pow(0.5, 1.0 / power);
     float best = 1e9;
-    float bestAngle = 0.0;
+    float bestPosition = 0.0;
     for (int i = 0; i <= SAMPLES; i++) {
-        float angle = QUARTER * float(i) / float(SAMPLES);
-        vec2 onCurve = radius * vec2(pow(cos(angle), exponent), pow(sin(angle), exponent));
-        float d = length(offset - onCurve);
+        float position = diagonal * float(i) / float(SAMPLES);
+        float d = length(offset - cornerPoint(position));
         if (d < best) {
             best = d;
-            bestAngle = angle;
+            bestPosition = position;
         }
     }
-    float step = QUARTER / float(SAMPLES);
+    float step = diagonal / float(SAMPLES);
     for (int i = 0; i < 6; i++) {
         step *= 0.5;
-        float lower = clamp(bestAngle - step, 0.0, QUARTER);
-        float upper = clamp(bestAngle + step, 0.0, QUARTER);
-        vec2 atLower = radius * vec2(pow(cos(lower), exponent), pow(sin(lower), exponent));
-        vec2 atUpper = radius * vec2(pow(cos(upper), exponent), pow(sin(upper), exponent));
-        float dLower = length(offset - atLower);
-        float dUpper = length(offset - atUpper);
+        float lower = clamp(bestPosition - step, 0.0, diagonal);
+        float upper = clamp(bestPosition + step, 0.0, diagonal);
+        float dLower = length(offset - cornerPoint(lower));
+        float dUpper = length(offset - cornerPoint(upper));
         if (dLower < best) {
             best = dLower;
-            bestAngle = lower;
+            bestPosition = lower;
         }
         if (dUpper < best) {
             best = dUpper;
-            bestAngle = upper;
+            bestPosition = upper;
         }
     }
-    vec2 q = max(offset / radius, vec2(0.0));
+    vec2 q = offset / radius;
     bool inside = pow(q.x, power) + pow(q.y, power) < 1.0;
     return inside ? -best : best;
 }
@@ -79,7 +82,7 @@ void main() {
     float cover = 0.0;
     if (point.x < low.x || point.y < low.y || point.x > high.x || point.y > high.y) {
         cover = 1.0;
-    } else {
+    } else if (radius > 0.0) {
         vec2 gap = vec2(point.x < size.x / 2.0 ? gaps.w : gaps.y, point.y < size.y / 2.0 ? gaps.x : gaps.z);
         vec2 reach = gap + radius;
         vec2 center = vec2(point.x < size.x / 2.0 ? low.x + reach.x : high.x - reach.x,

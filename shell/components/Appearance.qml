@@ -32,8 +32,11 @@ QtObject {
         readonly property real assumedPower: 2
 
         readonly property real windowRadius: Compositor.windowRadius >= 0 ? Compositor.windowRadius : corner.assumedRadius
+        readonly property real _windowPower: Compositor.windowRoundingPower >= 0 ? Compositor.windowRoundingPower : corner.assumedPower
+        // Hyprland's WindowPresentation::rounding() scales the radius by power.
+        readonly property real effectiveWindowRadius: corner.windowRadius * corner._windowPower / 2
         // 2 draws a quarter circle, more draws a squarer corner.
-        readonly property real power: Compositor.windowRoundingPower >= 0 ? Compositor.windowRoundingPower : corner.assumedPower
+        readonly property real power: Math.max(1, Math.min(10, corner._windowPower))
 
         readonly property real elementShare: 0.3
         readonly property var _element: Config.value("appearance.elementCorners", {

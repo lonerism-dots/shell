@@ -9,8 +9,15 @@ QtObject {
 
     // The gaps between the opening and the windows: top, right, bottom, left.
     readonly property vector4d gaps: Qt.vector4d(root._gap(Compositor.outerGapTop), root._gap(Compositor.outerGapRight), root._gap(Compositor.outerGapBottom), root._gap(Compositor.outerGapLeft))
-    // The curve the opening keeps the gap from: the windows' corner.
-    readonly property real radius: Appearance.corner.windowRadius
+    // Hyprland's CHyprBorderDecoration::draw() determines the outer radius.
+    readonly property real radius: {
+        const windowRadius = Appearance.corner.effectiveWindowRadius;
+        if (windowRadius <= 0)
+            return 0;
+        const border = Math.max(0, Compositor.windowBorderSize);
+        const correction = border * (Math.SQRT2 - 1) * Math.max(2 - root.power, 0);
+        return windowRadius + border - correction;
+    }
     readonly property real power: Appearance.corner.power
     readonly property bool panelCorners: Config.value("surface.panelCorners") ?? false
     readonly property var _opacity: Config.value("surface.opacity", {
