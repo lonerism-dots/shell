@@ -91,8 +91,9 @@ Each key is read with `Config.value` in exactly one place, by its full name, and
 ## Themes
 
 - Every color comes from a `Theme` role. Nothing hardcodes, lightens, darkens or invents a color where it's used.
-- Every app takes a theme's colors through a template, Lonerism included. Without a template, an app gets no theme, and Lonerism takes the colors of the shipped default theme.
-- `schemaVersion` goes up only for a change older shells can't read. A theme without it isn't applied.
+- Every app takes a theme's colors through a template, Lonerism included. Without a template, an app gets no theme, and Lonerism takes its colors from `shell/assets/fallback-theme.toml`.
+- Themes are extensions. The extension service reads their common metadata and availability. The theming service owns the theme-specific manifest fields and applies the theme.
+- `schemaVersion` goes up only for a change older shells can't read. An extension without it isn't applied.
 
 ## Motion
 
