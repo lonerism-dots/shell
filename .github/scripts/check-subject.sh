@@ -30,7 +30,7 @@ check() {
     scoped="${BASH_REMATCH[2]}"
     names="${BASH_REMATCH[3]}"
     IFS=, read -ra list <<<"$names"
-    printf '%s\n' "${types[@]}" | grep -qxF -- "$type" || fail "$subject: $type is not a type"
+    (IFS=$'\n'; grep -qxF -- "$type" <<< "${types[*]}") || fail "$subject: $type is not a type"
     # A letter outside the Latin script means the subject is not in English.
     if LC_ALL=C.UTF-8 grep -qP '(?=\p{L})\P{Latin}' <<<"$subject"; then
         fail "$subject: letters outside the Latin alphabet; write it in English"
@@ -40,7 +40,7 @@ check() {
     fi
     for scope in "${list[@]}"; do
         [[ -n "$scope" ]] || continue
-        printf '%s\n' "${scopes[@]}" | grep -qxF -- "$scope" || fail "$subject: $scope is not a scope"
+        (IFS=$'\n'; grep -qxF -- "$scope" <<< "${scopes[*]}") || fail "$subject: $scope is not a scope"
     done
 }
 
