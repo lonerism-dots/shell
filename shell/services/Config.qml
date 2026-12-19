@@ -28,7 +28,7 @@ Singleton {
     // `check` tests the value; `allowed` tells the user what `check` takes.
     // Bindings call this, so it assigns no property: that would rerun them.
     function value(key, rules = {}) {
-        const fallback = root._at(root._defaults, key);
+        const fallback = root._reference(key);
         const unknownRule = Object.keys(rules).find(name => !root._ruleNames.includes(name));
         if (unknownRule) {
             Reporter.report("config", "unknownRule", {
@@ -37,21 +37,44 @@ Singleton {
             });
             return fallback;
         }
-        const written = root._at(root._user.value, key);
-        if (written === undefined)
+        const written = root._lookup(root._user.value, key.split("."), 0, "", true);
+        if (!written)
             return fallback;
-        if (root._fits(written, fallback, rules))
-            return written;
+        if (root._fits(written.value, fallback, rules))
+            return written.value;
         Reporter.report("config", "invalidValue", {
-            line: root._user.lines[key],
-            key,
+            line: root._user.lines[written.key],
+            key: written.key,
             allowed: root._allowed(fallback, rules)
         });
         return fallback;
     }
 
-    function _at(table, key) {
-        return key.split(".").reduce((inner, name) => inner?.[name], table);
+    function _lookup(table, parts, index = 0, path = "", checkSchema = false) {
+        if (index === parts.length)
+            return {
+                value: table,
+                key: path
+            };
+        if (typeof table !== "object" || table === null || table.constructor === Array)
+            return null;
+        const name = parts[index];
+        const prefix = path ? `${path}.` : "";
+        if (Object.prototype.hasOwnProperty.call(table, name)) {
+            const exact = root._lookup(table[name], parts, index + 1, prefix + name, checkSchema);
+            if (exact)
+                return exact;
+        }
+        if (name === "*" || !Object.prototype.hasOwnProperty.call(table, "*"))
+            return null;
+        const wildcard = `${prefix}*`;
+        if (checkSchema && root._reference(wildcard) === undefined)
+            return null;
+        return root._lookup(table["*"], parts, index + 1, wildcard, checkSchema);
+    }
+
+    function _reference(key) {
+        return root._lookup(root._defaults, key.split("."))?.value;
     }
 
     function _fits(value, fallback, rules) {
@@ -74,6 +97,10 @@ Singleton {
             break;
         case "boolean":
             if (typeof fallback !== "boolean")
+                return false;
+            break;
+        case "object":
+            if (fallback?.constructor !== Array || value?.constructor !== Array)
                 return false;
             break;
         default:
@@ -102,22 +129,24 @@ Singleton {
             return "true or false";
         if (typeof fallback === "number")
             return rules.whole ? "a whole number" : "a number";
+        if (fallback?.constructor === Array)
+            return "an array";
         return "text";
     }
 
-    function _reportUnknown(table, known, lines, path) {
+    function _reportUnknown(table, lines, path) {
         for (const name of Object.keys(table)) {
             const key = path ? `${path}.${name}` : name;
-            const reference = known[name];
+            const reference = root._reference(key);
             if (reference === undefined) {
                 Reporter.report("config", "unknownKey", {
                     line: lines[key],
                     key
                 });
-            } else if (typeof reference === "object") {
+            } else if (typeof reference === "object" && reference.constructor !== Array) {
                 // Array.isArray is false for a list from the plugin.
-                if (typeof table[name] === "object" && table[name].constructor !== Array)
-                    root._reportUnknown(table[name], reference, lines, key);
+                if (typeof table[name] === "object" && table[name] !== null && table[name].constructor !== Array)
+                    root._reportUnknown(table[name], lines, key);
                 else
                     Reporter.report("config", "invalidValue", {
                         line: lines[key],
@@ -181,7 +210,7 @@ Singleton {
             root._user = root._emptyDocument;
             return;
         }
-        root._reportUnknown(document.value, root._defaults, document.lines, "");
+        root._reportUnknown(document.value, document.lines, "");
         root._user = document;
     }
 

@@ -1,6 +1,6 @@
 # Themes
 
-`[appearance] theme` in your [config](configuration.md) picks a theme by its ID, the `id` in its manifest. Lonerism has these built in:
+`[appearance] theme` in your [config](configuration.md) picks a theme by its ID, the `id` in its manifest. Lonerism ships these themes as extensions:
 
 | ID | Scheme |
 |---|---|
@@ -32,38 +32,53 @@ A theme doesn't color anything by itself. It gives colors to templates, and each
 
 ## Your Own Theme
 
-Your own theme is a directory in `$XDG_CONFIG_HOME/lonerism/themes/`. Its `manifest.json` says what the theme is, and `colors.toml`, which a theme can do without, gives its colors. The `id` in the manifest is the theme's ID, and that's what you write in `[appearance] theme`, whatever the directory is called. A theme with `"id": "my-beautiful-theme"` is applied with:
+Extensions are registered in `$XDG_DATA_HOME/lonerism/extensions/extensions.toml`, normally `~/.local/share/lonerism/extensions/extensions.toml`. Each entry names an extension, its type and whether it's enabled. Put your theme's directory beside that file and register it:
+
+```toml
+[my-beautiful-theme]
+type = "theme"
+enabled = true
+```
+
+`enabled` is required: an extension runs only when you've said so.
+
+The directory is named after its ID by default. To use a different directory, set `path` to a path relative to `extensions.toml`. For an extension distributed through Git, `source` records the repository URL and `revision` records the commit. A local extension needs neither.
+
+Select the theme in `config.toml`:
 
 ```toml
 [appearance]
 theme = "my-beautiful-theme"
 ```
 
-The examples below are complete files you can start from.
-
 ### The Manifest
 
-```json
-{
-    "id": "my-beautiful-theme",
-    "name": "My Beautiful Theme",
-    "version": "1.0.0",
-    "schemaVersion": 2,
-    "scheme": "dark",
-    "author": "Author",
-    "description": "It's a beautiful theme"
-}
+The theme's `manifest.toml` describes the extension and lists its templates and scripts. Both lists use paths relative to the manifest's directory.
+
+```toml
+id = "my-beautiful-theme"
+type = "theme"
+name = "My Beautiful Theme"
+author = "Author"
+schemaVersion = 1
+description = "It's a beautiful theme"
+
+[theme]
+templates = ["lonerism.toml.tpl"]
+scripts = []
 ```
 
 | Field | Required | What it is |
 |---|---|---|
-| id | yes | The theme's ID: lowercase English letters and digits, with hyphens between words |
+| id | yes | The extension ID from the registry |
+| type | yes | `theme` |
 | name | yes | The theme's name |
-| version | yes | Your theme's version |
-| schemaVersion | yes | The theme format the file is written |
-| scheme | yes | `light` or `dark` |
-| author | no | Who made it |
-| description | no | A line about the theme |
+| author | yes | Who made it |
+| schemaVersion | yes | The extension manifest format |
+| description | no | A line about the extension |
+| theme | yes | The theme's settings |
+| templates | no | The theme's template files |
+| scripts | no | The scripts to run after applying the theme |
 
 ### The Colors
 
@@ -88,13 +103,9 @@ This list isn't fixed. You can add or remove any color your own templates need.
 
 A template is the file an app reads, with `{{ name }}` wherever a color goes, named after that file with `.tpl` added: `kitty.conf.tpl` makes `kitty.conf`. Each `{{ name }}` becomes the color's text as written, and `{{ name.form }}` one form of a color with a table, like `{{ background.rgb }}`. Anything around it stays as it is, so `{{ background.hex }}cc` gives `#000000cc`.
 
-For each template, the first place that has it wins:
+Each theme declares the templates it supports. Added user templates win over declared templates with the same output filename. Placeholders without a matching string value remain as written.
 
-1. the theme's own directories, yours before the built-in one
-2. `$XDG_CONFIG_HOME/lonerism/themes/.templates/`, your templates for every theme
-3. the templates Lonerism ships
-
-Without a template, an app gets no theme. Lonerism takes the default theme's colors when its own file is missing, and when the file has an error, you also get a notification.
+Without a template, an app gets no theme. Lonerism uses its fallback colors when its own output is missing or invalid.
 
 ### Lonerism's Template
 
@@ -120,7 +131,7 @@ critical = "{{ error }}"
 criticalContent = "{{ errorForeground }}"
 ```
 
-It has to give every role:
+It has to give every role listed below. Additional keys are allowed and ignored by Lonerism.
 
 | Role | What it colors |
 |---|---|
@@ -137,24 +148,24 @@ It has to give every role:
 | critical | Errors and warnings |
 | criticalContent | Text and icons on `critical` |
 
-## Adding to a Theme
+## Customizing a Theme
 
-Directories whose manifests give the same ID make one theme. Each of your files replaces the built-in theme's file of the same name, the manifest included. Want Flexoki with a more transparent bar? Copy the manifest of `flexoki-dark` into a directory of yours, put your own `lonerism.toml.tpl` next to it, and the rest of Flexoki stays as it is.
+Set the following keys in your config for the theme's ID. Disabled resources are named as they appear in its manifest. Added resources use paths relative to `config.toml`.
 
-> [!WARN] Warning
-> If two of your directories with the same ID make no theme, and if it's the one you picked, you get a notification.
+```toml
+[extension.theme.my-beautiful-theme]
+disabledTemplates = ["kitty.conf.tpl"]
+addedTemplates = ["templates/kitty.conf.tpl"]
+disabledScripts = ["reload-kitty.sh"]
+addedScripts = ["scripts/reload-kitty.sh"]
+```
 
-A directory without a `manifest.json` isn't a theme.
+Use `[extension.theme."*"]` to apply the same settings to every theme. An individual theme's setting takes precedence over that key's wildcard value.
 
 ## Scripts
 
-An app reads its file only where it looks for it, and often only when it starts. Scripts in `$XDG_CONFIG_HOME/lonerism/snippets/themes/` take care of that: they run each time the files are made, so a script can link a file where its app looks and tell the app to read it again.
+An app reads its file only where it looks for it, and often only when it starts. Theme scripts run after the generated files are published, so a script can link a file where its app looks and tell the app to read it again.
 
-`init.txt` in that directory names the scripts that run, one per line, in that order:
+Each script runs as a program and must be executable with a shebang. The enabled scripts in the manifest run in their declared order, followed by the added user scripts in their declared order. If the files are made again while a script runs, that script finishes, and the new list starts from the top. A script that fails, can't start, or isn't there gets you a notification.
 
-```text
-first.sh
-second.sh
-```
-
-Each script runs as a program, so it has to be executable and start with a shebang. If the files are made again while a script runs, that script finishes, and the list starts over from the top. A script that fails, can't start, or isn't there gets you a notification.
+If the selected theme is disabled or missing, the config uses its default theme. If that theme is unavailable or the selected theme's manifest is invalid, Lonerism clears the generated files and uses its fallback colors.

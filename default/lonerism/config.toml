@@ -38,3 +38,10 @@ workspacesTotal = 10
 workspacesEmpty = "show"
 workspacesDotsAnimation = "caterpillar"
 workspacesUrgentHighlight = true
+
+
+[extension.theme."*"]
+disabledScripts = []
+addedScripts = []
+disabledTemplates = []
+addedTemplates = []

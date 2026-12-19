@@ -10,6 +10,7 @@ Singleton {
     // --- SYSTEM ---
 
     readonly property string config: root._path(StandardPaths.GenericConfigLocation)
+    readonly property string data: root._path(StandardPaths.GenericDataLocation)
     readonly property string state: root._path(StandardPaths.GenericStateLocation)
     readonly property string runtime: root._path(StandardPaths.RuntimeLocation)
 
@@ -21,5 +22,6 @@ Singleton {
     // --- SHELL ---
 
     readonly property string appConfig: root.config + "/lonerism"
+    readonly property string appData: root.data + "/lonerism"
     readonly property string appState: root.state + "/lonerism"
 }

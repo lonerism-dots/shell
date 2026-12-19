@@ -7,11 +7,18 @@
         "invalidFile": "Your config cannot be used: {reason}. Using the default settings.",
         "unknownRule": "{key} is read with an unknown rule: {rule}."
     },
+    "extensions": {
+        "title": "Extension error",
+        "grouped": true,
+        "invalidRegistry": "The extension registry {file} cannot be used: {reason}.",
+        "invalidEntry": "The registry entry {id} needs a valid ID and type, enabled as true or false, and a relative path if it has one.",
+        "invalidManifest": "The extension manifest {file} cannot be used: {reason}."
+    },
     "theme": {
         "title": "Theme error",
         "grouped": true,
-        "invalidManifest": "The theme manifest {file} cannot be used: {reason}. Using the default theme.",
-        "duplicateId": "More than one theme directory gives the id {id}: {directories}. Using the default theme.",
+        "invalidManifest": "The theme manifest {file} cannot be used: {reason}. Using the fallback colors.",
+        "invalidTemplate": "The template {file} cannot be read.",
         "invalidColors": "The theme colors {file} cannot be used: {reason}.",
         "notWritten": "Lonerism cannot write the theme's files: {reason}."
     },
@@ -20,11 +27,10 @@
         "grouped": true,
         "invalidFile": "Your current theme has an error: {reason}. Using the default theme.",
         "invalidRole": "Your current theme has an error in {key}: {reason} Using the default theme.",
-        "missingRole": "Your current theme does not give {key}. Using the default theme.",
-        "unknownRole": "Your current theme has an unknown role: {key}."
+        "missingRole": "Your current theme does not give {key}. Using the default theme."
     },
-    "snippets": {
-        "title": "Snippet error",
+    "themeScripts": {
+        "title": "Theme script error",
         "grouped": true,
         "failed": "The script {file} ended with code {code}.",
         "notStarted": "The script {file} cannot be started."

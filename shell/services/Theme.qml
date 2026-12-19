@@ -95,26 +95,20 @@ Singleton {
             colors[role] = `#${opacity}${color.toLowerCase().slice(1)}`;
         }
 
-        for (const role of Object.keys(roles)) {
-            if (!root._roles.includes(role))
-                Reporter.report("shellTheme", "unknownRole", {
-                    key: `roles.${role}`
-                });
-        }
         return valid ? colors : null;
     }
 
     function _read() {
         Reporter.forget("shellTheme");
         const file = Files.read(`${Theming.output}/${root._shellFile}`);
-        const colors = file.ok ? root._shellColors(file.text) : null;
+        const colors = Theming.current && file.ok ? root._shellColors(file.text) : null;
         if (colors) {
             root._show(Theming.current, colors);
             return;
         }
-        const text = Theming.defaultFile(root._shellFile);
-        const defaultColors = text !== null ? root._shellColors(text) : null;
-        root._show(defaultColors ? Theming.fallbackId : "", defaultColors ?? {});
+        const fallback = Files.read(Quickshell.shellDir + "/assets/fallback-theme.toml");
+        const defaultColors = fallback.ok ? root._shellColors(fallback.text) : null;
+        root._show("", defaultColors ?? {});
     }
 
     function _show(id, colors) {

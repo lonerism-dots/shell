@@ -4,10 +4,7 @@ Your config lives in `$XDG_CONFIG_HOME/lonerism/`, which is `~/.config/lonerism/
 
 ```text
 lonerism/
-├── config.toml   - your settings
-├── themes/       - your own themes and templates, see Themes
-└── snippets/
-    └── themes/   - scripts that run when a theme is applied, see Themes
+└── config.toml   - your settings
 ```
 
 Since this wrapper won’t create the files for you, just make your own config.toml and drop in whatever settings you need, atomically:
@@ -48,6 +45,21 @@ The frame around the screen and the bar along one edge are a single shape, the s
 
 - `round` rounds the corners fully, so a square becomes a circle and a longer shape a pill.
 - `auto` takes the window's corner radius as Hyprland draws it. When the element's size limits the radius, it reduces powers above 2 toward 2 to preserve the corner's diagonal cut.
+
+### Extension
+
+#### Theme
+
+The `[extension.theme.<id>]` table customizes a theme's resources. Disabled paths match the declarations in its manifest, and added paths are relative to `config.toml`.
+
+Use `[extension.theme."*"]` to set values for every theme. A setting for an individual theme replaces that key's wildcard value, including arrays.
+
+| Name | Description | Type | Default |
+|---|---|---|---|
+| disabledScripts | Scripts to skip | string array | `[]` |
+| addedScripts | Scripts to run after the theme's own scripts | string array | `[]` |
+| disabledTemplates | Templates to skip | string array | `[]` |
+| addedTemplates | Templates to add or replace by output filename | string array | `[]` |
 
 ### Locale
 

@@ -211,11 +211,11 @@ fn handle_next(
     sink: &UniquePtr<FileSystemSink>,
 ) -> ControlFlow<()> {
     match inbox.recv() {
-        Ok(Message::Command(command)) => apply(command, places, watches),
+        Ok(Message::Command(command)) => apply(command, places, watches, sink.as_ref()),
         Ok(Message::Changed) => {
             loop {
                 match inbox.recv_timeout(QUIET) {
-                    Ok(Message::Command(command)) => apply(command, places, watches),
+                    Ok(Message::Command(command)) => apply(command, places, watches, sink.as_ref()),
                     Ok(Message::Changed) => {}
                     Ok(Message::Stop) | Err(RecvTimeoutError::Disconnected) => {
                         return ControlFlow::Break(());
@@ -237,7 +237,12 @@ fn handle_next(
     ControlFlow::Continue(())
 }
 
-fn apply(command: Command, places: &mut Option<Places>, watches: &mut HashMap<String, Watch>) {
+fn apply(
+    command: Command,
+    places: &mut Option<Places>,
+    watches: &mut HashMap<String, Watch>,
+    sink: Option<&FileSystemSink>,
+) {
     match command {
         Command::Watch {
             key,
@@ -265,6 +270,11 @@ fn apply(command: Command, places: &mut Option<Places>, watches: &mut HashMap<St
                     .iter()
                     .map(|path| state_of(path, watch.compare_content))
                     .collect();
+                // Reconcile reads performed before the watch thread registered
+                // the paths and recorded their initial state.
+                if let Some(sink) = sink {
+                    sink.changed(&key, &watch.paths);
+                }
             }
         }
         Command::Unwatch(key) => {

@@ -41,6 +41,7 @@ Singleton {
         return root._fileSystem.isFile(path);
     }
 
+    // A changed signal also follows registration of a new set of paths.
     function watch(key, paths, compareContent = false) {
         root._fileSystem.watch(key, paths, compareContent);
     }

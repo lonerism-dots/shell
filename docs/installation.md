@@ -39,7 +39,14 @@ The ones below are optional. Each adds one feature, and the shell works fine wit
 
     Skip it, and the shell still runs, just in another font.
 
-3. Start the shell:
+3. For the first setup, copy the supplied extensions into your data directory:
+
+    ```sh
+    mkdir -p "${XDG_DATA_HOME:-$HOME/.local/share}/lonerism"
+    cp -r local/share/lonerism/extensions "${XDG_DATA_HOME:-$HOME/.local/share}/lonerism/"
+    ```
+
+4. Start the shell:
 
     ```sh
     tools/run.sh

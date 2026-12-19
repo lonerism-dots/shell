@@ -1,2 +1,10 @@
 [bar]
 workspacesShown = 7
+"*" = 33
+
+[extension.theme."*"]
+addedTemplates = ["common.conf.tpl"]
+disabledScripts = ["common.sh"]
+
+[extension.theme.test-theme]
+addedTemplates = []

@@ -1,0 +1,17 @@
+[roles]
+surface = { color = "#100f0f", alpha = 0.95 }
+
+contentPrimary = "#cecdc3"
+contentSecondary = "#878580"
+contentTertiary = { color = "#cecdc3", alpha = 0.50 }
+contentQuaternary = { color = "#cecdc3", alpha = 0.25 }
+
+backdropHover = { color = "#cecdc3", alpha = 0.08 }
+backdropPress = { color = "#cecdc3", alpha = 0.10 }
+backdropActive = { color = "#cecdc3", alpha = 0.16 }
+
+accent = "#da702c"
+accentContent = "#100f0f"
+
+critical = { color = "#d14d41", alpha = 0.80 }
+criticalContent = "#100f0f"

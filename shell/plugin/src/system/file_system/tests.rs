@@ -311,7 +311,7 @@ fn a_new_watch_starts_from_what_is_there() {
     let path = at(&directory, "a");
     fs::write(&path, "text").unwrap();
     let mut watches = HashMap::new();
-    apply(watch_command(&path), &mut None, &mut watches);
+    apply(watch_command(&path), &mut None, &mut watches, None);
     let watch = watches.get_mut("key").expect("a watch");
     assert!(watch.changed_paths().is_empty());
 }
@@ -322,9 +322,9 @@ fn watching_the_same_paths_again_keeps_what_it_saw() {
     let path = at(&directory, "a");
     fs::write(&path, "text").unwrap();
     let mut watches = HashMap::new();
-    apply(watch_command(&path), &mut None, &mut watches);
+    apply(watch_command(&path), &mut None, &mut watches, None);
     fs::write(&path, "longer text").unwrap();
-    apply(watch_command(&path), &mut None, &mut watches);
+    apply(watch_command(&path), &mut None, &mut watches, None);
     let watch = watches.get_mut("key").expect("a watch");
     assert_eq!(watch.changed_paths(), [path.as_str()]);
 }
@@ -333,7 +333,17 @@ fn watching_the_same_paths_again_keeps_what_it_saw() {
 fn unwatching_forgets_the_watch() {
     let directory = temporary();
     let mut watches = HashMap::new();
-    apply(watch_command(&at(&directory, "a")), &mut None, &mut watches);
-    apply(Command::Unwatch("key".to_string()), &mut None, &mut watches);
+    apply(
+        watch_command(&at(&directory, "a")),
+        &mut None,
+        &mut watches,
+        None,
+    );
+    apply(
+        Command::Unwatch("key".to_string()),
+        &mut None,
+        &mut watches,
+        None,
+    );
     assert!(watches.is_empty());
 }

@@ -7,332 +7,249 @@ import Quickshell.Io
 import Lonerism as Plugin
 import qs.services
 
-// Thematization of User Applications.
 Singleton {
     id: root
 
     readonly property string output: Paths.appState + "/current/theme"
-    // The theme the files in `output` come from; empty without files.
     readonly property string current: root._current
-    readonly property string fallbackId: Config.defaults.appearance?.theme ?? ""
 
     signal filesChanged
 
-    // The file `name` of the default theme, built only from shipped files;
-    // null without one.
-    function defaultFile(name) {
-        const directory = root._directoryOf(root._shippedRoot, root.fallbackId);
-        if (!directory || !root._readManifest(directory).fields)
-            return null;
-        const template = Templating.templates([directory, root._shippedTemplates])[name];
-        return template ? Templating.fill(template, root._themeColors(`${directory}/colors.toml`)) : null;
-    }
-
-    // --- THEMES ---
-
-    readonly property int _schemaVersion: 2
-    readonly property string _userRoot: Paths.appConfig + "/themes"
-    readonly property string _shippedRoot: Quickshell.shellDir + "/../default/lonerism/themes"
-    readonly property list<string> _roots: [root._userRoot, root._shippedRoot]
-    readonly property var _idPattern: /^[a-z0-9]+(-[a-z0-9]+)*$/
-    // An id passes with an invalid manifest too, so that the theme's own
-    // notification says what is wrong.
     readonly property string _chosenId: Config.value("appearance.theme", {
-        check: id => root._ids.length === 0 || root._ids.includes(id),
-        allowed: "the name of an installed theme"
+        check: id => root._themeEntry(id) !== null,
+        allowed: "the ID of an enabled theme"
     }) ?? ""
+    readonly property var _entry: root._themeEntry(root._chosenId)
+    readonly property var _settings: ({
+            disabledScripts: Config.value(`extension.theme.${root._chosenId}.disabledScripts`, {
+                check: paths => Array.from(paths).every(root._resourceName),
+                allowed: "a list of non-empty strings"
+            }) ?? [],
+            addedScripts: Config.value(`extension.theme.${root._chosenId}.addedScripts`, {
+                check: paths => Array.from(paths).every(root._userPath),
+                allowed: "a list of relative script paths"
+            }) ?? [],
+            disabledTemplates: Config.value(`extension.theme.${root._chosenId}.disabledTemplates`, {
+                check: paths => Array.from(paths).every(root._resourceName),
+                allowed: "a list of non-empty strings"
+            }) ?? [],
+            addedTemplates: Config.value(`extension.theme.${root._chosenId}.addedTemplates`, {
+                check: paths => Array.from(paths).every(path => root._userPath(path) && root._templatePath(path)),
+                allowed: "a list of relative paths to .tpl files"
+            }) ?? []
+        })
+    readonly property string _staging: Paths.appState + "/next/theme"
 
     property string _current: ""
-    property string _followedId: ""
-    property var _ids: []
-    // Each id's theme directories, the user's before the shipped one.
-    property var _themeDirectories: ({})
-    property var _duplicates: ({})
-    // The roots and every subdirectory's manifest.json, present or not.
-    property var _scanPaths: []
     property string _appliedSources: ""
+
+    function _themeEntry(id) {
+        const entry = Extensions.entries[id];
+        return entry?.enabled && entry.manifest.type === "theme" ? entry : null;
+    }
 
     function _isTable(value) {
         return typeof value === "object" && value !== null && value.constructor !== Array;
     }
 
-    // { fields } of a valid manifest, otherwise { reason }.
-    function _manifest(text) {
-        const invalid = reason => ({
-                    reason
-                });
-        const document = Plugin.Json.read(text);
-        if (!document.ok)
-            return invalid(`line ${document.errorLine}: ${document.reason}`);
-        const manifest = document.value;
-        if (!root._isTable(manifest))
-            return invalid("it is not an object");
-        if (typeof manifest.name !== "string" || !manifest.name)
-            return invalid("it needs a name");
-        if (typeof manifest.version !== "string" || !manifest.version)
-            return invalid("it needs a version");
-        if (!Number.isInteger(manifest.schemaVersion))
-            return invalid("it needs a schemaVersion, a whole number");
-        if (manifest.schemaVersion > root._schemaVersion)
-            return invalid("it needs a newer Lonerism");
-        if (manifest.author !== undefined && typeof manifest.author !== "string")
-            return invalid("its author must be text");
-        if (manifest.description !== undefined && typeof manifest.description !== "string")
-            return invalid("its description must be text");
-        return {
-            fields: manifest
-        };
+    function _packagePath(path) {
+        return typeof path === "string" && path.split("/").every(part => part && part !== "." && part !== "..");
     }
 
-    function _readManifest(directory) {
-        const file = Files.read(`${directory}/manifest.json`);
-        return file.ok ? root._manifest(file.text) : {
-            reason: "it cannot be read"
-        };
+    function _userPath(path) {
+        return root._resourceName(path) && !path.startsWith("/");
     }
 
-    function _manifestId(path) {
-        const file = Files.read(path);
-        if (!file.ok)
-            return "";
-        const document = Plugin.Json.read(file.text);
-        const id = document.ok && root._isTable(document.value) ? document.value.id : undefined;
-        return typeof id === "string" && root._idPattern.test(id) ? id : "";
+    function _resourceName(path) {
+        return typeof path === "string" && path.length > 0;
     }
 
-    function _directoryOf(themesRoot, id) {
-        const directories = Files.directories(themesRoot).map(name => `${themesRoot}/${name}`);
-        return directories.find(directory => root._manifestId(`${directory}/manifest.json`) === id);
+    function _templatePath(path) {
+        return typeof path === "string" && /[^/]+\.tpl$/.test(path) && ![".", ".."].includes(path.split("/").pop().slice(0, -4));
     }
 
-    function _fileIn(directories, name) {
-        const found = directories.find(directory => Files.files(directory).includes(name));
-        return found ? `${found}/${name}` : "";
-    }
-
-    // Only ids: the chosen theme's manifest is checked as it is applied.
-    function _scan() {
-        const themeDirectories = {};
-        const duplicates = {};
-        const scanPaths = [...root._roots];
-        for (const themesRoot of root._roots) {
-            const found = {};
-            for (const name of Files.directories(themesRoot)) {
-                const manifest = `${themesRoot}/${name}/manifest.json`;
-                scanPaths.push(manifest);
-                const id = root._manifestId(manifest);
-                if (id)
-                    found[id] = [...(found[id] ?? []), `${themesRoot}/${name}`];
-            }
-            // Two directories of one id in one root make no theme; across
-            // roots, the directories of one id make one theme.
-            for (const [id, directories] of Object.entries(found)) {
-                if (directories.length > 1)
-                    duplicates[id] = directories;
-                else
-                    themeDirectories[id] = [...(themeDirectories[id] ?? []), directories[0]];
-            }
-        }
-        for (const id of Object.keys(duplicates))
-            delete themeDirectories[id];
-        root._themeDirectories = themeDirectories;
-        root._duplicates = duplicates;
-        root._scanPaths = scanPaths;
-        const ids = [...Object.keys(themeDirectories), ...Object.keys(duplicates)];
-        if (JSON.stringify(ids) !== JSON.stringify(root._ids))
-            root._ids = ids;
-        root._watch();
-    }
-
-    function _sourcePaths(id) {
-        const directories = root._themeDirectories[id] ?? [];
-        if (directories.length === 0)
+    function _items(value, check) {
+        if (value === undefined)
             return [];
-        const colors = directories.map(directory => `${directory}/colors.toml`);
-        const templates = Object.values(root._themeTemplates(directories));
-        return [`${directories[0]}/manifest.json`, ...colors, ...directories, ...root._sharedTemplates, ...templates];
+        if (value?.constructor !== Array)
+            return null;
+        const items = Array.from(value);
+        return items.every(check) ? items : null;
     }
 
-    function _sourcesText(id) {
-        return JSON.stringify(root._sourcePaths(id).map(path => [path, Files.read(path).text]));
+    function _plan() {
+        const entry = root._entry;
+        if (!entry)
+            return null;
+        const theme = entry.manifest.theme;
+        if (!root._isTable(theme))
+            return {
+                reason: "its manifest needs a theme table"
+            };
+        const templates = root._items(theme.templates, path => root._packagePath(path) && root._templatePath(path));
+        const scripts = root._items(theme.scripts, root._packagePath);
+        if (!templates)
+            return {
+                reason: "its templates must be a list of relative paths to .tpl files"
+            };
+        if (!scripts)
+            return {
+                reason: "its scripts must be a list of relative file paths"
+            };
+        const settings = root._settings;
+        const disabledTemplates = Array.from(settings.disabledTemplates);
+        const disabledScripts = Array.from(settings.disabledScripts);
+        const themeTemplates = templates.filter(path => !disabledTemplates.includes(path)).map(path => `${entry.directory}/${path}`);
+        const themeScripts = scripts.filter(path => !disabledScripts.includes(path)).map(path => `${entry.directory}/${path}`);
+        const userTemplates = Array.from(settings.addedTemplates).map(path => `${Paths.appConfig}/${path}`);
+        const userScripts = Array.from(settings.addedScripts).map(path => `${Paths.appConfig}/${path}`);
+        return {
+            colors: `${entry.directory}/colors.toml`,
+            templates: Templating.templates([...userTemplates, ...themeTemplates]),
+            scripts: [...themeScripts, ...userScripts]
+        };
     }
 
-    function _watch() {
-        Files.watch("theming", [...new Set([...root._scanPaths, ...root._sourcePaths(root._chosenId)])], true);
-    }
-
-    function _apply(id) {
-        if (root._duplicates[id]) {
-            Reporter.report("theme", "duplicateId", {
-                id,
-                directories: root._duplicates[id].join(", ")
-            });
-            return false;
+    function _refresh() {
+        const plan = root._plan();
+        const paths = !plan || plan.reason ? [] : [plan.colors, ...Object.values(plan.templates), ...plan.scripts];
+        Files.watch("theming", [...new Set(paths)], true);
+        const files = paths.map(path => {
+            const file = Files.read(path);
+            return [path, file.ok, file.text, file.reason];
+        });
+        const sources = JSON.stringify([root._chosenId, root._entry, root._settings, files]);
+        if (sources === root._appliedSources)
+            return;
+        root._appliedSources = sources;
+        Reporter.forget("theme");
+        if (!root._apply(plan)) {
+            if (!Files.removeDirectory(root.output))
+                Reporter.report("theme", "notWritten", {
+                    reason: "the current files cannot be removed"
+                });
+            root._current = "";
+            root._runScripts([]);
         }
-        const directories = root._themeDirectories[id] ?? [];
-        if (directories.length === 0)
+        root.filesChanged();
+    }
+
+    function _apply(plan) {
+        if (!plan)
             return false;
-        const manifest = root._readManifest(directories[0]);
-        if (!manifest.fields) {
+        if (plan.reason) {
             Reporter.report("theme", "invalidManifest", {
-                file: `${directories[0]}/manifest.json`,
-                reason: manifest.reason
+                file: `${root._entry.directory}/manifest.toml`,
+                reason: plan.reason
             });
             return false;
         }
-        const colorsFile = root._fileIn(directories, "colors.toml");
-        const colors = colorsFile ? root._themeColors(colorsFile) : {};
-
-        Files.removeDirectory(root._staging);
-        for (const [file, template] of Object.entries(root._themeTemplates(directories))) {
+        const colors = root._themeColors(plan.colors);
+        if (colors === null)
+            return false;
+        if (!Files.removeDirectory(root._staging)) {
+            Reporter.report("theme", "notWritten", {
+                reason: "the staging directory cannot be cleared"
+            });
+            return false;
+        }
+        for (const [file, template] of Object.entries(plan.templates)) {
             const text = Templating.fill(template, colors);
-            if (text !== null)
-                root._stage(file, text);
+            if (text === null) {
+                Reporter.report("theme", "invalidTemplate", {
+                    file: template
+                });
+                continue;
+            }
+            const written = Files.write(`${root._staging}/${file}`, text);
+            if (!written.ok) {
+                Reporter.report("theme", "notWritten", {
+                    reason: written.reason
+                });
+                return false;
+            }
         }
         const staged = Files.files(root._staging).length > 0;
-        let replaced = Files.removeDirectory(root.output);
-        if (replaced && staged)
-            replaced = Files.rename(root._staging, root.output);
-        if (!replaced) {
+        if (!Files.removeDirectory(root.output) || (staged && !Files.rename(root._staging, root.output))) {
             Reporter.report("theme", "notWritten", {
                 reason: "they cannot be replaced"
             });
             return false;
         }
-        root._current = id;
-        root._runSnippets(root._snippets());
+        root._current = root._chosenId;
+        root._runScripts(plan.scripts);
         return true;
     }
 
-    function _applyChosen() {
-        Reporter.forget("theme");
-        // The watch is set before the files are read, so no change between the
-        // two is lost.
-        root._watch();
-        root._appliedSources = root._sourcesText(root._chosenId);
-        const applied = root._apply(root._chosenId) || (root.fallbackId !== root._chosenId && root._apply(root.fallbackId));
-        if (!applied) {
-            Files.removeDirectory(root.output);
-            root._current = "";
-        }
-        root.filesChanged();
-    }
-
-    // The id also changes while the singleton is created, and
-    // Component.onCompleted follows that one itself.
-    function _followChosen() {
-        if (root._chosenId === root._followedId)
-            return;
-        root._followedId = root._chosenId;
-        root._applyChosen();
-    }
-
-    function _followSources(changedPaths) {
-        if (changedPaths.some(path => root._scanPaths.includes(path)))
-            root._scan();
-        if (root._sourcesText(root._chosenId) !== root._appliedSources)
-            root._applyChosen();
-    }
-
-    // Not at once: called directly, the chosen theme does not apply at the
-    // start.
-    on_ChosenIdChanged: Qt.callLater(root._followChosen)
-    Component.onCompleted: {
-        root._scan();
-        root._followChosen();
-    }
-
-    readonly property Connections _files: Connections {
-        target: Files
-
-        function onChanged(key, changedPaths) {
-            if (key === "theming")
-                root._followSources(changedPaths);
-        }
-    }
-
-    // --- GENERATION ---
-
-    readonly property string _shippedTemplates: root._shippedRoot + "/.templates"
-    // Templates for every theme, the user's before the shipped ones.
-    readonly property list<string> _sharedTemplates: [root._userRoot + "/.templates", root._shippedTemplates]
-    readonly property string _staging: Paths.appState + "/next/theme"
-
     function _themeColors(path) {
         const file = Files.read(path);
-        if (!file.ok)
+        if (file.missing)
             return {};
-        const document = Plugin.Toml.read(file.text);
-        if (!document.ok) {
+        const document = file.ok ? Plugin.Toml.read(file.text) : null;
+        if (!file.ok || !document.ok) {
             Reporter.report("theme", "invalidColors", {
                 file: path,
-                reason: `line ${document.errorLine}: ${document.reason}`
+                reason: file.ok ? `line ${document.errorLine}: ${document.reason}` : file.reason
             });
-            return {};
+            return null;
         }
         return root._isTable(document.value.colors) ? document.value.colors : {};
     }
 
-    function _themeTemplates(directories) {
-        return Templating.templates([...directories, ...root._sharedTemplates]);
+    on_ChosenIdChanged: Qt.callLater(root._refresh)
+    on_EntryChanged: Qt.callLater(root._refresh)
+    on_SettingsChanged: Qt.callLater(root._refresh)
+    Component.onCompleted: Qt.callLater(root._refresh)
+
+    readonly property Connections _files: Connections {
+        target: Files
+
+        function onChanged(key) {
+            if (key === "theming")
+                root._refresh();
+        }
     }
 
-    function _stage(name, text) {
-        const written = Files.write(`${root._staging}/${name}`, text);
-        if (!written.ok)
-            Reporter.report("theme", "notWritten", {
-                reason: written.reason
-            });
-    }
+    // --- SCRIPTS ---
 
-    // --- SNIPPETS ---
-
-    readonly property string _snippetDirectory: Paths.appConfig + "/snippets/themes"
-    readonly property string _snippetList: root._snippetDirectory + "/init.txt"
     readonly property int _normalExit: 0 // QProcess::NormalExit.
 
-    property var _snippetQueue: []
+    property var _scriptQueue: []
     // The scripts that replace the queue once the running one ends, or null.
-    property var _snippetsNext: null
-    property bool _snippetStarted: false
+    property var _scriptsNext: null
+    property bool _scriptStarted: false
 
-    function _snippets() {
-        const names = Files.read(root._snippetList).text.split("\n").map(line => line.trim());
-        return names.filter(name => name).map(name => `${root._snippetDirectory}/${name}`);
-    }
-
-    // Called while a script runs, it lets that one end, then starts `paths`.
-    function _runSnippets(paths) {
-        Reporter.forget("snippets");
-        if (snippet.running) {
-            root._snippetsNext = paths;
+    function _runScripts(paths) {
+        Reporter.forget("themeScripts");
+        if (script.running) {
+            root._scriptsNext = paths;
             return;
         }
-        root._snippetQueue = paths;
-        root._runNextSnippet();
+        root._scriptQueue = paths;
+        root._runNextScript();
     }
 
-    function _runNextSnippet() {
-        if (root._snippetsNext !== null) {
-            root._snippetQueue = root._snippetsNext;
-            root._snippetsNext = null;
+    function _runNextScript() {
+        if (root._scriptsNext !== null) {
+            root._scriptQueue = root._scriptsNext;
+            root._scriptsNext = null;
         }
-        const path = root._snippetQueue.shift();
+        const path = root._scriptQueue.shift();
         if (path === undefined)
             return;
-        root._snippetStarted = false;
-        snippet.command = [path];
-        snippet.running = true;
+        root._scriptStarted = false;
+        script.command = [path];
+        script.running = true;
     }
 
-    readonly property Process _snippet: Process {
-        id: snippet
+    readonly property Process _script: Process {
+        id: script
 
-        onStarted: root._snippetStarted = true
+        onStarted: root._scriptStarted = true
         onExited: (exitCode, exitStatus) => {
             if (exitCode !== 0 || exitStatus !== root._normalExit)
-                Reporter.report("snippets", "failed", {
-                    file: snippet.command[0],
+                Reporter.report("themeScripts", "failed", {
+                    file: script.command[0],
                     code: exitCode
                 });
         }
@@ -340,11 +257,11 @@ Singleton {
         onRunningChanged: {
             if (running)
                 return;
-            if (!root._snippetStarted)
-                Reporter.report("snippets", "notStarted", {
-                    file: snippet.command[0]
+            if (!root._scriptStarted)
+                Reporter.report("themeScripts", "notStarted", {
+                    file: script.command[0]
                 });
-            root._runNextSnippet();
+            root._runNextScript();
         }
     }
 }
