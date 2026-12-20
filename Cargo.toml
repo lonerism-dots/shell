@@ -1,5 +1,5 @@
 [workspace]
-members = ["shell/plugin", "tools/ci"]
+members = ["plugin", ".ci"]
 resolver = "3"
 
 [workspace.package]

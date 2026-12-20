@@ -26,8 +26,8 @@ The ones below are optional. Each adds one feature, and the shell works fine wit
 1. Clone the repository and go into it:
 
     ```sh
-    git clone https://github.com/lonerism-dots/lonerism
-    cd lonerism
+    git clone https://github.com/lonerism-dots/shell
+    cd shell
     ```
 
 2. Copy Lonerism's default font, Google Sans Flex, into your fonts directory:
@@ -39,12 +39,7 @@ The ones below are optional. Each adds one feature, and the shell works fine wit
 
     Skip it, and the shell still runs, just in another font.
 
-3. For the first setup, copy the supplied extensions into your data directory:
-
-    ```sh
-    mkdir -p "${XDG_DATA_HOME:-$HOME/.local/share}/lonerism"
-    cp -r local/share/lonerism/extensions "${XDG_DATA_HOME:-$HOME/.local/share}/lonerism/"
-    ```
+3. To customize the theme, follow [Themes](themes.md).
 
 4. Start the shell:
 
@@ -59,19 +54,19 @@ The ones below are optional. Each adds one feature, and the shell works fine wit
 Run these from the clone. To stop the shell:
 
 ```sh
-qs kill -p "$PWD/shell"
+qs kill -p "$PWD/qml"
 ```
 
 To update, pull the changes, stop the shell and start it again:
 
 ```sh
 git pull
-qs kill -p "$PWD/shell"
+qs kill -p "$PWD/qml"
 tools/run.sh
 ```
 
 The shell's log, where problems end up without libnotify, is one command away:
 
 ```sh
-qs log -p "$PWD/shell"
+qs log -p "$PWD/qml"
 ```

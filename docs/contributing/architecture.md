@@ -5,20 +5,20 @@ Lonerism is a desktop shell for [Hyprland](https://hypr.land), built on [Quicksh
 ## Map
 
 ```text
-lonerism/
-├── shell/            - what Quickshell runs
+shell/
+├── qml/              - what Quickshell runs
 │   ├── shell.qml     - starts the core
 │   ├── modules/      - everything on screen
 │   │   └── core/     - the windows on each screen and the surface they draw
 │   ├── components/   - interface pieces several modules share
 │   ├── services/     - what modules take from the system
-│   ├── plugin/       - system access Quickshell doesn't give, in Rust with a C++ bridge to Qt
 │   └── assets/       - non-qml files the shell loads
+├── plugin/           - system access Quickshell doesn't give, in Rust with a C++ bridge to Qt
 ├── default/          - the defaults the user's configs override, one directory per program
-├── config/           - the user's starting configs for other programs, one directory per program
-├── assets/           - files the repository itself uses
+├── assets/           - the default font
 ├── tests/            - the tests
-├── tools/            - helps develop and check this project
+├── tools/            - development scripts and Git hooks
+├── .ci/              - shell checks, tests and builds
 ├── docs/             - these pages
 └── VERSION           - the version
 ```
@@ -35,9 +35,9 @@ modules ──→ components ──→ services ──→ Quickshell, plugin (Lo
 
 | A file in | May import |
 |---|---|
-| `shell/modules/` | other modules, components and services, plus `Quickshell` and `Quickshell.Wayland` for windows |
-| `shell/components/` | other components and services |
-| `shell/services/` | other services, any Quickshell module, and the plugin |
+| `qml/modules/` | other modules, components and services, plus `Quickshell` and `Quickshell.Wayland` for windows |
+| `qml/components/` | other components and services |
+| `qml/services/` | other services, any Quickshell module, and the plugin |
 
 Qt's own modules, like `QtQuick`, are open to every file.
 
@@ -45,7 +45,7 @@ Modules and components never touch the system themselves: no processes, files, s
 
 ## Paths and Screens
 
-- There are no absolute paths. Every directory outside the repository comes from `shell/services/Paths.qml`, and the shell's own files from `Quickshell.shellDir`. No other file reads an XDG variable or `HOME`, and `Paths` takes the directories from Qt's `StandardPaths`, with no fallbacks of its own.
+- There are no absolute paths. Every directory outside the repository comes from `qml/services/Paths.qml`, and the shell's own files from `Quickshell.shellDir`. No other file reads an XDG variable or `HOME`, and `Paths` takes the directories from Qt's `StandardPaths`, with no fallbacks of its own.
 - The shell runs on any number of screens, at any resolution and scale. Lengths are logical pixels, and the compositor applies the scale. Nothing is laid out from a reference resolution or from the first screen.
 - Without an optional dependency, only the feature that needs it goes away. The rest keeps working, and the absence goes to the log once.
 
@@ -56,25 +56,25 @@ Everything you see goes through four layers, and each owns its part. A defect ge
 | Layer | Owns | Where |
 |---|---|---|
 | Compositor configuration | layer rules, blur, `ignore_alpha` and layer animations, written by the user and never edited by the shell | the user's Hyprland config |
-| Window | the layer-shell layer, anchors, exclusive zone, input mask, namespace, and the layer rule for its own blur and `ignore_alpha`, set at runtime | `shell/modules/core/` |
-| Surface | shape, fill, clipping and geometry, drawn in QML or a shader | `shell/modules/core/surface/` and the shaders |
+| Window | the layer-shell layer, anchors, exclusive zone, input mask, namespace, and the layer rule for its own blur and `ignore_alpha`, set at runtime | `qml/modules/core/` |
+| Surface | shape, fill, clipping and geometry, drawn in QML or a shader | `qml/modules/core/surface/` and the shaders |
 | Content | layout, text, icons and state | the modules and their services |
 
 ## Modules
 
 - Only `core/` creates windows. Everything else on screen is an item on the surface. A module that needs a window of its own, below the other windows like a wallpaper or above everything like a lock screen, is a change to `core/` and starts as an issue.
-- `core/` meets the other modules in two files only. `shell/modules/core/Ui.qml` is the one file in it that imports them, and `CoreTokens.qml` is the one file of it they read. Of all the modules, `shell/shell.qml` imports only `core/`.
-- Start a new bar item from `shell/modules/bar/end/PowerStatus.qml`.
-- Values several files of a module share go in its `<Name>Tokens.qml`. One module reads another's tokens only to stay in step with it, the way `shell/modules/frame/FrameTokens.qml` reads the bar's thickness so the frame never outgrows the bar.
+- `core/` meets the other modules in two files only. `qml/modules/core/Ui.qml` is the one file in it that imports them, and `CoreTokens.qml` is the one file of it they read. Of all the modules, `qml/shell.qml` imports only `core/`.
+- Start a new bar item from `qml/modules/bar/end/PowerStatus.qml`.
+- Values several files of a module share go in its `<Name>Tokens.qml`. One module reads another's tokens only to stay in step with it, the way `qml/modules/frame/FrameTokens.qml` reads the bar's thickness so the frame never outgrows the bar.
 
 ## Services and the Plugin
 
-- Every service is a Quickshell `Singleton` in `shell/services/`.
+- Every service is a Quickshell `Singleton` in `qml/services/`.
 - Reach for a Quickshell module first. When none does the job, write it in the plugin. Run an external program only when neither can, and parse its output in the plugin, not in QML. The `Compositor` service, for one, talks to Hyprland's socket through the plugin's `Compositor` type instead of running `hyprctl`.
 - The plugin knows nothing about the shell. It reads no shell path, setting or environment variable by itself and gets what it needs as properties from its service. It builds without Quickshell.
 - A service imports the plugin as `import Lonerism as Plugin` and writes its types as `Plugin.<Type>`, since a plugin type can have the same name as a service.
-- Start a new plugin type from `shell/plugin/src/system/file_system.rs` and its `-- FileSystem --` subsection in `shell/plugin/Bridge.h`, `shell/plugin/Bridge.cpp` and `shell/plugin/src/bridge.rs`.
-- Problems the user should know about go through `Reporter`, with their words in `shell/assets/messages.json`, never through `console.warn` or a custom-implemented notify-send.
+- Start a new plugin type from `plugin/src/system/file_system.rs` and its `-- FileSystem --` subsection in `plugin/Bridge.h`, `plugin/Bridge.cpp` and `plugin/src/bridge.rs`.
+- Problems the user should know about go through `Reporter`, with their words in `qml/assets/messages.json`, never through `console.warn` or a custom-implemented notify-send.
 - The plugin writes nothing to the shell's log. The log is for Quickshell, QML and Qt.
 - The plugin catches a panic where it happens. The type then recovers by itself or answers with an explicit error.
 
@@ -91,13 +91,13 @@ Each key is read with `Config.value` in exactly one place, by its full name, and
 ## Themes
 
 - Every color comes from a `Theme` role. Nothing hardcodes, lightens, darkens or invents a color where it's used.
-- Every app takes a theme's colors through a template, Lonerism included. Without a template, an app gets no theme, and Lonerism takes its colors from `shell/assets/fallback-theme.toml`.
+- Every app takes a theme's colors through a template, Lonerism included. Without a template, an app gets no theme, and Lonerism takes its colors from `qml/assets/fallback-theme.toml`.
 - Themes are extensions. The extension service reads their common metadata and availability. The theming service owns the theme-specific manifest fields and applies the theme.
 - `schemaVersion` goes up only for a change older shells can't read. An extension without it isn't applied.
 
 ## Motion
 
-Everything moves on springs, and springs are defined only in `shell/components/motion/Motion.qml`. That keeps motion one language across the whole shell.
+Everything moves on springs, and springs are defined only in `qml/components/motion/Motion.qml`. That keeps motion one language across the whole shell.
 
 ## Shaders
 

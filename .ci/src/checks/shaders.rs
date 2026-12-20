@@ -11,7 +11,7 @@ pub fn check(repo: &Repo) -> Result<Findings, String> {
     let scratch = TempDir::new(repo)?;
     let built = scratch.path().join("built.qsb");
     let mut findings = Findings::default();
-    for source in repo::files_under(&repo.path("shell"), "frag") {
+    for source in repo::files_under(&repo.path("qml"), "frag") {
         let name = repo.relative(&source.to_string_lossy());
         let run = artifacts::compile_shader(repo, &qsb, &source, &built)?;
         if !run.success {
@@ -32,9 +32,11 @@ pub fn check(repo: &Repo) -> Result<Findings, String> {
             .push(Problem::in_file(&name, message, "qsb"));
     }
     if !findings.problems.is_empty() {
-        findings.fixes.push("cargo ci --build shaders".to_string());
+        findings
+            .fixes
+            .push("cargo ci -B shell/shaders (from ci/)".to_string());
     }
-    for shader in repo::files_under(&repo.path("shell"), "qsb") {
+    for shader in repo::files_under(&repo.path("qml"), "qsb") {
         if !shader.with_extension("").is_file() {
             let name = repo.relative(&shader.to_string_lossy());
             findings

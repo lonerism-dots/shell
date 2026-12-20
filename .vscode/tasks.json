@@ -10,44 +10,59 @@
         {
             "label": "Build the plugin",
             "type": "shell",
-            "command": "cargo ci --build plugin",
-            "problemMatcher": []
+            "command": "cargo ci -B shell/plugin",
+            "problemMatcher": [],
+            "options": {
+                "cwd": "${workspaceFolder}/../ci"
+            }
         },
         {
             "label": "Build the plugin, optimized",
             "type": "shell",
-            "command": "cargo ci --build --release plugin",
-            "problemMatcher": []
+            "command": "cargo ci -Bp release shell/plugin",
+            "problemMatcher": [],
+            "options": {
+                "cwd": "${workspaceFolder}/../ci"
+            }
         },
         {
             "label": "Show the shell's log",
             "type": "shell",
-            "command": "qs log -p ${workspaceFolder}/shell -t 250",
+            "command": "qs log -p \"${workspaceFolder}/qml\" -t 250",
             "problemMatcher": []
         },
         {
             "label": "Build the QML module tree",
             "type": "shell",
-            "command": "cargo ci --build qml-tree",
+            "command": "cargo ci -B shell/qml-tree",
             "problemMatcher": [],
             "presentation": {
                 "reveal": "never"
             },
             "runOptions": {
                 "runOn": "folderOpen"
+            },
+            "options": {
+                "cwd": "${workspaceFolder}/../ci"
             }
         },
         {
             "label": "Build the shaders",
             "type": "shell",
-            "command": "cargo ci --build shaders",
-            "problemMatcher": []
+            "command": "cargo ci -B shell/shaders",
+            "problemMatcher": [],
+            "options": {
+                "cwd": "${workspaceFolder}/../ci"
+            }
         },
         {
             "label": "Run the checks",
             "type": "shell",
-            "command": "cargo ci --keep-going",
-            "problemMatcher": []
+            "command": "status=0; cargo ci -Ck shell/ || status=1; cargo ci -Tk shell/ || status=1; exit \"$status\"",
+            "problemMatcher": [],
+            "options": {
+                "cwd": "${workspaceFolder}/../ci"
+            }
         }
     ]
 }

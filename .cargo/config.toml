@@ -1,5 +1,2 @@
 [build]
 target-dir = ".cache/cargo"
-
-[alias]
-ci = "run --quiet --locked --package lonerism-ci --"

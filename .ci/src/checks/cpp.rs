@@ -43,13 +43,13 @@ pub fn lint(repo: &Repo) -> Result<Findings, String> {
             .arg(&plugin.out_dir)
             .arg(format!(
                 "-config-file={}",
-                repo.path("shell/plugin/.clang-tidy").display()
+                repo.path("plugin/.clang-tidy").display()
             ))
             .args(["-quiet", "-j", &jobs.to_string()])
             // build.rs passes -mno-direct-extern-access to GCC, and clang
             // rejects it.
             .arg("-removed-arg=-mno-direct-extern-access")
-            .arg(format!("-source-filter={root}/shell/plugin/.*\\.cpp$")),
+            .arg(format!("-source-filter={root}/plugin/.*\\.cpp$")),
     )?;
     let problems = programs::gnu_problems(repo, &run.log(), "clang-tidy", &["error", "warning"]);
     Ok(Findings::of(&run, problems))

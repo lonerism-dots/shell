@@ -3,7 +3,7 @@ use crate::repo::Repo;
 use crate::{Findings, Problem};
 
 pub fn check(repo: &Repo) -> Result<Findings, String> {
-    let files = repo.files(&["*.sh"])?;
+    let files = repo.files(&["*.sh", "tools/git-hooks/*"])?;
     if files.is_empty() {
         return Ok(Findings::default());
     }

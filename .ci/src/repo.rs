@@ -12,13 +12,12 @@ pub struct Repo {
 }
 
 impl Repo {
-    // The tree around the current directory, not where tools/ci was built.
     pub fn new() -> Result<Repo, String> {
         let current = std::env::current_dir()
             .map_err(|error| format!("cannot read the current directory: {error}"))?;
         current
             .ancestors()
-            .find(|directory| directory.join("tools/ci/Cargo.toml").is_file())
+            .find(|directory| directory.join(".ci/Cargo.toml").is_file())
             .map(|root| Repo {
                 root: root.to_path_buf(),
             })
@@ -63,14 +62,6 @@ impl Repo {
         files.sort();
         files.dedup();
         Ok(files)
-    }
-
-    pub fn changed(&self, arguments: &[&str]) -> Result<Vec<String>, String> {
-        let mut command = self.command("git");
-        command
-            .args(["diff", "--name-only", "-z", "--no-renames"])
-            .args(arguments);
-        self.paths(&mut command)
     }
 
     fn paths(&self, command: &mut Command) -> Result<Vec<String>, String> {

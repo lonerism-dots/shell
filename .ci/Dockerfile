@@ -1,8 +1,5 @@
 FROM archlinux:latest
 
-ARG REVISION=unknown
-ARG DOCKERFILE_HASH=unknown
-
 RUN pacman -Syu --noconfirm --needed \
         actionlint \
         base-devel \
@@ -18,9 +15,5 @@ RUN pacman -Syu --noconfirm --needed \
         shellcheck \
     && rm -rf /var/cache/pacman/pkg/*
 
-# git refuses a workspace that another user owns.
+# Git refuses a workspace that another user owns.
 RUN git config --system --add safe.directory '*'
-
-RUN printf 'revision=%s\nbuilt=%s\ndockerfile=%s\n' "$REVISION" "$(date -u +%F)" "$DOCKERFILE_HASH" \
-        >/etc/lonerism-ci-env \
-    && pacman -Q >/etc/lonerism-ci-packages

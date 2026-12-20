@@ -93,9 +93,9 @@ Without push access, it's always a pull request.
 Working from a fork:
 
 ```sh
-git clone https://github.com/<you>/lonerism
-cd lonerism
-git remote add upstream https://github.com/lonerism-dots/lonerism
+git clone https://github.com/<you>/shell
+cd shell
+git remote add upstream https://github.com/lonerism-dots/shell
 git fetch upstream
 git switch -c '<kind>/<topic>' upstream/master
 ```

@@ -73,7 +73,7 @@ pub fn place_plugin(plugin: &Plugin, imports: &Path) -> Result<(), String> {
 }
 
 // The plugin where the shell imports it from, and its compile_commands.json
-// where shell/plugin/.clangd reads it.
+// where plugin/.clangd reads it.
 pub fn install_plugin(repo: &Repo, release: bool) -> Result<String, String> {
     let plugin = match build_plugin(repo, release, true)? {
         Build::Built(plugin) => plugin,
@@ -88,18 +88,13 @@ pub fn install_plugin(repo: &Repo, release: bool) -> Result<String, String> {
     Ok("built bin/qml/Lonerism\n".to_string())
 }
 
-// The modules Quickshell makes of shell/: shell/ is qs, and each directory
+// The modules Quickshell makes of qml/: qml/ is qs, and each directory
 // under it that holds QML is qs.<path>.
 pub fn place_qml_tree(repo: &Repo, target: &Path) -> Result<(), String> {
     let mut resources = Vec::new();
-    place_module(
-        &repo.path("shell"),
-        &target.join("qs"),
-        "qs",
-        &mut resources,
-    )?;
+    place_module(&repo.path("qml"), &target.join("qs"), "qs", &mut resources)?;
     // Components reach their shaders through ../assets, as in the shell.
-    copy_tree(&repo.path("shell/assets"), &target.join("qs/assets"))?;
+    copy_tree(&repo.path("qml/assets"), &target.join("qs/assets"))?;
     // qmlls ties a source file to its module only through a resource file in
     // its build directory that lists the module's qmldir too.
     let mut qrc = String::from("<!DOCTYPE RCC>\n<RCC version=\"1.0\">\n<qresource prefix=\"/\">\n");
@@ -208,7 +203,7 @@ pub fn compile_shader(
 pub fn build_shaders(repo: &Repo) -> Result<String, String> {
     let qsb = programs::qsb()?;
     let mut built = String::new();
-    for source in repo::files_under(&repo.path("shell"), "frag") {
+    for source in repo::files_under(&repo.path("qml"), "frag") {
         let output = PathBuf::from(format!("{}.qsb", source.display()));
         let name = repo.relative(&output.to_string_lossy());
         let run = compile_shader(repo, &qsb, &source, &output)?;

@@ -9,7 +9,7 @@ fn maps_the_module_tree_back_to_shell() {
     assert_eq!(problems.len(), 1);
     assert_eq!(
         problems[0].path.as_deref(),
-        Some("shell/services/Compositor.qml")
+        Some("qml/services/Compositor.qml")
     );
     assert_eq!(problems[0].line, Some(5));
     assert_eq!(problems[0].column, Some(1));

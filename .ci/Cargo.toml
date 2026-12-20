@@ -1,5 +1,5 @@
 [package]
-name = "lonerism-ci"
+name = "lonerism-shell-ci"
 edition.workspace = true
 rust-version.workspace = true
 publish = false

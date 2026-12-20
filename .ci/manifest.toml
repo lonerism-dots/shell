@@ -1,0 +1,65 @@
+version = 1
+
+[checks.format]
+description = "Check C++, QML and Rust formatting"
+command = "cargo run --quiet --locked --package lonerism-shell-ci -- format"
+paths = ["**/*.cpp", "**/*.h", "**/*.qml", "**/*.rs", "**/Cargo.toml", "plugin/.clang-format", ".qmlformat.ini", ".github/workflows/check.yml"]
+
+[checks.cpp]
+description = "Check C++ code"
+command = "cargo run --quiet --locked --package lonerism-shell-ci -- cpp"
+paths = ["plugin/**", "Cargo.toml", "Cargo.lock", ".cargo/**", ".github/workflows/check.yml"]
+
+[checks.qml]
+description = "Check QML code"
+command = "cargo run --quiet --locked --package lonerism-shell-ci -- qml"
+paths = ["qml/**", "plugin/**", "Cargo.toml", "Cargo.lock", ".cargo/**", ".github/workflows/check.yml"]
+
+[checks.rust]
+description = "Check Rust code"
+command = "cargo run --quiet --locked --package lonerism-shell-ci -- rust"
+paths = ["plugin/**", "Cargo.toml", "Cargo.lock", ".cargo/**", ".github/workflows/check.yml"]
+
+[checks.scripts]
+description = "Check Bash scripts"
+command = "cargo run --quiet --locked --package lonerism-shell-ci -- scripts"
+paths = ["**/*.sh", "tools/git-hooks/**", ".github/workflows/check.yml"]
+
+[checks.shaders]
+description = "Check compiled shaders against their sources"
+command = "cargo run --quiet --locked --package lonerism-shell-ci -- shaders"
+paths = ["qml/**/*.frag", "qml/**/*.qsb", ".github/workflows/check.yml"]
+
+[checks.workflows]
+description = "Check GitHub workflows"
+command = "cargo run --quiet --locked --package lonerism-shell-ci -- workflows"
+paths = [".github/workflows/**", ".github/actions/**"]
+
+[tests.rust]
+description = "Run Rust tests"
+command = 'cargo run --quiet --locked --package lonerism-shell-ci -- test-rust "$@"'
+filter = true
+paths = ["plugin/**", "Cargo.toml", "Cargo.lock", ".cargo/**", ".github/workflows/check.yml"]
+
+[tests.qml]
+description = "Run QML tests in Quickshell"
+command = "cargo run --quiet --locked --package lonerism-shell-ci -- test-qml"
+paths = ["qml/**", "plugin/**", "tests/**", "default/lonerism/config.toml", "Cargo.toml", "Cargo.lock", ".cargo/**", ".github/workflows/check.yml"]
+
+[builds.plugin]
+description = "Build and install the QML plugin"
+command = "cargo run --quiet --locked --package lonerism-shell-ci -- build-plugin"
+paths = ["plugin/**", "Cargo.toml", "Cargo.lock", ".cargo/**", ".github/workflows/check.yml"]
+
+[builds.plugin.profiles.release]
+command = "cargo run --quiet --locked --package lonerism-shell-ci -- build-plugin --release"
+
+[builds.qml-tree]
+description = "Build the QML module tree for tooling"
+command = "cargo run --quiet --locked --package lonerism-shell-ci -- build-qml-tree"
+paths = ["qml/**", ".github/workflows/check.yml"]
+
+[builds.shaders]
+description = "Compile shaders"
+command = "cargo run --quiet --locked --package lonerism-shell-ci -- build-shaders"
+paths = ["qml/**/*.frag", "qml/**/*.qsb", ".github/workflows/check.yml"]

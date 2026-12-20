@@ -3,12 +3,12 @@ use super::*;
 #[test]
 fn reads_a_line_with_severity_and_rule() {
     let problem = gnu_problem(
-        "shell/plugin/Bridge.cpp:12:5: error: code should be clang-formatted [-Wclang-format-violations]",
+        "plugin/Bridge.cpp:12:5: error: code should be clang-formatted [-Wclang-format-violations]",
         "clang-format",
         &["error"],
     )
     .unwrap();
-    assert_eq!(problem.path.as_deref(), Some("shell/plugin/Bridge.cpp"));
+    assert_eq!(problem.path.as_deref(), Some("plugin/Bridge.cpp"));
     assert_eq!(problem.line, Some(12));
     assert_eq!(problem.column, Some(5));
     assert_eq!(problem.message, "code should be clang-formatted");

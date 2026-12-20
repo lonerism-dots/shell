@@ -16,8 +16,8 @@ echo "gitdir: $git_dir" >"$copy/.git"
 
 # Cargo tells packages apart by path: a build of the copy in the shared cache
 # would replace the working tree's binary.
-if git diff --quiet -- tools/ci '*Cargo.toml' Cargo.lock .cargo &&
-    [[ -z "$(git ls-files --others --exclude-standard -- tools/ci)" ]]; then
+if git diff --quiet -- .ci '*Cargo.toml' Cargo.lock .cargo &&
+    [[ -z "$(git ls-files --others --exclude-standard -- .ci)" ]]; then
     manifest="$repo/Cargo.toml"
     target="$repo/.cache/cargo"
 else
@@ -30,7 +30,7 @@ failed=0
 # The checks that build nothing.
 for check in format scripts workflows shaders; do
     GIT_DIR="$git_dir" GIT_WORK_TREE="$copy" GIT_INDEX_FILE="$index" CARGO_TARGET_DIR="$target" \
-        cargo run --quiet --locked --manifest-path "$manifest" --package lonerism-ci -- --check "$check" ||
+        cargo run --quiet --locked --manifest-path "$manifest" --package lonerism-shell-ci -- "$check" ||
         failed=1
 done
 exit "$failed"

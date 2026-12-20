@@ -139,7 +139,7 @@ fn problems_in(json: &str, qs: &Path) -> Result<Vec<Problem>, String> {
     for file in report["files"].as_array().into_iter().flatten() {
         let name = file["filename"].as_str().unwrap_or_default();
         let path = match Path::new(name).strip_prefix(qs) {
-            Ok(relative) => format!("shell/{}", relative.display()),
+            Ok(relative) => format!("qml/{}", relative.display()),
             Err(_) => name.to_string(),
         };
         for warning in file["warnings"].as_array().into_iter().flatten() {

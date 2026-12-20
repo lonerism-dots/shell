@@ -1,6 +1,6 @@
 # Code Style
 
-Code, identifiers, comments and config keys are in English, with American spelling. `.editorconfig` takes care of the character set, line endings and indentation. `.clang-format` and `.qmlformat.ini` decide how C++ and QML look, and `rustfmt` decides how Rust looks, with its defaults. `cargo ci --check format` checks all three.
+Code, identifiers, comments and config keys are in English, with American spelling. `.editorconfig` takes care of the character set, line endings and indentation. `.clang-format` and `.qmlformat.ini` decide how C++ and QML look, and `rustfmt` decides how Rust looks, with its defaults. `cargo ci -C shell/format` from `ci/` checks all three.
 
 The name is `lonerism` in code, paths and comments, and `Lonerism` wherever a name starts with a capital, like the QML module. It's `LONERISM` only where names of that kind are always in caps, like an environment variable: `LONERISM_<NAME>`. Text the user reads says Lonerism.
 
@@ -68,8 +68,8 @@ Example:
 
 ## The Plugin
 
-- Each type has one public job. Its Rust side is a file of its own under `shell/plugin/src/`, and its C++ side is its subsection in `shell/plugin/Bridge.h` and `Bridge.cpp`.
-- The bridge, `shell/plugin/Bridge.h`, `Bridge.cpp` and `src/bridge.rs`, only declares, converts types and forwards one call per QML method, with no branching.
+- Each type has one public job. Its Rust side is a file of its own under `plugin/src/`, and its C++ side is its subsection in `plugin/Bridge.h` and `Bridge.cpp`.
+- The bridge, `plugin/Bridge.h`, `Bridge.cpp` and `src/bridge.rs`, only declares, converts types and forwards one call per QML method, with no branching.
 - In the bridge, what Rust implements is in the `rustside` namespace. C++ classes are in no namespace.
 - Include a Qt header by the capitalized name, `<QObject>` or `<QtQmlIntegration>`, never by the file name, `<qobject.h>`. `.clang-tidy` flags the file names.
 - System calls, sockets, polling, and parsing command output or structured files belong in Rust. Composing the interface and presentation state stay in QML.
@@ -81,9 +81,9 @@ Example:
 
 ## Shaders
 
-- `ShaderEffect` turns a property into a uniform only for [the types it maps](https://doc.qt.io/qt-6/qml-qtquick-shadereffect.html). Arrays aren't among them, so a set of values of one kind becomes separate uniforms: `shape0` through `shape11` in `shell/assets/shaders/morph.frag`.
+- `ShaderEffect` turns a property into a uniform only for [the types it maps](https://doc.qt.io/qt-6/qml-qtquick-shadereffect.html). Arrays aren't among them, so a set of values of one kind becomes separate uniforms: `shape0` through `shape11` in `qml/assets/shaders/morph.frag`.
 - You can't call a variable `flat`. It's a GLSL keyword, and `qsb` rejects it with a syntax error.
-- Geometry that isn't obvious states its coordinate space, as the comment at the top of `shell/assets/shaders/box.frag` does.
+- Geometry that isn't obvious states its coordinate space, as the comment at the top of `qml/assets/shaders/box.frag` does.
 
 ## Shell Scripts
 
