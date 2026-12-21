@@ -7,12 +7,12 @@ body:
     attributes:
       value: |
         > [!important]
-        > Please write in English, in your own words. If English isn't easy for you, write in your own language and use a translator. That's fine, as long as it only changes the language. Simple words work better than polished ones.
+        > Write your request in English and in your own words. Follow the [AI policy](https://github.com/lonerism-dots/shell/blob/master/docs/contributing/ai-policy.md).
   - type: checkboxes
     attributes:
       label: 1. Before you start
       options:
-        - label: I've looked through open and closed issues, and nobody has suggested this yet.
+        - label: I've checked open and closed issues and pull requests, and found no existing request or implementation.
           required: true
   - type: textarea
     attributes:
@@ -30,7 +30,7 @@ body:
       required: true
   - type: checkboxes
     attributes:
-      label: 4. One last thing
+      label: 4. Authorship
       options:
-        - label: I wrote this myself. If I used a translator, it only changed the language.
+        - label: I wrote this issue myself, in my own words.
           required: true

@@ -7,14 +7,15 @@ body:
     attributes:
       value: |
         > [!important]
-        > Please write in English, in your own words. If English isn't easy for you, write in your own language and use a translator. That's fine, as long as it only changes the language. Simple words work better than polished ones.
+        > Write your report in English and in your own words. Follow the [AI policy](https://github.com/lonerism-dots/shell/blob/master/docs/contributing/ai-policy.md).
   - type: checkboxes
     attributes:
       label: 1. Before you start
       options:
-        - label: I've looked through open and closed issues, and nobody has reported this crash yet.
+        - label: I've checked open and closed issues and pull requests, and found no existing report or fix for this crash.
           required: true
-        - label: I've updated Lonerism and my system packages to the latest versions.
+        - label: I've updated Lonerism to the latest version.
+        - label: I've updated my system packages to the latest versions.
   - type: textarea
     attributes:
       label: 2. What were you doing when it crashed?
@@ -25,45 +26,36 @@ body:
   - type: textarea
     attributes:
       label: 3. Can you make it crash again?
-      description: If so, list the steps. If it happened only once, say so.
+      description: If so, list the steps. If it happened only once, say so. If it worked in an earlier version, mention that version.
       placeholder: |
         1. ...
         2. ...
     validations:
       required: true
-  - type: upload
+  - type: textarea
     attributes:
       label: 4. Report file
-      description: Attach `report.txt` from the folder the crash window opens. It includes details about your system and part of your environment, so check it before you send it.
+      description: Attach `report.txt` from the folder the crash window opens, or paste its relevant contents. It includes details about your system and environment, so review it before sharing. If the file is unavailable, say why.
     validations:
       required: true
   # #TODO(cli) Name the CLI's command for reading a log in place of qs log.
-  - type: upload
+  - type: textarea
     attributes:
       label: 5. Log file
-      description: Attach `log.qslog.log` from the same folder. If it's too big to upload, zip it first. To read it yourself, run `qs log log.qslog.log -r '*=true'` in that folder.
+      description: Attach `log.qslog.log` from the same folder or paste the relevant lines. If the file is too big, zip it first. To read the log and review it for private information, run `qs log log.qslog.log -r '*=true'` in that folder. If the log is unavailable, say why.
     validations:
       required: true
   # #TODO(cli) Ask for the output of the CLI's version command instead.
-  - type: markdown
+  - type: input
     attributes:
-      value: |
-        If you installed from a git clone, this shows which commit you're on:
-        ```sh
-        git -C "$(dirname "$(qs list --all | awk '/lonerism\/shell\/shell\.qml/ {print $3}')")" log -1 --format=%h
-        ```
-  - type: textarea
-    attributes:
-      label: 6. Version
-      description: Which commit are you on, and when did it last work, if you remember? Use the commit hash, since "latest" changes every day.
-      value: |
-        Current commit:
-        Last commit where it worked:
+      label: 6. Lonerism version
+      description: Enter the version you're running.
+      placeholder: v0.1.0
     validations:
       required: true
   - type: checkboxes
     attributes:
-      label: 7. One last thing
+      label: 7. Authorship
       options:
-        - label: I wrote this myself. If I used a translator, it only changed the language.
+        - label: I wrote this issue myself, in my own words.
           required: true

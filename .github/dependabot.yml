@@ -6,3 +6,14 @@ updates:
       interval: weekly
     commit-message:
       prefix: ci
+
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
+    groups:
+      rust-patches:
+        patterns: ["*"]
+        update-types: ["patch"]

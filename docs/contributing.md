@@ -37,7 +37,7 @@ Commit subjects and pull request titles follow [Conventional Commits](https://ww
 ```
 
 - The subject is English, in the imperative: "add", not "added". Keep it short and plain.
-- The type, from `.github/types.txt`, names what someone will notice first. A `!` before the colon means the change breaks something the user or another part of the shell relies on.
+- The type, from `types.txt` in the organization’s `.github` repository, names what someone will notice first. A `!` before the colon means the change breaks something the user or another part of the shell relies on.
 - A generated file, like a shader's `.qsb`, goes in the same commit as its source.
 - The message says what changes. How you got there, and bugs that never made it to `master`, stay out of it.
 - The subject is usually all a commit needs. Write a line or two of body only when the subject can't say what changed.

@@ -14,7 +14,7 @@ Run `cargo ci` commands from the sibling `ci/` repository. Before you send a cha
 | A `.sh` file | `cargo ci -C shell/scripts` | `shellcheck` |
 | `.github/` | `cargo ci -C shell/workflows`, and `.github/scripts/release-notes.sh <version>` for the release notes | `actionlint` |
 | Documentation | make sure its paths and examples still work | |
-| A commit subject or a pull request title | `.github/scripts/check-subject.sh '<subject>'` | |
+| A commit subject or a pull request title | `../.github/scripts/check-subject.sh .github/scopes.txt '<subject>'` from `shell/` | |
 | Anything | read the whole diff | |
 
 `clang-format -i <file>` fixes a C++ file's formatting, and `qmlformat -i <file>` fixes a QML file's. It has to be Qt 6's `qmlformat`, so if Qt 5's comes first on your `PATH`, call Qt 6's by its full path.
@@ -23,10 +23,10 @@ Adding a tool, a build step or a test suite? Its row goes into this table in the
 
 `cargo ci -T shell/` runs the Rust and QML suites. Use `cargo ci -Tf <filter> shell/rust` to run matching Rust tests. QML tests in `tests/auto/` run in Quickshell with Qt's offscreen platform and temporary config directories. A TOML file next to a QML test with the same base name supplies that test's user configuration.
 
-To have the format, script, shader and workflow checks run by themselves, point git at the shell repository's hooks:
+To have the format, script, shader and workflow checks run by themselves, keep the organization’s `.github` repository next to the shell repository and point Git at its hooks:
 
 ```sh
-git config core.hooksPath tools/git-hooks
+git config --local core.hooksPath ../.github/hooks
 ```
 
 Before each commit, the hooks run those checks on the files the commit carries. On `master`, they check the subject too.
