@@ -33,6 +33,6 @@ Before each commit, the hooks run those checks on the files the commit carries. 
 
 ## On GitHub
 
-Every push to `master` or a release branch, and every pull request, calls the shared CI workflow. On a pull request, it selects the targets affected by the changed files using `.ci/manifest.toml`. The Check pull request workflow checks its title. Release notes run only by hand.
+Build, Check formatting, Lint code and Test call the shared CI workflow on every push to `master` or a release branch and on every pull request. On a pull request, CI selects targets affected by the changed files using `.ci/manifest.toml`. Build compiles the plugin and verifies the compiled shaders against their sources. Check PR validates the title. Run Create release by hand.
 
 The target jobs build their environment from `.ci/Dockerfile`. A package a check starts to need goes into that file.

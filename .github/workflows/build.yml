@@ -1,0 +1,17 @@
+name: Build
+
+on:
+  push:
+    branches: [master, "release/**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build
+    uses: lonerism-dots/ci/.github/workflows/ci.yml@master
+    with:
+      workflow: build
+      dockerfile: .ci/Dockerfile

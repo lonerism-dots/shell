@@ -1,4 +1,4 @@
-name: Check pull request
+name: Check PR
 
 on:
   pull_request:
@@ -9,4 +9,5 @@ permissions:
 
 jobs:
   title:
+    name: PR
     uses: lonerism-dots/.github/.github/workflows/check-title.yml@master

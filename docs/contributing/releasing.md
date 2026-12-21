@@ -17,7 +17,7 @@ A pre-release adds a suffix, like `-beta.1`.
 Releases and pre-releases come from `master`, and only as `X.Y.0`, with or without a suffix.
 
 1. Commit the new `VERSION` with a subject like `chore: release 0.2.0` or `chore: release 0.2.0-beta.1`.
-2. Run the Publish workflow on `master` with that version. It makes a draft release that lists the commits since the last release, laid out by `.github/release-template.md`.
+2. Run the Create release workflow on `master` with that version. It makes a draft release that lists the commits since the last release, laid out by `.github/release-template.md`.
 3. Write your own words at the top of the draft, then publish it. Publishing tags the commit `vX.Y.Z`. A version with a suffix goes out as a pre-release.
 
 Something wrong in a pre-release? The fix ships in the next pre-release.

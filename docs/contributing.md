@@ -102,7 +102,7 @@ git switch -c '<kind>/<topic>' upstream/master
 
 ## Reverting
 
-A revert is a commit of its own: `revert: <the subject of the reverted commit>`. GitHub's Revert button titles its pull request `Revert "..."`, which the Check pull request workflow rejects, so rename it before merging.
+A revert is a commit of its own: `revert: <the subject of the reverted commit>`. GitHub's Revert button titles its pull request `Revert "..."`, which the Check PR workflow rejects, so rename it before merging.
 
 ## What Stays Out
 

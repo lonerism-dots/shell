@@ -1,4 +1,4 @@
-name: Publish
+name: Create release
 
 # Makes a draft release of the branch it runs on, to be written and published
 # on the release page.

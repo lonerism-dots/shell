@@ -1,4 +1,4 @@
-name: Check
+name: Test
 
 on:
   push:
@@ -9,7 +9,9 @@ permissions:
   contents: read
 
 jobs:
-  ci:
+  test:
+    name: Test
     uses: lonerism-dots/ci/.github/workflows/ci.yml@master
     with:
+      workflow: test
       dockerfile: .ci/Dockerfile
