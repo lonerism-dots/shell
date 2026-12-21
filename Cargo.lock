@@ -334,13 +334,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 
 [[package]]
-name = "lonerism-shell-ci"
-version = "0.0.0"
-dependencies = [
- "serde_json",
-]
-
-[[package]]
 name = "lonerism-plugin"
 version = "0.0.0"
 dependencies = [
@@ -353,6 +346,13 @@ dependencies = [
  "serde_json",
  "tempfile",
  "toml",
+]
+
+[[package]]
+name = "lonerism-shell-ci"
+version = "0.0.0"
+dependencies = [
+ "serde_json",
 ]
 
 [[package]]
