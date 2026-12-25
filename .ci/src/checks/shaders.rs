@@ -34,7 +34,7 @@ pub fn check(repo: &Repo) -> Result<Findings, String> {
     if !findings.problems.is_empty() {
         findings
             .fixes
-            .push("cargo ci -B shell/shaders (from ci/)".to_string());
+            .push("cargo ci -R shell/shaders-build (from ci/)".to_string());
     }
     for shader in repo::files_under(&repo.path("qml"), "qsb") {
         if !shader.with_extension("").is_file() {

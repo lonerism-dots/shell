@@ -4,15 +4,15 @@ Run `cargo ci` commands from the sibling `ci/` repository. Before you send a cha
 
 | Changed area | Run | Needs |
 |---|---|---|
-| Anything | `cargo ci -C shell/` and `cargo ci -T shell/` | what those commands need |
-| A C++ file, `.clang-tidy` | `cargo ci -C shell/cpp` | `clang-tidy` |
-| A Rust file, a `Cargo.toml` | `cargo ci -C shell/rust`, `cargo ci -T shell/` and `cargo ci -C shell/format` | |
-| A `.frag` under `qml/` | `cargo ci -C shell/shaders` | Qt Shader Tools |
-| QML or JavaScript under `qml/` | `cargo ci -C shell/qml` | Qt 6's `qmllint` |
-| QML tests, or the shell and configuration they exercise | `cargo ci -T shell/qml` | Quickshell, Qt 6's QtTest QML module and GNU `timeout` |
-| A C++, QML or Rust file, `.clang-format`, `.qmlformat.ini` | `cargo ci -C shell/format` | `clang-format`, Qt 6's `qmlformat` |
-| A `.sh` file | `cargo ci -C shell/scripts` | `shellcheck` |
-| `.github/` | `cargo ci -C shell/workflows`, and `.github/scripts/release-notes.sh <version>` for the release notes | `actionlint` |
+| Anything | `cargo ci -R shell` | what those commands need |
+| A C++ file, `.clang-tidy` | `cargo ci -R shell/cpp-lint` | `clang-tidy` |
+| A Rust file, a `Cargo.toml` | `cargo ci -R shell/rust-lint shell/rust-test shell/qml-test shell/code-format` | |
+| A `.frag` under `qml/` | `cargo ci -R shell/shaders-lint` | Qt Shader Tools |
+| QML or JavaScript under `qml/` | `cargo ci -R shell/qml-lint` | Qt 6's `qmllint` |
+| QML tests, or the shell and configuration they exercise | `cargo ci -R shell/qml-test` | Quickshell, Qt 6's QtTest QML module and GNU `timeout` |
+| A C++, QML or Rust file, `.clang-format`, `.qmlformat.ini` | `cargo ci -R shell/code-format` | `clang-format`, Qt 6's `qmlformat` |
+| A `.sh` file | `cargo ci -R shell/scripts-lint` | `shellcheck` |
+| `.github/` | `cargo ci -R shell/workflows-lint`, and `.github/scripts/release-notes.sh <version>` for the release notes | `actionlint` |
 | Documentation | make sure its paths and examples still work | |
 | A commit subject or a pull request title | `../.github/scripts/check-subject.sh .github/scopes.txt '<subject>'` from `shell/` | |
 | Anything | read the whole diff | |
@@ -21,7 +21,7 @@ Run `cargo ci` commands from the sibling `ci/` repository. Before you send a cha
 
 Adding a tool, a build step or a test suite? Its row goes into this table in the same commit.
 
-`cargo ci -T shell/` runs the Rust and QML suites. Use `cargo ci -Tf <filter> shell/rust` to run matching Rust tests. QML tests in `tests/auto/` run in Quickshell with Qt's offscreen platform and temporary config directories. A TOML file next to a QML test with the same base name supplies that test's user configuration.
+`cargo ci -R shell/rust-test shell/qml-test` runs the Rust and QML suites. Use `cargo ci -Rf <filter> shell/rust-test` to run matching Rust tests. QML tests in `tests/auto/` run in Quickshell with Qt's offscreen platform and temporary config directories. A TOML file next to a QML test with the same base name supplies that test's user configuration.
 
 To have the format, script, shader and workflow checks run by themselves, keep the organization’s `.github` repository next to the shell repository and point Git at its hooks:
 

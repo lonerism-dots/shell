@@ -10,7 +10,7 @@
         {
             "label": "Build the plugin",
             "type": "shell",
-            "command": "cargo ci -B shell/plugin",
+            "command": "cargo ci -R shell/plugin-build",
             "problemMatcher": [],
             "options": {
                 "cwd": "${workspaceFolder}/../ci"
@@ -19,7 +19,7 @@
         {
             "label": "Build the plugin, optimized",
             "type": "shell",
-            "command": "cargo ci -Bp release shell/plugin",
+            "command": "cargo ci -R shell/plugin-release",
             "problemMatcher": [],
             "options": {
                 "cwd": "${workspaceFolder}/../ci"
@@ -34,7 +34,7 @@
         {
             "label": "Build the QML module tree",
             "type": "shell",
-            "command": "cargo ci -B shell/qml-tree",
+            "command": "cargo ci -R shell/qml-tree-build",
             "problemMatcher": [],
             "presentation": {
                 "reveal": "never"
@@ -49,7 +49,7 @@
         {
             "label": "Build the shaders",
             "type": "shell",
-            "command": "cargo ci -B shell/shaders",
+            "command": "cargo ci -R shell/shaders-build",
             "problemMatcher": [],
             "options": {
                 "cwd": "${workspaceFolder}/../ci"
@@ -58,7 +58,7 @@
         {
             "label": "Run the checks",
             "type": "shell",
-            "command": "status=0; cargo ci -Ck shell/ || status=1; cargo ci -Tk shell/ || status=1; exit \"$status\"",
+            "command": "cargo ci -Rk shell",
             "problemMatcher": [],
             "options": {
                 "cwd": "${workspaceFolder}/../ci"
