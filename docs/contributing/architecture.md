@@ -74,7 +74,7 @@ Everything you see goes through four layers, and each owns its part. A defect ge
 - The plugin knows nothing about the shell. It reads no shell path, setting or environment variable by itself and gets what it needs as properties from its service. It builds without Quickshell.
 - A service imports the plugin as `import Lonerism as Plugin` and writes its types as `Plugin.<Type>`, since a plugin type can have the same name as a service.
 - Start a new plugin type from `plugin/src/system/file_system.rs` and its `-- FileSystem --` subsection in `plugin/Bridge.h`, `plugin/Bridge.cpp` and `plugin/src/bridge.rs`.
-- Problems the user should know about go through `Reporter`, with their words in `qml/assets/messages.json`, never through `console.warn` or a custom-implemented notify-send.
+- Problems the user should know about go through `Reporter`, with their words in `qml/assets/messages.json`, never through `console.warn` or a custom-implemented notify-send. The words aren't technical: they're for someone who doesn't know how the shell works inside.
 - The plugin writes nothing to the shell's log. The log is for Quickshell, QML and Qt.
 - The plugin catches a panic where it happens. The type then recovers by itself or answers with an explicit error.
 
