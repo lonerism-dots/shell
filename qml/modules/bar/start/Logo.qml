@@ -13,7 +13,7 @@ BarItem {
     readonly property string _choice: Config.value("bar.logo") ?? "distro"
 
     // #TODO(monochrome) The description is in the comment with the same marker
-    // in shell/modules/bar/end/TrayIcon.qml.
+    // in qml/modules/bar/end/TrayIcon.qml.
     readonly property bool _monochrome: Config.value("bar.logoMonochrome") ?? false
     readonly property string _path: root._choice.startsWith("/") ? root._choice : `${Paths.appConfig}/${root._choice}`
     readonly property bool _own: root._choice !== "distro" && Files.isFile(root._path)
