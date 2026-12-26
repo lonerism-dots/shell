@@ -40,7 +40,7 @@ git push -u origin release/v0.2.1
     ```
 
 2. If the copy doesn't apply, because the fix leans on code the release doesn't have, write a separate fix on the release branch under the same subject. If the bug is already gone from `master`, the fix lives only on the release branch.
-3. Commit the new `VERSION` on the release branch, run Publish on that branch, and publish the draft as in [Making a Release](#making-a-release). That tags the branch's last commit.
+3. Commit the new `VERSION` on the release branch, run Create release on that branch, and publish the draft as in [Making a Release](#making-a-release). That tags the branch's last commit.
 4. Delete the branch, since the tag holds everything it had:
 
     ```sh

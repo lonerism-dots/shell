@@ -5,7 +5,7 @@ For now, Lonerism runs only from a clone of the repository.
 ## What You Need
 
 - Hyprland 0.56.0 or newer
-- Quickshell
+- Quickshell 0.3.2 or newer
 - Qt 6.7 or newer, with Qt Declarative
 - Rust 1.99 or newer, a C++20 compiler and pkg-config
 - fontconfig

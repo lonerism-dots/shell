@@ -1,6 +1,6 @@
 # Themes
 
-`[appearance] theme` in your [config](configuration.md) picks a theme by its ID, the `id` in its manifest. Lonerism ships these themes as extensions:
+`[appearance] theme` in your [config](configuration.md) picks a theme by its ID, the `id` in its manifest. The official themes are extensions from the [official-extensions](https://github.com/lonerism-dots/official-extensions) repository:
 
 | ID | Scheme |
 |---|---|
@@ -31,6 +31,9 @@ That's 8 light themes and 11 dark ones in total. Of these, I like Gruvbox and Fl
 A theme doesn't color anything by itself. It gives colors to templates, and each template makes one file for one app. Lonerism is one of those apps: its colors come from `lonerism.toml.tpl` like any other app's come from its own template. Every file a template makes lands in `$XDG_STATE_HOME/lonerism/current/theme/`, which is `~/.local/state/lonerism/current/theme/` unless you've set `XDG_STATE_HOME`.
 
 ## Your Own Theme
+
+> [!WARNING]
+> A theme can run code as you: its scripts run with your permissions, and its templates can put commands into the files your apps read. Enable only themes whose author you trust, and read their files first.
 
 Extensions are registered in `$XDG_DATA_HOME/lonerism/extensions/extensions.toml`, normally `~/.local/share/lonerism/extensions/extensions.toml`. Each entry names an extension, its type and whether it's enabled. Put your theme's directory beside that file and register it:
 
