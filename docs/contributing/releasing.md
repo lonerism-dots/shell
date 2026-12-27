@@ -8,7 +8,7 @@ This page is for the maintainer: how a version gets out, and how a fix reaches t
 
 - `Z` goes up with a patch
 - `Y` goes up with a release that adds features
-- `X` goes up with a release that breaks something the user relies on
+- `X` goes up with a new era, when Lonerism changes noticeably as a whole. An era has a name, and its releases carry it in their titles, like "v1.2.0 Nitrous". `0` comes before the first era and has no name
 
 A pre-release adds a suffix, like `-beta.1`.
 
@@ -18,7 +18,7 @@ Releases and pre-releases come from `master`, and only as `X.Y.0`, with or witho
 
 1. Commit the new `VERSION` with a subject like `chore: release 0.2.0` or `chore: release 0.2.0-beta.1`.
 2. Run the Create release workflow on `master` with that version. It makes a draft release that lists the commits since the last release, laid out by `.github/release-template.md`.
-3. Write your own words at the top of the draft, then publish it. Publishing tags the commit `vX.Y.Z`. A version with a suffix goes out as a pre-release.
+3. Add the era's name to the draft's title and write your own words at the top, then publish it. Publishing tags the commit `vX.Y.Z`. A version with a suffix goes out as a pre-release.
 
 Something wrong in a pre-release? The fix ships in the next pre-release.
 
