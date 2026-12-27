@@ -1,5 +1,4 @@
-use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use crate::artifacts;
 use crate::programs;
@@ -19,10 +18,14 @@ pub fn check(repo: &Repo) -> Result<Findings, String> {
             findings.merge(Findings::of(&run, vec![problem]));
             continue;
         }
+        let expected = content(repo, &qsb, &built)?;
+        if expected.is_none() {
+            return Err(format!("qsb cannot read what it compiled from {name}"));
+        }
         let committed = PathBuf::from(format!("{}.qsb", source.display()));
         let message = if !committed.is_file() {
             "has no .qsb"
-        } else if fs::read(&built).ok() != fs::read(&committed).ok() {
+        } else if content(repo, &qsb, &committed)? != expected {
             "does not match its .qsb"
         } else {
             continue;
@@ -45,4 +48,10 @@ pub fn check(repo: &Repo) -> Result<Findings, String> {
         }
     }
     Ok(findings)
+}
+
+// A .qsb is compressed, and its bytes depend on the system's zlib.
+fn content(repo: &Repo, qsb: &Path, shader: &Path) -> Result<Option<String>, String> {
+    let run = programs::run(repo.command(qsb).arg("-d").arg(shader))?;
+    Ok(run.success.then_some(run.stdout))
 }
