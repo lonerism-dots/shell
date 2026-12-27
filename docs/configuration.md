@@ -27,6 +27,19 @@ As soon as you save the file. No restart needed.
 
 If a value is wrong for its key, you get a notification, and the key takes its default. A misspelled or unknown key gets you a notification too. If the file isn't valid TOML at all, the notification says why, and every key takes its default.
 
+## Paths
+
+A key that takes a path accepts any of these:
+
+| Written as | Starts from |
+|---|---|
+| `/usr/share/pixmaps/logo.svg` | The root, as an absolute path |
+| `~/logo.svg` | Your home directory |
+| `$XDG_DATA_HOME/logo.svg` or `${XDG_DATA_HOME}/logo.svg` | The environment variable's value |
+| `logo.svg` | The directory of `config.toml` |
+
+`$HOME` and `$XDG_CACHE_HOME`, `$XDG_CONFIG_HOME`, `$XDG_DATA_HOME` and `$XDG_STATE_HOME` work even when they aren't set. A variable from `.bashrc` or your fish config may not reach Lonerism unless you start it from a terminal.
+
 ## Keys
 
 The frame around the screen and the bar along one edge are a single shape, the surface, with an opening in the middle for your windows.
@@ -50,7 +63,7 @@ The frame around the screen and the bar along one edge are a single shape, the s
 
 #### Theme
 
-The `[extension.theme.<id>]` table customizes a theme's resources. Disabled paths match the declarations in its manifest, and added paths are relative to `config.toml`.
+The `[extension.theme.<id>]` table customizes a theme's resources. Disabled paths match the declarations in its manifest. Added ones are written as in [Paths](#paths).
 
 Use `[extension.theme."*"]` to set values for every theme. A setting for an individual theme replaces that key's wildcard value, including arrays.
 
@@ -103,6 +116,6 @@ Use `[extension.theme."*"]` to set values for every theme. A setting for an indi
 **logo**
 
 - `distro` draws the logo of the system Lonerism runs on, found by the `ID` in its os-release, or Tux when Lonerism has no logo for that system.
-- A path draws your own image: an absolute one, like `/home/you/logo.svg`, or one relative to `~/.config/lonerism`, like `logo.svg`. `~` isn't expanded. Without a file there, the logo is Tux.
+- A path, written as in [Paths](#paths), draws your own image. Without a file there, the logo is Tux.
 
 Lonerism's logos are drawn in a single theme color. Your own image keeps its colors and gets the corners of `elementCorners`; with `logoMonochrome`, it is drawn in the theme color instead, and only its shape shows.

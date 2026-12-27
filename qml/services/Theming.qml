@@ -26,16 +26,16 @@ Singleton {
                 allowed: "a list of non-empty strings"
             }) ?? [],
             addedScripts: Config.value(`extension.theme.${root._chosenId}.addedScripts`, {
-                check: paths => Array.from(paths).every(root._userPath),
-                allowed: "a list of relative script paths"
+                check: paths => Array.from(paths).every(root._resourceName),
+                allowed: "a list of paths to scripts"
             }) ?? [],
             disabledTemplates: Config.value(`extension.theme.${root._chosenId}.disabledTemplates`, {
                 check: paths => Array.from(paths).every(root._resourceName),
                 allowed: "a list of non-empty strings"
             }) ?? [],
             addedTemplates: Config.value(`extension.theme.${root._chosenId}.addedTemplates`, {
-                check: paths => Array.from(paths).every(path => root._userPath(path) && root._templatePath(path)),
-                allowed: "a list of relative paths to .tpl files"
+                check: paths => Array.from(paths).every(root._templatePath),
+                allowed: "a list of paths to .tpl files"
             }) ?? []
         })
     readonly property string _staging: Paths.appState + "/next/theme"
@@ -54,10 +54,6 @@ Singleton {
 
     function _packagePath(path) {
         return typeof path === "string" && path.split("/").every(part => part && part !== "." && part !== "..");
-    }
-
-    function _userPath(path) {
-        return root._resourceName(path) && !path.startsWith("/");
     }
 
     function _resourceName(path) {
@@ -101,8 +97,8 @@ Singleton {
         const disabledScripts = Array.from(settings.disabledScripts);
         const themeTemplates = templates.filter(path => !disabledTemplates.includes(path)).map(path => `${entry.directory}/${path}`);
         const themeScripts = scripts.filter(path => !disabledScripts.includes(path)).map(path => `${entry.directory}/${path}`);
-        const userTemplates = Array.from(settings.addedTemplates).map(path => `${Paths.appConfig}/${path}`);
-        const userScripts = Array.from(settings.addedScripts).map(path => `${Paths.appConfig}/${path}`);
+        const userTemplates = Array.from(settings.addedTemplates).map(Paths.absoluteFilePath);
+        const userScripts = Array.from(settings.addedScripts).map(Paths.absoluteFilePath);
         return {
             colors: `${entry.directory}/colors.toml`,
             templates: Templating.templates([...userTemplates, ...themeTemplates]),

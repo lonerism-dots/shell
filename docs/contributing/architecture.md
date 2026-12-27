@@ -86,6 +86,7 @@ Each key is read with `Config.value` in exactly one place, by its full name, and
 - When all keys of a section set up one behavior, `enabled` can turn it off. When the behavior shows in several places, each place gets its own key too, and the behavior shows only where both keys are on.
 - Many independent keys beat a curated preset. Every part the shell draws has its own switch.
 - A key's name makes sense without reading the code behind it.
+- A key that takes a path gets it from `Paths.absoluteFilePath`, so every such key accepts the same forms.
 - The proportions the design is built on are tokens in the code, not keys.
 
 ## Themes

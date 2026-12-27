@@ -153,7 +153,7 @@ It has to give every role listed below. Additional keys are allowed and ignored 
 
 ## Customizing a Theme
 
-Set the following keys in your config for the theme's ID. Disabled resources are named as they appear in its manifest. Added resources use paths relative to `config.toml`.
+Set the following keys in your config for the theme's ID. Disabled resources are named as they appear in its manifest. Added ones are paths, written as in [Paths](configuration.md#paths).
 
 ```toml
 [extension.theme.my-beautiful-theme]

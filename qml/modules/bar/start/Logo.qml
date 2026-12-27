@@ -15,7 +15,7 @@ BarItem {
     // #TODO(monochrome) The description is in the comment with the same marker
     // in qml/modules/bar/end/TrayIcon.qml.
     readonly property bool _monochrome: Config.value("bar.logoMonochrome") ?? false
-    readonly property string _path: root._choice.startsWith("/") ? root._choice : `${Paths.appConfig}/${root._choice}`
+    readonly property string _path: Paths.absoluteFilePath(root._choice)
     readonly property bool _own: root._choice !== "distro" && Files.isFile(root._path)
     readonly property string _shippedId: root._choice === "distro" && root._shipped.includes(SysInfo.productType) ? SysInfo.productType : "linux"
     readonly property url _source: root._own ? `file://${root._path.split("/").map(encodeURIComponent).join("/")}` : Qt.resolvedUrl(`../../../assets/distro-logos/${root._shippedId}.svg`)

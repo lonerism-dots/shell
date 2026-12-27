@@ -85,10 +85,19 @@ RunnerTestCase {
 
         _write(_directory + "/flexoki-dark/manifest.toml", 'id = "flexoki-dark"\ntype = "theme"\nname = "Default"\nauthor = "Author"\nschemaVersion = 1\n[theme]\ntemplates = ["test.conf.tpl"]\n');
         _write(_directory + "/flexoki-dark/test.conf.tpl", "default\n");
-        _configure('[extension.theme.flexoki-dark]\naddedTemplates = ["test.conf.tpl", "invalid.conf"]\naddedScripts = ["custom.sh", "/invalid.sh"]\n');
+        _configure('[extension.theme.flexoki-dark]\naddedTemplates = ["test.conf.tpl", "invalid.conf"]\naddedScripts = ["custom.sh", ""]\n');
         _write(_directory + "/extensions.toml", '[flexoki-dark]\ntype = "theme"\nenabled = true\n');
         tryCompare(Theming, "current", "flexoki-dark");
         compare(Files.read(Theming.output + "/test.conf").text, "default\n");
         compare(Files.read(_log).text, "custom\nslow-start\nslow-end\nnext\ncustom\n");
+
+        _write(Paths.home + "/home.conf.tpl", "home\n");
+        _write(_theme + "/absolute.conf.tpl", "absolute\n");
+        _write(Paths.appConfig + "/relative.conf.tpl", "relative\n");
+        _configure(`[extension.theme.flexoki-dark]\naddedTemplates = ["~/home.conf.tpl", "${_theme}/absolute.conf.tpl", "relative.conf.tpl"]\naddedScripts = ["custom.sh", "${_theme}/next.sh"]\n`);
+        tryVerify(() => Files.read(_log).text === "custom\nslow-start\nslow-end\nnext\ncustom\ncustom\nnext\n");
+        compare(Files.read(Theming.output + "/home.conf").text, "home\n");
+        compare(Files.read(Theming.output + "/absolute.conf").text, "absolute\n");
+        compare(Files.read(Theming.output + "/relative.conf").text, "relative\n");
     }
 }
